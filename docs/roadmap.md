@@ -1,0 +1,33 @@
+# Implementation roadmap
+
+Draft 0.1. Each engineering phase ends with a demonstrable user journey and evidence for its exit criteria. The 90-day figures in the PRD describe a business experiment. Engineering dates depend on staffing, validation and review.
+
+## Discovery and founder review
+
+| Workstream | Proposed owner and timebox | Evidence for the next decision |
+|---|---|---|
+| Market validation | Founder, first two weeks | Select a cluster and record 50 business and 100 seeker interviews as proposed in the brief. Count real needs by opportunity type, owners prepared to post clear terms, seeker interest by locality and manually confirmed outcomes. Record objections and actual follow-ups. |
+| Pilot economics | Founder, during discovery and pilot | Document acquisition effort, moderation minutes per listing, cost per confirmed outcome and pricing responses. Record sample size and denominator. Compare actual spend with the agreed budget. |
+| Product review | Founder, product and technical leads | Walk through one fictional cafe job, one working partnership with zero capital and one franchise requiring investment. Approve public fields, review powers, application transitions, consent language and the definition of a confirmed outcome. Record decisions in the project index. |
+
+**Decision after discovery.** Review supply density, response delays, successful introductions and recurring objections. Write down the case for continuing, narrowing the segment or revising the proposition. Any thresholds for conversion or willingness to pay should be agreed before evaluating the experiment. The product can be reviewed and prototyped with synthetic data during discovery.
+
+## Engineering backlog in dependency order
+
+| Phase | Deliverable and dependencies | Demonstration and exit criteria |
+|---|---|---|
+| 0 · Foundation review | Current deliverable. Review the PRD, UI plan, state machines, schema and HTTP contract together. Settle decisions affecting the first slice and identify the operator who owns verification. | Walk a fictional business from pending to visible listing to application. Locate the enforcing rule in the API and data design at each step. Record founder decisions and unresolved launch gates. Implementation starts after foundation sign-off. |
+| 1 · Verified local job | After foundation review, create the proposed monorepo, local PostgreSQL, synthetic fixtures and explicit development-only OTP, evidence-storage and notification adapters. Deliver sign-in, business creation, evidence review, one typed job draft, moderation, locality search, business detail and one tracked application. Scope F01–F06 and F08 to the happy path plus permissions. | On a clean machine execute documented startup, migrate an empty database and run CI. In separate guest, owner, reviewer and seeker sessions publish a fictional verified cafe job and apply. A pending business stays hidden, a second application returns the existing result or a documented duplicate error and an unrelated owner cannot read it. |
+| 2 · Complete the job loop | Extend phase 1 with full job terms, preferences, saved listings, applicant management, contact consent/revocation, expiry, reports, notifications and outcome measurement. Cover F07–F13 for jobs and finish F01–F06 edge cases. | Show distinct first-party and second-party confirmations on an accepted application. Verify one counted outcome, zero for an acceptance alone, contact denial after revoke, an unavailable expired listing, a reasoned takedown and an audit record. Run concurrency tests against PostgreSQL. |
+| 3 · Partnership and franchise discovery | Reuse phase 2 identity, ownership, lifecycle and review. Add the two typed forms, financial terms, appropriate filters, public authorization summary, review guidance and introduction-specific wording. | One verified business publishes all three types. Each validates only its own terms; localized screens distinguish periodic wages from proposed capital. A seeker can express interest separately in each listing. Public pages exclude evidence and private contact. Test both languages with target users. |
+| 4 · Controlled pilot | Depends on phases 1–3, specialist legal/privacy review, an agreed evidence policy, staffing, provider and hosting decisions. Integrate production OTP, private evidence storage and selected delivery channels; implement observability, backup/restore and incident response. | Meet or explicitly revise and approve Q01–Q08 using measured evidence. Rehearse suspension, document access/deletion, provider failure, database restore and rollback. A real provider passes an authorized prelaunch integration check. Assign owners for reports and redress before admitting participants. |
+| 5 · Learn and iterate | After pilot access is authorized, operate in the selected cluster; compare actuals with the pilot hypotheses. | Report cohort response times, match rates, confirmed livelihoods, repeat posting, paid tests and complaints. Make a documented expand/iterate/pause decision. Any paid promotion requires disclosed labeling and separate scope for payments, taxes and support. |
+
+Stages describe dependencies. In particular the job slice is an internal demonstration; the planned three-category pilot includes phases 2–4. Offline writes, platform custody, guaranteed returns and automated recommendations are outside the release scope.
+
+## Review and documentation during delivery
+
+- Before each slice, agree on the requirement IDs, user-visible behavior and ownership of its data. Add a short architectural decision record under `docs/decisions/` when a durable choice changes dependencies, consent, state transitions or deployment.
+- In the change implementing a slice, update the PRD, API examples, schema notes, UI states, migrations and relevant tests together. Link the change to the requirement and record any superseded decision with its rationale.
+- Preserve representative fixtures for a job, partnership and franchise with fictional contact and evidence. Test both real PostgreSQL transactions and the full browser journey. Record measured performance, accessibility and restore results against the corresponding quality targets.
+- Before each release, record a dated entry covering changes, migration/recovery steps, known issues, validation results and the person responsible. Maintain run instructions with the code as soon as a runnable slice exists.

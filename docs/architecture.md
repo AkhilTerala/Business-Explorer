@@ -1,0 +1,104 @@
+# EB engineering design
+
+**Foundation draft for founder review.** React, TypeScript, Java, Spring Boot and PostgreSQL are the requested stack. The deployment boundaries, module interfaces and folder names below are proposals. The first release candidate should demonstrate one verified business publishing a job and a seeker finding and applying for it. Partnership and franchise listings use the same business identity and publishing workflow.
+
+## High-level design
+
+```mermaid
+flowchart LR
+  User["Seeker, owner or reviewer"] --> UI["React + TypeScript PWA"]
+  UI -->|"Same-origin HTTPS /api/v1"| API["Spring Boot modular monolith"]
+  API --> DB[("PostgreSQL")]
+  API -->|"Authorized evidence access"| Store[("Private object store")]
+  API --> OTP["OTP provider adapter"]
+  DB -->|"Pending delivery records"| Worker["Scheduled work in Spring Boot"]
+  Worker --> Notify["Notification provider adapter"]
+  Worker --> DB
+```
+
+Serve the static mobile-first web client and route the API under one origin. The UI can use the user's chosen Telugu or English labels while showing an owner's listing in its original language. Cache versioned static assets in the service worker. Authenticated responses and evidence use private, no-store responses. Show an offline state and require reconnection to submit an application, preventing a stale cache from implying a successful submission.
+
+One Spring Boot deployable owns request handling, scheduled work and provider adapters. Spring Security manages the server-side session, CSRF checks and route-level access. Application services check ownership and consent for the specific record. PostgreSQL handles transactions, text search, locality filters and aggregate counts. A private object store holds evidence bytes. PostgreSQL holds opaque storage references, access metadata and review decisions. Keeping the application and listing lifecycle in one database lets an apply request check eligibility and persist the application atomically. List, apply and report can still succeed during a notification provider outage.
+
+**Scaling decisions.** Start with indexed locality and type filters for one Hyderabad cluster. Compare actual Telugu and English discovery queries with user expectations before adding language-specific analyzers. Consider PostGIS once callers need measured radius or distance sorting. Inspect slow query plans and load-test representative data before adopting a dedicated search service. Queue-backed services and separate deployables add failure boundaries that would need a measured benefit.
+
+## Module ownership and low-level interfaces
+
+| Java module | Records and responsibility | Interfaces used by other modules |
+| --- | --- | --- |
+| Identity | Accounts, roles, sessions, seeker preferences and private contact | Resolve current actor, obtain a public-safe seeker summary or authorized contact |
+| Businesses | Profiles, locality, ownership and current business standing | Assert ownership, lock business for a standing-sensitive command, read public profile |
+| Verification | Evidence metadata, private storage adapter, review requests and reviewer decisions | Record review and update business standing through the business module within one transaction |
+| Opportunities | Listing lifecycle, shared fields, typed job/partnership/franchise terms, listing review | Submit, decide, close, read visible listing, check eligibility to apply |
+| Discovery | Public search projections and seeker saves | Page eligible listings and read public profile summaries. Saved references also use current visibility rules |
+| Applications | Applicant pipeline, per-application contact permission and two-party outcome confirmations | Apply, change status, grant/revoke contact access, record actual outcome |
+| Trust and operations | Reports, moderation cases, audit history and operational metrics | Record report, invoke owning module's moderation command, append actor/action/target/time |
+| Notifications | Delivery records, templates and delivery attempts | Enqueue within the command transaction and dispatch after commit |
+
+Organize Java code by feature. Controllers parse DTOs and call application services. Each mutating service authorizes the actor for the particular record, acquires locks in a consistent order, validates the transition, writes state and the audit event, and returns a response DTO. Repositories scope queries by applicant ID or owned business where applicable. Role checks alone would give one owner access to another owner's applicants. The discovery projection can read multiple tables through a read-only query, using a public field allowlist shared by search and detail.
+
+Use an enum-discriminated TypeScript union and matching Java DTO variants for `JOB`, `PARTNERSHIP` and `FRANCHISE`. Each variant has a dedicated validator. A job requires compensation and pay period, a partnership records role, capital expectations and proposed terms, and a franchise records investment range and authorization details. Reject contradictory payloads such as a job with a required investment. Moderation checks free text for deceptive or prohibited terms and exposed contact details. A reviewer uses evidence and judgment before approving. Persist monetary amounts in integer INR paise and API timestamps as UTC instants. The client formats amounts and dates for the pilot locale.
+
+### First vertical slice
+
+| Step | Command or query | Transaction and observable result |
+| --- | --- | --- |
+| 1 | Owner creates business profile and requests verification | Tie the business to its owner. Accept evidence for that business and link its cleared evidence IDs to the review request. Only eligible reviewers can access its contents. |
+| 2 | Admin reviews the evidence | Check reviewer permissions and the request's current state. Persist the decision, reason and business standing together. Public output may expose a verification label. |
+| 3 | Owner drafts a job and submits it | Validate job fields and future expiry. Move the draft to `PENDING` for explicit listing review. Return for changes takes it back to `DRAFT`. |
+| 4 | Admin approves the job | Lock business then listing. Recheck verification, listing state, expiry and version before committing `PUBLISHED` and the publication time. |
+| 5 | Seeker browses jobs in a locality | Match locality, type and optional search filters. Require verified business, published status and future expiry. Order newest first with UUID as a stable tie-breaker. |
+| 6 | Signed-in seeker applies | Lock the same business and listing in that order. Recheck their eligibility using current time, validate the applicant, enforce one application per seeker/listing and commit `SUBMITTED`. The seeker can now track status. |
+
+**Concurrency and retries.** Carry version tokens in ETags and require the client's last observed version on versioned updates. Two reviewers acting on a stale version cannot overwrite the winning decision. Uniqueness in PostgreSQL protects against simultaneous applications or saves. After a lost response the client can re-read its own record. Apply the same visibility predicate at search, detail and application time. A listing that expires between browsing and submitting yields an actionable unavailable response. The expiry worker updates persisted status in batches. Queries enforce the deadline even if the worker runs late. Suspending a business removes its listings from discovery through the same predicate. A listing removed by moderation is closed with a reason. Keep its application history available through authorized tracking views.
+
+**Query path.** Normalize and parameterize search terms and cap the cursor page size. Filter by locality ID and opportunity type, then apply role-specific pay or investment filters using the typed detail table. Full-text indexes on title and description supplement browse-by-locality. Compare wages within the requested pay period and use range overlap for investment. Join business standing at query time so owners' suspensions take effect on the next read. Seek past the last page's publication time and ID to avoid shifting offset pages during writes.
+
+**Consent and outcomes.** Applying records interest. Contact access is a separate explicit grant from the seeker for that application. Each reveal goes through a fresh ownership, standing, grant and application eligibility check and records an access event. Revoking permission prevents subsequent reveals. The interface explains that an owner may already have seen the number. No private contact appears in applicant lists, public search, logs, analytics or notification text. After acceptance, store seeker and owner confirmations independently with a unique key per application and party. In one transaction serialize confirmation updates per application and recognize the first instant both affirm an actual start or deal. Count the application once in the reporting month for that instant. Acceptance alone contributes to pipeline metrics.
+
+**Delivery and evidence failures.** Save status changes and pending notification delivery together. A scheduled dispatcher claims pending rows, retries transient errors with backoff and exposes exhausted deliveries to operations. Use a stable delivery key where providers support deduplication. Retrying a notification must never repeat a business command. For evidence, limit size and media types, validate file content, quarantine until cleared and check the current reviewer's access at read time. On failed metadata persistence, remove orphaned uploads using a bounded cleanup job. Track access and deletion without copying document contents into audit logs. Specify retention, deletion and legal exceptions before any collection of real evidence.
+
+## Proposed repository layout
+
+The following paths describe the intended greenfield application. Create them as their first feature lands.
+
+```text
+Business-Explorer/
+  docs/                              Product requirements, design, contracts, roadmap and decisions
+  apps/
+    web/
+      src/
+        app/                         Router, session bootstrap, locale selection
+        features/                    Discovery, seeker tracking, owner workspace, admin review
+        components/                  Shared accessible forms, cards and status views
+        api/                         Typed client, CSRF handling, DTOs and HTTP errors
+        locales/                     Telugu and English catalogues
+      public/                        App icons, manifest and public assets
+      tests/                         Component and journey coverage
+    api/
+      pom.xml                        Proposed Maven build and wrapper
+      src/main/java/<base-package>/
+        identity/  businesses/  verification/  opportunities/
+        discovery/  applications/  trust/  notifications/
+      src/main/resources/
+        db/migration/                Ordered PostgreSQL migrations
+        application.yml              Safe defaults and external configuration references
+      src/test/                      Domain, authorization, integration and contract coverage
+  infra/
+    compose.yml                      Local PostgreSQL and optional private storage emulator
+  .github/workflows/                 Build, migration, test and package checks
+```
+
+Each Java module starts with a controller, a use-case service, domain types and persistence adapters as needed. Shared code stays small, for example currency conversion, the authenticated actor, the clock and problem responses. Keep generated API types aligned with the approved contract. Version the migration, API contract, UI states and relevant decision record in the same change as any user-visible behavior.
+
+## Development and release boundaries
+
+| Environment | Dependencies and evidence of readiness |
+| --- | --- |
+| Local development | React dev server proxies the API under the same origin. Run Spring Boot with a dedicated local profile and a real PostgreSQL database. Use synthetic businesses, seeded accounts, dummy evidence and test OTP and notification adapters. Display local delivery in a test-only sink accessible to developers. |
+| CI | Pin supported toolchains and dependencies at implementation start. Build the web and Java artifacts. Apply migrations to an empty database and test upgrades from the previous schema. Run module tests and integration tests against PostgreSQL. Exercise the job journey with a real browser and evaluate accessibility in both pilot languages. |
+| Production candidate | Make startup fail if test adapters or default credentials are selected. Require TLS, rotated server-side sessions, HttpOnly and Secure cookies, CSRF checks, scoped reviewer roles, rate limits and scrubbed structured logs. Before pilot launch, test private storage policy, expiry, backup restoration for data and evidence, moderation, provider delivery and recovery from missed deliveries. Select providers and obtain legal and privacy review before collecting real data. |
+
+Priority regression cases include simultaneous applications, suspension racing publication, contact access after revocation, attempts by another owner to read applicants, listing expiry at submit time and double confirmation of one match. Track search and apply latency, provider failures, moderation backlog and outcome completeness. Pin service and database clocks to UTC and use Asia/Kolkata for the pilot reporting month. Use opaque trace IDs to correlate actions. Hosting, versions, provider credentials, service levels and production data-retention periods require documented choices before launch.
+
+See the contract and entity design for field constraints and HTTP-specific behavior. [API design](api.md) · [PostgreSQL design](data-model.md)
