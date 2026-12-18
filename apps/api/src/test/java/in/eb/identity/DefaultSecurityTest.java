@@ -43,6 +43,8 @@ class DefaultSecurityTest {
             assertEquals(path.equals("local/inbox") ? 403 : 503,
                     client.send(request, HttpResponse.BodyHandlers.ofString()).statusCode());
         }
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM account_role WHERE role='ADMIN'", Integer.class));
+        assertNull(jdbc.queryForObject("SELECT to_regclass(current_schema()||'.local_sample_object')", String.class));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM business", Integer.class));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM otp_challenge", Integer.class));
     }

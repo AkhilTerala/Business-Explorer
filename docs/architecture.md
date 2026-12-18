@@ -1,5 +1,13 @@
 # EB engineering design
 
+## Session 3 · Business ownership and review
+
+The businesses module creates membership and the owner role in the registration transaction. It authorizes by active membership. The verification module owns private samples, request snapshots and independent decisions. Spring Security restricts review routes to the server-assigned admin role. Local startup grants this role to the shared synthetic suffix 98 and records the grant. No public request can grant reviewer rights.
+
+Both services use Spring transactions and JDBC for explicit PostgreSQL locks, membership-scoped queries and audit writes. Writers lock the business before touching a case and read its current state again after acquiring the lock. The client also supplies a version precondition to avoid acting on a stale screen. The original discovery projection enforces current standing on every public request.
+
+The local-only `EvidenceStore` adapter uses a private database table for tiny generated samples. This keeps sample bytes and metadata in a single transaction, including rollback. The server compares the complete payload with the expected sample before storing it and checks the digest on read. No real files, object-storage credentials, remote scanner or provider are configured. Production collection still requires an approved evidence policy, private storage, content inspection and retention controls.
+
 ## Session 2 · Identity
 
 The identity module owns sessions, code verification, encrypted contact, roles and profile changes. Spring Security loads a principal from PostgreSQL on each request and checks the synchronizer token on unsafe methods. The servlet layer remains stateless to avoid a second cookie. The application creates a guest session through GET /session. Each sign-in rotates the opaque cookie and CSRF token. Only a digest of the cookie is stored. A guest session expires after 30 minutes and a signed-in session after 12 hours. The API sets no-store. The client keeps the token in memory, reloads the session on restored pages and signals sign-in changes across tabs without sharing credentials.

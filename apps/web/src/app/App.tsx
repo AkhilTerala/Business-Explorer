@@ -10,6 +10,9 @@ import { SignIn } from '../features/identity/SignIn'
 import { ProfilePage } from '../features/identity/ProfilePage'
 import { useCopy } from '../features/identity/copy'
 import '../features/identity/identity.css'
+import { Workspace } from '../features/businesses/Workspace'
+import { Businesses, BusinessForm, OwnerDetail } from '../features/businesses/Owner'
+import { ReviewQueue, ReviewPage } from '../features/businesses/Reviewer'
 
 function Header({ change }: { change: (language: Language) => void }) {
   const { lang, t } = useLabels()
@@ -50,6 +53,13 @@ export default function App() {
         <Routes>
           <Route path="/sign-in" element={<SignIn/>}/>
           <Route path="/profile" element={<ProfilePage/>}/>
+          <Route element={<Workspace/>}>
+            <Route path="/owner" element={<Businesses/>}/>
+            <Route path="/owner/new" element={<BusinessForm/>}/>
+            <Route path="/owner/:id" element={<OwnerDetail/>}/>
+            <Route path="/review" element={<ReviewQueue/>}/>
+            <Route path="/review/:id" element={<ReviewPage/>}/>
+          </Route>
           <Route path="/" element={<Explore/>}/>
           <Route path="/opportunities/:id" element={<Detail/>}/>
           <Route path="/businesses/:id" element={<BusinessPage/>}/>

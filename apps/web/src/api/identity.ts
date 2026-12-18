@@ -32,9 +32,9 @@ export async function accountRequest<T>(path: string, method = 'GET', session?: 
   const headers = new Headers()
   if (session) headers.set('X-CSRF-Token', session.csrfToken)
   if (etag) headers.set('If-Match', etag)
-  if (body) headers.set('Content-Type', 'application/json')
+  if (body && !(body instanceof FormData)) headers.set('Content-Type', 'application/json')
   const response = await fetch('/api/v1/' + path, {
-    method, headers, body: body && JSON.stringify(body), credentials: 'same-origin',
+    method, headers, body: body instanceof FormData ? body : body && JSON.stringify(body), credentials: 'same-origin',
     signal: AbortSignal.timeout(12000), cache: 'no-store',
   })
   if (!response.ok) {

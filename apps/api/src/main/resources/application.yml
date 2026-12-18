@@ -1,6 +1,11 @@
 server:
   port: ${EB_PORT:8090}
 spring:
+  servlet:
+    multipart:
+      max-file-size: 512B
+      max-request-size: 4KB
+      file-size-threshold: 4KB
   datasource:
     url: ${EB_DB_URL:jdbc:postgresql://localhost:${EB_DB_PORT:5432}/eb}
     username: ${EB_DB_USER:eb}

@@ -49,11 +49,19 @@ class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/session").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/me").hasAnyRole("SEEKER","OWNER","ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/me").hasAnyRole("SEEKER","OWNER","ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/v1/me/businesses", "/api/v1/businesses/*/management",
+                        "/api/v1/businesses/*/verification-requests").hasAnyRole("SEEKER","OWNER","ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/v1/businesses", "/api/v1/businesses/*/evidence",
+                        "/api/v1/businesses/*/verification-requests").hasAnyRole("SEEKER","OWNER","ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/businesses/*/management").hasAnyRole("SEEKER","OWNER","ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/v1/admin/verification-requests",
+                        "/api/v1/admin/verification-requests/*", "/api/v1/admin/evidence/*/content").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/v1/admin/verification-requests/*/decision").hasRole("ADMIN")
                 .anyRequest().denyAll();
             })
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint((req, res, ex) -> Problems.denied(res,
-                    req.getRequestURI().equals("/api/v1/me") || req.getRequestURI().equals("/api/v1/session") ? 401 : 403))
+                    req.getRequestURI().matches("/api/v1/(me(/businesses)?|session|businesses(/.*)?|admin/(evidence|verification-requests)(/.*)?)") ? 401 : 403))
                 .accessDeniedHandler((req, res, ex) -> Problems.denied(res, 403)))
             .build();
     }

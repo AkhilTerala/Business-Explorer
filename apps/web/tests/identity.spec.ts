@@ -1,18 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
+import { signIn } from './signIn'
+import { expect, test } from '@playwright/test'
 
 // Authentication traces would retain a test code and session tokens.
 test.use({ trace: 'off' })
 const suffix = process.env.EB_TEST_SUFFIX || '88'
-
-async function signIn(page: Page, digits: string) {
-  await page.getByLabel('Last two digits').fill(digits)
-  await page.getByRole('button', { name: 'Get code' }).click()
-  await page.getByRole('button', { name: 'Open test inbox' }).click()
-  const code = await page.locator('output').innerText()
-  await page.getByLabel('6-digit code').fill(code)
-  await page.getByRole('button', { name: 'Verify and continue' }).click()
-  await expect(page).toHaveURL(/\/profile$/)
-}
 
 test('a guest signs up, edits private preferences, signs out and signs back in', async ({ page }) => {
   await page.goto('/?q=cafe')

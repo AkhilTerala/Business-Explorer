@@ -66,17 +66,18 @@ class ChallengeRepository {
         if (challenge.attempts() + 1 >= 5) finish(challenge.id());
     }
 
-    UUID accountFor(Challenge challenge) {
+    UUID resolveAccount(byte[] digest, byte[] encrypted) {
+        lockPhone(digest);
         var existing = jdbc.query("""
             SELECT account_id FROM account_contact WHERE phone_digest=?
-            """, (rs, n) -> rs.getObject(1, UUID.class), challenge.phone());
+            """, (rs, n) -> rs.getObject(1, UUID.class), digest);
         if (!existing.isEmpty()) return existing.getFirst();
         UUID account = UUID.randomUUID();
         jdbc.update("INSERT INTO account(id) VALUES (?)", account);
         jdbc.update("INSERT INTO account_role(account_id,role) VALUES (?,'SEEKER')", account);
         jdbc.update("INSERT INTO seeker_profile(account_id) VALUES (?)", account);
         jdbc.update("INSERT INTO account_contact(account_id,phone_digest,encrypted_phone) VALUES (?,?,?)",
-                account, challenge.phone(), challenge.encryptedPhone());
+                account, digest, encrypted);
         return account;
     }
 

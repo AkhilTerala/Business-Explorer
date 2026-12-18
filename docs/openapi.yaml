@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.1.0
+  version: 1.2.0
 servers:
   - url: /api/v1
 paths:
@@ -202,6 +202,185 @@ paths:
         '422': { $ref: '#/components/responses/Problem' }
         '428': { $ref: '#/components/responses/Problem' }
         default: { $ref: '#/components/responses/Problem' }
+  /businesses:
+    post:
+      operationId: registerBusiness
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BusinessProfile' }
+      responses:
+        '201': { $ref: '#/components/responses/ManagedBusiness' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/businesses:
+    get:
+      operationId: ownedBusinesses
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200':
+          description: Active memberships, newest business first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/ManagedBusiness' } }
+                  nextCursor: { type: [string, 'null'] }
+        default: { $ref: '#/components/responses/Problem' }
+  /businesses/{id}/management:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      operationId: ownerBusiness
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/ManagedBusiness' }
+        default: { $ref: '#/components/responses/Problem' }
+    patch:
+      operationId: editBusiness
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/csrf'
+        - $ref: '#/components/parameters/version'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BusinessFields' }
+      responses:
+        '200': { $ref: '#/components/responses/ManagedBusiness' }
+        default: { $ref: '#/components/responses/Problem' }
+  /businesses/{id}/evidence:
+    post:
+      operationId: attachEvidence
+      description: Local only. One generated text/plain sample of at most 512 bytes matching the profile ID and version.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/csrf'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [kind, file]
+              properties:
+                kind: { const: SAMPLE_REGISTRATION }
+                file: { type: string, format: binary }
+            encoding:
+              file: { contentType: text/plain }
+      responses:
+        '201':
+          description: Private sample receipt
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status]
+                additionalProperties: false
+                properties:
+                  id: { type: string, format: uuid }
+                  status: { const: CLEARED }
+        default: { $ref: '#/components/responses/Problem' }
+  /businesses/{id}/verification-requests:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      operationId: verificationHistory
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/Reviews' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: submitVerification
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/csrf'
+        - $ref: '#/components/parameters/version'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [evidenceIds]
+              additionalProperties: false
+              properties:
+                evidenceIds: { type: array, minItems: 1, maxItems: 1, items: { type: string, format: uuid } }
+      responses:
+        '201':
+          description: Pending request
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Review' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/verification-requests:
+    get:
+      operationId: reviewQueue
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ReviewStatus', default: PENDING } }
+      responses:
+        '200': { $ref: '#/components/responses/Reviews' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/verification-requests/{id}:
+    get:
+      operationId: inspectRequest
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { $ref: '#/components/responses/ReviewDetail' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/evidence/{id}/content:
+    get:
+      operationId: inspectEvidence
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Audited attachment available only while the request is pending
+          content:
+            text/plain:
+              schema: { type: string }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/verification-requests/{id}/decision:
+    post:
+      operationId: decideVerification
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/csrf'
+        - $ref: '#/components/parameters/version'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision, reason]
+              properties:
+                decision: { type: string, enum: [APPROVE, REJECT] }
+                reason: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        '200': { $ref: '#/components/responses/ReviewDetail' }
+        default: { $ref: '#/components/responses/Problem' }
 components:
   securitySchemes:
     sessionCookie:
@@ -210,9 +389,42 @@ components:
       name: __Host-EB
       description: The local HTTP demo uses EB_LOCAL.
   parameters:
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+    cursor: { name: cursor, in: query, schema: { type: string, pattern: '^[A-Za-z0-9_-]{80}$' } }
+    version: { name: If-Match, in: header, required: true, schema: { type: string } }
     csrf: { name: X-CSRF-Token, in: header, required: true, schema: { type: string } }
     id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
   responses:
+    ManagedBusiness:
+      description: Owner view with current profile version
+      headers:
+        ETag: { required: true, schema: { type: string } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ManagedBusiness' }
+    Reviews:
+      description: Submitted profiles ordered by submission time descending, then UUID descending
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, nextCursor]
+            properties:
+              items: { type: array, items: { $ref: '#/components/schemas/Review' } }
+              nextCursor: { type: [string, 'null'] }
+    ReviewDetail:
+      description: Reviewer view with current request version
+      headers:
+        ETag: { required: true, schema: { type: string } }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [request, evidenceId]
+            additionalProperties: false
+            properties:
+              request: { $ref: '#/components/schemas/Review' }
+              evidenceId: { type: string, format: uuid }
     CurrentProfile:
       description: Own private profile
       headers:
@@ -231,7 +443,8 @@ components:
               type: { type: string }
               title: { type: string }
               status: { type: integer }
-              code: { type: string, enum: [INVALID_CURSOR, VALIDATION_ERROR, UNAVAILABLE, INTERNAL_ERROR, FORBIDDEN, SESSION_REQUIRED, INVALID_REQUEST, DELIVERY_UNAVAILABLE, INVALID_CODE, RATE_LIMITED, VERSION_REQUIRED, STALE_PROFILE] }
+              code: { type: string, enum: [INVALID_CURSOR, VALIDATION_ERROR, UNAVAILABLE, INTERNAL_ERROR, FORBIDDEN, SESSION_REQUIRED, INVALID_REQUEST, DELIVERY_UNAVAILABLE, INVALID_CODE, RATE_LIMITED, VERSION_REQUIRED, STALE_PROFILE, STALE_VERSION, REVIEW_PENDING, BUSINESS_LOCKED, ALREADY_VERIFIED, EVIDENCE_TOO_LARGE, UNSUPPORTED_MEDIA, EVIDENCE_UNAVAILABLE, INSPECTION_REQUIRED, REVIEW_COMPLETE] }
+              existingId: { type: string, format: uuid }
               traceId: { type: string, format: uuid }
               fieldErrors:
                 type: array
@@ -242,6 +455,45 @@ components:
                     field: { type: string }
                     code: { type: string }
   schemas:
+    BusinessFields:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        category: { type: string, minLength: 1, maxLength: 60 }
+        localityId: { type: string, format: uuid }
+        description: { type: string, minLength: 1, maxLength: 600 }
+    BusinessProfile:
+      allOf:
+        - $ref: '#/components/schemas/BusinessFields'
+        - required: [name, category, localityId, description]
+    ManagedBusiness:
+      type: object
+      additionalProperties: false
+      required: [id, profile, status, sample, version, createdAt, pendingRequestId]
+      properties:
+        id: { type: string, format: uuid }
+        profile: { $ref: '#/components/schemas/BusinessProfile' }
+        status: { type: string, enum: [PENDING, VERIFIED, REJECTED, SUSPENDED] }
+        sample: { type: boolean }
+        version: { type: integer, minimum: 0 }
+        createdAt: { type: string, format: date-time }
+        pendingRequestId: { type: [string, 'null'], format: uuid }
+    ReviewStatus: { type: string, enum: [PENDING, APPROVED, REJECTED] }
+    Review:
+      type: object
+      additionalProperties: false
+      required: [id, businessId, profile, status, version, submittedAt, decidedAt, reason]
+      properties:
+        id: { type: string, format: uuid }
+        businessId: { type: string, format: uuid }
+        profile: { $ref: '#/components/schemas/BusinessProfile' }
+        status: { $ref: '#/components/schemas/ReviewStatus' }
+        submittedAt: { type: string, format: date-time }
+        decidedAt: { type: [string, 'null'], format: date-time }
+        reason: { type: [string, 'null'], maxLength: 500 }
+        version: { type: integer, minimum: 0 }
     Session:
       type: object
       additionalProperties: false

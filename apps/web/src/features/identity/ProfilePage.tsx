@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CheckCircle2, FlaskConical, LockKeyhole, LogOut, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, FlaskConical, LockKeyhole, LogOut, UserRound, Store, FileCheck2 } from 'lucide-react'
 import { useRead, type Language, type Locality, type Page } from '../../api/client'
 import { AccountError, accountRequest, type Profile, type Session, type User, type Versioned } from '../../api/identity'
 import { useLabels } from '../../locales/labels'
 import { useSession } from './SessionContext'
 import { useReturnLink } from './SignIn'
+import { useBusinessCopy } from '../businesses/copy'
 import { useCopy } from './copy'
 
 export function ProfilePage() {
@@ -22,6 +23,7 @@ export function ProfilePage() {
 function AccountPanel({ session, user }: { session: Session; user: User }) {
   const { t } = useLabels()
   const { c, message } = useCopy()
+  const b = useBusinessCopy()
   const { refresh, signedOut } = useSession()
   const from = useReturnLink()
   const [profile, setProfile] = useState<Versioned<Profile>>()
@@ -65,6 +67,8 @@ function AccountPanel({ session, user }: { session: Session; user: User }) {
         <span className="logo authMark"><UserRound/></span>
         <h2>{user.displayName || c.profile}</h2>
         <div className="roles">{user.roles.map(role => <span className="badge JOB" key={role}>{c[role]}</span>)}</div>
+        <Link className="outline" to="/owner"><Store size={17}/>{b.mine}</Link>
+        {user.roles.includes('ADMIN') && <Link className="outline" to="/review"><FileCheck2 size={17}/>{b.queue}</Link>}
         <p className="privacy"><LockKeyhole size={17}/>{c.personal}</p>
         {session.deliveryMode === 'LOCAL' && <div className="demo"><b><FlaskConical size={16}/>{c.local}</b>{c.demo}</div>}
         <button className="outline" onClick={signOut} disabled={leaving}><LogOut size={17}/>{c.signOut}</button>

@@ -16,6 +16,9 @@ export function SignIn() {
   const { t } = useLabels()
   const { c } = useCopy()
   const from = useReturnLink()
+  const destination: unknown = useLocation().state?.from
+  const afterLogin = typeof destination === 'string' && /^\/(owner|review)(?:\/(new|[a-f0-9-]{36}))?$/.test(destination)
+    ? destination : '/profile'
   return <div className="wrap account">
     <Link className="back" to={from}><ArrowLeft size={18}/>{t.back}</Link>
     <div className="loginGrid">
@@ -23,7 +26,7 @@ export function SignIn() {
       <section className="panel login">
         {failed ? <div role="alert">{c.error} <button className="outline" onClick={refresh}>{t.retry}</button></div>
           : !session ? <p role="status">{t.loading}</p>
-          : session.user ? <Navigate replace to="/profile" state={{ from }}/>
+          : session.user ? <Navigate replace to={afterLogin} state={{ from }}/>
           : session.deliveryMode === 'UNAVAILABLE' ? <p role="status">{c.disabled}</p>
           : <LoginForm session={session} key={session.csrfToken}/>}
       </section>

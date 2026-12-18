@@ -59,7 +59,7 @@ class LoginService {
             throw new Rejected(challenge.attempts() == 4);
         }
         challenges.finish(id);
-        UUID account = challenges.accountFor(challenge);
+        UUID account = challenges.resolveAccount(challenge.phone(), challenge.encryptedPhone());
         sessions.revoke(session);
         return sessions.create(account);
     }

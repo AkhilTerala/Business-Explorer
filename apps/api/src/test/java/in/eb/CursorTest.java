@@ -1,4 +1,4 @@
-package in.eb.discovery;
+package in.eb;
 
 import java.time.Instant;
 import java.util.UUID;

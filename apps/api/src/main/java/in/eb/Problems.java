@@ -40,12 +40,25 @@ public class Problems {
     ProblemDetail rejected(ApiProblem error, HttpServletResponse response) {
         if (error.retryAfter > 0) response.setIntHeader("Retry-After", error.retryAfter);
         var result = problem(error.status, error.code, "Request could not be completed");
+        if (error.existingId != null) result.setProperty("existingId", error.existingId);
         if (error.field != null)
             result.setProperty("fieldErrors", List.of(Map.of("field", error.field, "code", "INVALID")));
         return result;
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ProblemDetail largeFile() {
+        return problem(413, "EVIDENCE_TOO_LARGE", "File exceeds the allowed size");
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException.class)
+    ProblemDetail mediaType() {
+        return problem(415, "UNSUPPORTED_MEDIA", "Check the request content type");
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, org.springframework.web.multipart.MultipartException.class,
+            org.springframework.web.bind.MissingServletRequestParameterException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class})
     ProblemDetail malformed() {
         return problem(400, "INVALID_REQUEST", "Check request fields and types");
     }

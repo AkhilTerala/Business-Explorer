@@ -18,9 +18,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
-class SessionStore {
+public class SessionStore {
     static final String ATTRIBUTE = "in.eb.session";
-    record User(UUID id, String displayName, String language, List<String> roles) {}
+    public record User(UUID id, String displayName, String language, List<String> roles) {}
     record Session(byte[] digest, String csrf, User user) {}
     record Issued(Session session, ResponseCookie cookie) {}
 

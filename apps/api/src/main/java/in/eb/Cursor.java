@@ -1,6 +1,4 @@
-package in.eb.discovery;
-
-import in.eb.ApiProblem;
+package in.eb;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -14,8 +12,8 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Component;
 
 @Component
-class Cursor {
-    record Position(Instant time, UUID id) {}
+public class Cursor {
+    public record Position(Instant time, UUID id) {}
     private final byte[] key = new byte[32];
 
     Cursor() {
@@ -33,7 +31,7 @@ class Cursor {
         }
     }
 
-    String encode(Position p, String filters) {
+    public String encode(Position p, String filters) {
         byte[] payload = ByteBuffer.allocate(28)
                 .putLong(p.time.getEpochSecond()).putInt(p.time.getNano())
                 .putLong(p.id.getMostSignificantBits()).putLong(p.id.getLeastSignificantBits()).array();
@@ -41,7 +39,7 @@ class Cursor {
                 ByteBuffer.allocate(60).put(payload).put(sign(payload, filters)).array());
     }
 
-    Position decode(String token, String filters) {
+    public Position decode(String token, String filters) {
         if (token == null) return null;
         if (!token.matches("[A-Za-z0-9_-]{80}")) throw new ApiProblem(400, "INVALID_CURSOR");
         var data = ByteBuffer.wrap(Base64.getUrlDecoder().decode(token));

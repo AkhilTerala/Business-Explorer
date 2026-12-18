@@ -1,5 +1,6 @@
 package in.eb.discovery;
 
+import in.eb.Cursor;
 import in.eb.ApiProblem;
 
 import static in.eb.discovery.Views.*;

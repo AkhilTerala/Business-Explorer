@@ -1,5 +1,7 @@
 # EB — Explore Business | Product requirements
 
+**Session 3 scope (F02, F03).** A signed-in user registers a fictional business and becomes its first owner. Only active owners can manage it. An independent local reviewer opens a generated sample, checks the profile and approves or requests changes with a reason. Owners can correct and resubmit. Any change to public fields requires new approval. Real-world identity checks, accepted document types, appeals and retention remain open.
+
 **Session 2 scope (F01, Q01).** The local flow registers a seeker on first code verification, restores their profile on subsequent sign-ins and supports signing out. Profile updates include an optional 500-character experience summary alongside the existing preferences. A blank investment ceiling clears the preference. Zero explicitly represents no upfront capital. Roles come from the server. Business authority and reviewer workflows remain outside this session.
 
 **Session 1 scope (F05, F06).** Guests can compare public terms, search the three categories, select a locality, open active offers and inspect a verified business’s other offers. The English and Telugu UI keeps the author’s original language. Synthetic examples exercise the read side only. Submission checks, private verification and the rest of the pilot workflow remain proposed.
