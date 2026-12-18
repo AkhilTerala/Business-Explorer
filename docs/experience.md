@@ -1,5 +1,7 @@
 # Mobile experience plan
 
+**Session 5.1.** A guest who chooses Sign in to save returns to the same listing with search filters intact. Saving requires a separate tap. The Saved opportunities page under My profile supports removal even after the listing is hidden.
+
 **Session 4 UI.** Open a business to manage its opportunities. Saved drafts show a private preview with missing terms marked. Select a category before the first save. Owners can review and correct feedback. A separate reviewer queue shows submitted listings and a reason field. The authorization sample stays in the protected review screen. English and Telugu labels use the owner’s original text for the listing.
 
 **Session 3 UI.** From My profile, open My businesses to register, edit and submit a fictional business. Public fields and private evidence have separate sections. The owner sees a request ID while review is pending, then a history of decisions and feedback. The independent demo reviewer opens Verification requests, inspects the generated sample in place and gives a reason before deciding. Use separate browser sessions for owner and reviewer. The [walkthrough](../README.md#session-3--business-onboarding-and-verification) covers both roles.

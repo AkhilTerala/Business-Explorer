@@ -206,3 +206,11 @@ header, main { container-type: inline-size }
   .cardFoot, .row, .meta { flex-wrap: wrap }
   .panel h1 { font-size: 1.35rem }
 }
+
+.personal { padding-bottom: 48px }
+.personal h1 { font-size: clamp(1.55rem, 4vw, 2rem); letter-spacing: -.035em; margin-bottom: 24px }
+.savedGrid > :is(p, .row) { grid-column: 1/-1 }
+.savedItem, .saveAction { display: flex; flex-direction: column; gap: 8px }
+.savedItem .card, .savedItem .panel { flex: 1 }
+.savedItem button, .saveAction a { align-self: center; min-height: 44px }
+.saveAction button { width: 100% }

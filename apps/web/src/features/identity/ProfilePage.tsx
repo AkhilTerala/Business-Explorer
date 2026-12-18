@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CheckCircle2, FlaskConical, LockKeyhole, LogOut, UserRound, Store, FileCheck2 } from 'lucide-react'
+import { Bookmark, ArrowLeft, ArrowRight, CheckCircle2, FlaskConical, LockKeyhole, LogOut, UserRound, Store, FileCheck2 } from 'lucide-react'
 import { useRead, type Language, type Locality, type Page } from '../../api/client'
 import { AccountError, accountRequest, type Profile, type Session, type User, type Versioned } from '../../api/identity'
 import { useLabels } from '../../locales/labels'
@@ -69,6 +69,7 @@ function AccountPanel({ session, user }: { session: Session; user: User }) {
         <span className="logo authMark"><UserRound/></span>
         <h2>{user.displayName || c.profile}</h2>
         <div className="roles">{user.roles.map(role => <span className="badge JOB" key={role}>{c[role]}</span>)}</div>
+        <Link className="outline" to="/saved"><Bookmark size={17}/>{t.saved}</Link>
         <Link className="outline" to="/owner"><Store size={17}/>{b.mine}</Link>
         {user.roles.includes('ADMIN') && <Link className="outline" to="/review"><FileCheck2 size={17}/>{b.queue}</Link>}
         {user.roles.includes('ADMIN') && <Link className="outline" to="/review/listings"><FileCheck2 size={17}/>{listings.queue}</Link>}

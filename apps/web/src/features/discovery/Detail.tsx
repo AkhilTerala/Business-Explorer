@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { type Business, type Listing, type Profile, useRead } from '../../api/client'
 import { Badge, BrandIcon, Terms } from '../../components/ListingCard'
 import { useLabels } from '../../locales/labels'
+import { SaveAction } from './Saved'
 import { Feed, ReadState } from './Explore'
 
 function Back() {
@@ -60,6 +61,7 @@ export function Detail() {
         <BrandIcon business={business}/>
         <h2>{business.name}</h2>
         <Trust business={business}/>
+        <SaveAction id={item.id}/>
         <Link className="outline" to={'/businesses/' + business.id + search}>{t.profile}<ArrowUpRight size={17}/></Link>
       </aside>
     </div>

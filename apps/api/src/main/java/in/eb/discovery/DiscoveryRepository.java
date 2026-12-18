@@ -10,6 +10,7 @@ import org.springframework.data.repository.Repository;
 
 interface DiscoveryRepository extends Repository<PublicListing, UUID> {
     Optional<PublicListing> findById(UUID id);
+    List<PublicListing> findAllById(Iterable<UUID> ids);
 
     @Query(value = """
         SELECT * FROM public_listing

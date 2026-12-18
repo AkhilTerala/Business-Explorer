@@ -1,10 +1,59 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.5.0
+  version: 1.6.0
 servers:
   - url: /api/v1
 paths:
+  /me/saved-opportunities:
+    get:
+      operationId: savedOpportunities
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+        - { name: opportunityId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Newest saves first. An unavailable listing is null.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [opportunityId, savedAt, listing]
+                      properties:
+                        opportunityId: { type: string, format: uuid }
+                        savedAt: { type: string, format: date-time }
+                        listing:
+                          oneOf:
+                            - $ref: '#/components/schemas/Listing'
+                            - { type: 'null' }
+                  nextCursor: { type: [string, 'null'] }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/saved-opportunities/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/csrf'
+    put:
+      operationId: saveOpportunity
+      security: [{ sessionCookie: [] }]
+      responses:
+        '204': { description: Saved a visible listing or retained the original save }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: unsaveOpportunity
+      security: [{ sessionCookie: [] }]
+      responses:
+        '204': { description: No save remains for this account and listing }
+        default: { $ref: '#/components/responses/Problem' }
   /opportunities:
     get:
       operationId: opportunities

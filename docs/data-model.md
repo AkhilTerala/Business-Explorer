@@ -1,5 +1,7 @@
 # PostgreSQL schema proposal
 
+**Session 5.1.** [V8](../apps/api/src/main/resources/db/migration/V8__saved_opportunities.sql) enforces one save per account and listing. The descending timestamp and ID index supports cursor pagination. Only the reference is stored. Saved pages batch-read the same public view as discovery.
+
 **Session 4.3.** [V7](../apps/api/src/main/resources/db/migration/V7__close_and_expire.sql) indexes published deadlines and requires closure details on authored listings. A minute-based worker locks businesses first and skips busy rows. Each pass moves up to 100 due publications to EXPIRED and records one audit entry per transition in the same transaction. Direct public reads check time independently. Deadline expiry and explicit closure are separate terminal states.
 
 **Session 4.2.** [V6](../apps/api/src/main/resources/db/migration/V6__listing_review.sql) ties each review to an opportunity, business and submitted version. One open review and one use of a private franchise authorization are enforced by unique indexes. The business ID on authored franchise terms is derived from the listing, with a composite FK to private evidence. Legacy discovery fixtures with no account author retain their simulated file IDs. Approval stores the public listing as a JSON snapshot without the search vector or any private fields. Returning a submission keeps the review and removes the reference from the draft.

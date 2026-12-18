@@ -17,7 +17,9 @@ export function SignIn() {
   const { c } = useCopy()
   const from = useReturnLink()
   const destination: unknown = useLocation().state?.from
-  const afterLogin = typeof destination === 'string' && /^\/(owner|review)(?:\/(new|[a-f0-9-]{36}(?:\/new)?|listings(?:\/[a-f0-9-]{36})?))?$/.test(destination)
+  const intent = useLocation().state?.intent
+  const resume = intent === 'save' && from.startsWith('/opportunities/')
+  const afterLogin = resume ? from : destination === '/saved' ? destination : typeof destination === 'string' && /^\/(owner|review)(?:\/(new|[a-f0-9-]{36}(?:\/new)?|listings(?:\/[a-f0-9-]{36})?))?$/.test(destination)
     ? destination : '/profile'
   return <div className="wrap account">
     <Link className="back" to={from}><ArrowLeft size={18}/>{t.back}</Link>

@@ -2,6 +2,8 @@ import { createContext, useContext } from 'react'
 import type { Language, Locality, Money } from '../api/client'
 
 const en = {
+  saved: 'Saved opportunities', save: 'Save opportunity', unsave: 'Remove from saved', loginSave: 'Sign in to save',
+  noSaved: 'No saved opportunities yet. Open a listing to save it here.', gone: 'This opportunity is no longer available.',
   samples: 'Sample listings', language: 'Language', city: 'Hyderabad',
   heading: 'Find opportunities', nearby: 'near you', subtitle: 'Explore local jobs, partnerships and franchises in Hyderabad.',
   search: 'Search', placeholder: 'Search by keyword', location: 'Locality', allAreas: 'All localities',
@@ -28,6 +30,8 @@ const en = {
   safety: 'Applying for work is free. Never pay a candidate deposit.',
 }
 const te: typeof en = {
+  saved: 'సేవ్ చేసిన అవకాశాలు', save: 'అవకాశాన్ని సేవ్ చేయండి', unsave: 'సేవ్ చేసిన వాటి నుంచి తీసేయండి', loginSave: 'సేవ్ చేయడానికి లాగిన్ అవ్వండి',
+  noSaved: 'ఇంకా ఏ అవకాశాన్ని సేవ్ చేయలేదు. సేవ్ చేయడానికి ప్రకటనను తెరవండి.', gone: 'ఈ అవకాశం ఇప్పుడు అందుబాటులో లేదు.',
   samples: 'నమూనా ప్రకటనలు', language: 'భాష', city: 'హైదరాబాద్',
   heading: 'అవకాశాలు వెతకండి', nearby: 'మీ దగ్గరే', subtitle: 'హైదరాబాద్‌లో ఉద్యోగాలు, భాగస్వామ్యాలు, ఫ్రాంచైజీలు చూడండి.',
   search: 'వెతకండి', placeholder: 'పదంతో వెతకండి', location: 'ప్రాంతం', allAreas: 'అన్ని ప్రాంతాలు',

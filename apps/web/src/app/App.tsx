@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { ChevronDown, Globe2, MapPin, UserRound } from 'lucide-react'
 import type { Language } from '../api/client'
 import { Locale, useLabels } from '../locales/labels'
+import { PersonalPages, Saved } from '../features/discovery/Saved'
 import { Explore } from '../features/discovery/Explore'
 import { Detail, BusinessPage } from '../features/discovery/Detail'
 import { SessionProvider, useSession } from '../features/identity/SessionContext'
@@ -56,6 +57,9 @@ export default function App() {
         <Routes>
           <Route path="/sign-in" element={<SignIn/>}/>
           <Route path="/profile" element={<ProfilePage/>}/>
+          <Route element={<PersonalPages/>}>
+            <Route path="/saved" element={<Saved/>}/>
+          </Route>
           <Route element={<Workspace/>}>
             <Route path="/owner" element={<Businesses/>}/>
             <Route path="/owner/new" element={<BusinessForm/>}/>

@@ -1,12 +1,12 @@
 # EB — Explore Business
 
-**Session 4 · 18 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 5 · 18 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
 ## Session 1 · Opportunity Discovery
 
-Public browsing is implemented with fictional Hyderabad listings. Find a job, working partnership or franchise, compare terms, open its detail and follow the business to its other listings. Try **cafe**, **shift**, or **సహాయకుడు**. Verification is simulated. Saves, applications, reporting and real verification remain future sessions.
+Public browsing is implemented with fictional Hyderabad listings. Find a job, working partnership or franchise, compare terms, open its detail and follow the business to its other listings. Try **cafe**, **shift**, or **సహాయకుడు**. Verification is simulated. Reporting and real verification remain future sessions.
 
 ## Session 2 · Authentication and user management
 
@@ -32,6 +32,12 @@ The local database automatically gets the demo reviewer on startup, including wh
 **4.3 · Closure and expiry.** Open a published opportunity under **My businesses** or select **Published** in the reviewer’s **Listing reviews**. Choose **Close opportunity**, supply a reason and confirm. Check the original public link and search results. The offer disappears immediately. Closure is permanent and the owner retains the reason. An expired opportunity also disappears immediately. The scheduled worker records expiry within a later batch.
 
 For each checkpoint, pull from main and rebuild and restart the API with the same local secrets. Flyway applies V5, V6 and V7 in order. Avoid running older application versions against newer schemas.
+
+## Session 5 · Applications and candidate tracking
+
+**5.1 · Saved opportunities.** Open a listing under Explore and select **Sign in to save**. Use a synthetic identity. Confirm **Save opportunity** after returning to the listing. Reopen **My profile → Saved opportunities** after signing out and back in. An unavailable item can still be removed. Saving does not submit an application.
+
+Rebuild and restart the API using the same two secrets after pulling each checkpoint. Flyway adds V8 on startup.
 
 ### Run locally
 
@@ -66,7 +72,7 @@ npx playwright install chromium
 npm test
 ```
 
-The identity and owner tests use demo suffixes 88–93 by default. The two review tests both use 98. Run the suite on a fresh database or wait ten minutes between full runs. For another immediate run, choose six unused consecutive suffixes excluding 98, for example `EB_TEST_SUFFIX=30 npm test`. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
+The identity and owner tests use demo suffixes 88–94 by default. The two review tests both use 98. Run the suite on a fresh database or wait ten minutes between full runs. For another immediate run, choose seven unused consecutive suffixes excluding 98, for example `EB_TEST_SUFFIX=30 npm test`. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
 
 With a compatible installed Chromium, skip the browser installation and set `CHROMIUM_PATH` to its executable. The GitHub Actions workflow runs these checks on a fresh database. Playwright uses six items per page and expects twelve live fixtures. Their deadlines are relative to first migration. After they expire, use a new Compose project name with `docker compose -p eb-fresh -f infra/compose.yml up -d --wait` and an unused `EB_DB_PORT` to get fresh fixtures without deleting old data.
 
