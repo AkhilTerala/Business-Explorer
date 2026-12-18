@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.8.0
+  version: 1.9.0
 servers:
   - url: /api/v1
 paths:
@@ -771,6 +771,25 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Disclosure' }
         default: { $ref: '#/components/responses/Problem' }
+  /applications/{id}/outcome-confirmations/me:
+    put:
+      operationId: confirmOutcome
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false, required: [confirmed], properties: { confirmed: { const: true } } }
+      responses:
+        '200':
+          description: Original confirmation retained for each party
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Outcome' }
+        default: { $ref: '#/components/responses/Problem' }
 components:
   securitySchemes:
     sessionCookie:
@@ -862,6 +881,14 @@ components:
                     field: { type: string }
                     code: { type: string }
   schemas:
+    Outcome:
+      type: object
+      additionalProperties: false
+      required: [ownConfirmed, bothConfirmed, confirmedAt]
+      properties:
+        ownConfirmed: { type: boolean }
+        bothConfirmed: { type: boolean }
+        confirmedAt: { type: [string, 'null'], format: date-time }
     ContactConsent:
       type: object
       additionalProperties: false
@@ -927,13 +954,17 @@ components:
     ApplicationDetail:
       type: object
       additionalProperties: false
-      required: [application, applicant, verified, contactGranted, contactAvailable, history]
+      required: [application, applicant, verified, contactGranted, contactAvailable, outcome, history]
       properties:
         application: { $ref: '#/components/schemas/Application' }
         applicant: { type: boolean }
         verified: { type: boolean }
         contactGranted: { type: boolean }
         contactAvailable: { type: boolean }
+        outcome:
+          oneOf:
+            - $ref: '#/components/schemas/Outcome'
+            - { type: 'null' }
         history: { type: array, items: { $ref: '#/components/schemas/ApplicationEvent' } }
     ApplicationUpdate:
       type: object

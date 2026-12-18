@@ -77,6 +77,7 @@ class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/applications/*/contact-consent").hasRole("SEEKER")
                 .requestMatchers(HttpMethod.PUT, "/api/v1/applications/*/contact-consent").hasRole("SEEKER")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/applications/*/contact-consent").hasRole("SEEKER")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/applications/*/outcome-confirmations/me").authenticated()
                 .anyRequest().denyAll();
             })
             .exceptionHandling(errors -> errors

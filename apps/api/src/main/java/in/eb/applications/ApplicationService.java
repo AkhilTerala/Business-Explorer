@@ -15,15 +15,17 @@ class ApplicationService {
     private final ApplicantProfiles profiles;
     private final UpdatesRepository updates;
     private final ContactRepository contacts;
+    private final OutcomeRepository outcomes;
     private final Audit audit;
     private final Pages pages;
 
     ApplicationService(ApplicationRepository applications, ApplicantProfiles profiles, UpdatesRepository updates,
-                       Audit audit, Pages pages, ContactRepository contacts) {
+                       Audit audit, Pages pages, ContactRepository contacts, OutcomeRepository outcomes) {
         this.applications = applications;
         this.profiles = profiles;
         this.updates = updates;
         this.contacts = contacts;
+        this.outcomes = outcomes;
         this.audit = audit;
         this.pages = pages;
     }
@@ -60,7 +62,7 @@ class ApplicationService {
         var access = applications.find(actor,id);
         boolean granted = contacts.latest(access.item()).granted();
         return new Detail(access.item(),access.applicant(),access.verified(),granted,
-                granted && ContactService.eligible(access),applications.history(access.item()));
+                granted && ContactService.eligible(access),outcomes.state(access),applications.history(access.item()));
     }
 
     Detail change(UUID actor, UUID id, String tag, Status next) {
@@ -79,6 +81,15 @@ class ApplicationService {
     Pages.Page<Update> updates(UUID actor, int limit, String cursor) {
         return pages.read(limit,cursor,"updates/" + actor,w -> updates.list(actor,w),
                 u -> new Cursor.Position(u.createdAt(),u.id()));
+    }
+
+    Outcome confirm(UUID actor, UUID id) {
+        var access = applications.lock(actor,id);
+        if (access.item().status() != Status.ACCEPTED) throw new ApiProblem(409,"NOT_ACCEPTED");
+        if (outcomes.record(access,actor)) {
+            audit.record(actor,"OUTCOME_ATTESTED","APPLICATION",id,null,null);
+        }
+        return outcomes.state(access);
     }
 
     Update markRead(UUID actor, UUID id) { return updates.read(actor,id); }

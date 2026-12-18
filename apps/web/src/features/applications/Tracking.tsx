@@ -1,3 +1,4 @@
+import { Outcome } from './Outcome'
 import { Contact } from './Contact'
 import { useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
@@ -129,6 +130,7 @@ function ReceiptBody({ data, reload }: { data: Versioned<Detail>; reload: () => 
               <button disabled={busy} onClick={() => setPending(undefined)}>{c.cancel}</button></div>
           </section> : <div className="row">{applicant ? action('WITHDRAWN') :
             <>{action(status === 'SUBMITTED' ? 'SHORTLISTED' : 'ACCEPTED')}{action('REJECTED')}</>}</div>)}
+        {data.value.outcome && <Outcome item={item} outcome={data.value.outcome} reload={reload}/>}
         <Contact detail={data.value} reload={reload}/>
       </section>
       <section className="panel businessAction">

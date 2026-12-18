@@ -4,6 +4,7 @@ import in.eb.Pages.Page;
 import static in.eb.applications.Application.*;
 import in.eb.identity.SessionStore.User;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.util.UUID;
@@ -59,6 +60,14 @@ class ApplicationController {
 
     private ResponseEntity<Detail> response(Detail result) {
         return ResponseEntity.ok().eTag(result.application().tag()).body(result);
+    }
+
+    record Affirmation(@NotNull @AssertTrue Boolean confirmed) {}
+
+    @PutMapping("/applications/{id}/outcome-confirmations/me")
+    Outcome confirm(@AuthenticationPrincipal User user, @PathVariable UUID id,
+            @Valid @RequestBody Affirmation input) {
+        return service.confirm(user.id(),id);
     }
 
     @GetMapping("/me/notifications")

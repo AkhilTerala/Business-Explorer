@@ -16,12 +16,14 @@ export type Application = {
   status: Status
   version: number
 }
+export type OutcomeState = { ownConfirmed: boolean; bothConfirmed: boolean; confirmedAt: string | null }
 export type Detail = {
   application: Application
   applicant: boolean
   verified: boolean
   contactGranted: boolean
   contactAvailable: boolean
+  outcome: OutcomeState | null
   history: { status: Status; recordedAt: string }[]
 }
 export type Update = {

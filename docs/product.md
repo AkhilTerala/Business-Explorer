@@ -1,5 +1,7 @@
 # EB — Explore Business | Product requirements
 
+**Session 5.4 · F12.** Both participants can independently confirm an accepted introduction. The local demo records fictional confirmations only. A single response or an acceptance alone contributes zero confirmed outcomes. Operational reporting and dispute correction remain future work.
+
 **Session 5.3 · F09.** A seeker can grant and revoke phone access for an individual application. Revocation blocks the next request. Rejection, withdrawal, inactive membership and loss of verified standing also block disclosure. Only synthetic numbers are supported in this demo.
 
 **Session 5.1–5.2 · F07–F10 and in-app updates.** Seekers can save opportunities, send one application per listing and withdraw while eligible. Owners can review applicants, shortlist, accept or reject. Both sides retain history when listings leave discovery. Contact sharing is separate from submission.

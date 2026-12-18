@@ -43,7 +43,9 @@ In a separate browser sign in as **97** and open **My businesses → Copper Cup 
 
 **5.3 · Phone sharing.** On a submitted application choose **Review phone sharing**. Check the business, fictional number and purpose. Check the box and confirm to grant access for this application only. In the owner window choose **Refresh status → Show phone number**. Hide it. In the seeker window reopen the permission and select **Stop sharing**. Another owner request must fail, even from a page opened before revocation. The app cannot recall a copied number. No message or call is sent.
 
-Rebuild and restart the API using the same two secrets after pulling each checkpoint. Flyway adds V8 through V10 on startup.
+**5.4 · Confirmed outcomes.** For a fictional accepted application, choose the statement confirming a start or arrangement and select **Confirm outcome**. The first participant sees a pending confirmation. Confirm independently in the other window and refresh the first. Both participants see a single dated outcome. Try this after closing a listing you created. Keep all examples fictional.
+
+Rebuild and restart the API using the same two secrets after pulling each checkpoint. Flyway adds V8 through V11 on startup.
 
 ### Run locally
 

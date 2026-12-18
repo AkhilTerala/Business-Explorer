@@ -8,7 +8,7 @@ The founder’s session sequence brings guest discovery across all three types a
 2. **Authentication and user management** covers F01 for synthetic local identities with server-assigned roles, session security and private profiles. Real delivery remains a pilot dependency.
 3. **Business onboarding and verification** covers F02–F03 with active ownership, generated evidence, independent review, correction history and publication gates. Real evidence and operational policy remain pilot dependencies.
 4. **Opportunity management** starts with private, typed drafts and edit previews in 4.1. 4.2 adds review and publication. 4.3 adds reasoned owner and moderator closure, plus scheduled expiry.
-5. Applications and candidate tracking include saves, status and contact consent.
+5. **Applications and candidate tracking** covers F07–F10 and the participant side of F12. 5.1 adds private saves. 5.2 adds application receipts, candidate queues, decisions, withdrawals and in-app updates. 5.3 adds revocable phone sharing. 5.4 adds independent outcome confirmation. Administrative reporting follows in Session 6.
 6. Administration covers moderation queues, reports, enforcement and metrics.
 7. Search and location work evaluates relevance and spatial needs using observed pilot queries.
 8. Release checks cover security, resilience, accessibility and deployment readiness. Each preceding session still requires tests.

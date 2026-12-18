@@ -1,5 +1,7 @@
 # PostgreSQL schema proposal
 
+**Session 5.4.** [V11](../apps/api/src/main/resources/db/migration/V11__outcome_confirmations.sql) adds append-only outcome_attestation rows. Unique application/party and application/actor pairs prevent double counting. The confirmed_outcome view returns one row per two-party confirmation and uses the later timestamp. It is an input to pilot metrics. Administrative corrections and reporting are pending.
+
 **Session 5.3.** [V10](../apps/api/src/main/resources/db/migration/V10__contact_consent.sql) adds append-only per-application contact permission events. The composite foreign key enforces the actual applicant. Sequence zero is implicit and ungranted. The greatest sequence determines the current grant. Each change and authorized owner disclosure is audited without copying the number.
 
 **Session 5.2.** [V9](../apps/api/src/main/resources/db/migration/V9__applications.sql) protects decided reviews and binds application.approved_review_id, opportunity_id and a constant PUBLISH to one review. It freezes a candidate name and skills at submission, enforces one row per seeker/listing and records first owner response time. application_status_event is append-only. Notification uniqueness uses recipient, application and sequence. A notification stores no private profile fields.
