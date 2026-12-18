@@ -1,19 +1,26 @@
 # EB — Explore Business
 
-**Session 1 · 18 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 2 · 18 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
 ## Session 1 · Opportunity Discovery
 
-Public browsing is implemented with fictional Hyderabad listings. Find a job, working partnership or franchise, compare terms, open its detail and follow the business to its other listings. Try **cafe**, **shift**, or **సహాయకుడు**. Verification is simulated. Authentication, posting, saves, applications, reporting and real verification remain future sessions.
+Public browsing is implemented with fictional Hyderabad listings. Find a job, working partnership or franchise, compare terms, open its detail and follow the business to its other listings. Try **cafe**, **shift**, or **సహాయకుడు**. Verification is simulated. Posting, saves, applications, reporting and real verification remain future sessions.
+
+## Session 2 · Authentication and user management
+
+Select **Sign in**, choose two digits, then **Get code** and **Open test inbox**. Enter the six digits and select **Verify and continue**. The first verification creates a seeker profile. Save a fictional name, preferred language and locality, interests, skills, experience and an optional investment ceiling. Use **Explore opportunities** to apply the locality, or return to your original search. Open **My profile** to sign out. Signing in with the same digits restores the saved profile.
+
+**Local demo only.** All 100 fictional numbers are shared test identities. Anyone using the same digits in this environment can access the corresponding profile. Never enter personal information. No SMS is sent. Outside the isolated `local` profile, sign-in stays unavailable until a provider is configured. Owner membership and administrative management remain future sessions.
 
 ### Run locally
 
-Use a full JDK 21, Maven 3.9, Docker Compose v2, Node 24 and npm. Run these commands in Bash from the repository root. Generate a password **once** for the local database and keep it in your local secret manager for later starts. The named volume retains the original password.
+Use a full JDK 21, Maven 3.9, Docker Compose v2, Node 24 and npm. Run these commands in Bash from the repository root. Generate a password **once** for the local database and keep it in your local secret manager for later starts. The named volume retains the original password. Also generate a separate 32-byte Base64 identity key once per database. Restore the same two values on subsequent starts. Changing the key breaks phone lookup and decryption. Back it up separately from the database. For an existing Session 1 database, reuse its password and generate only the identity key.
 
 ```bash
 export EB_DB_PASSWORD="$(openssl rand -hex 24)"
+export EB_IDENTITY_KEY="$(openssl rand -base64 32)"
 docker compose -f infra/compose.yml up -d --wait
 mvn -B -ntp -f apps/api/pom.xml clean verify
 SPRING_PROFILES_ACTIVE=local java -jar apps/api/target/eb-api-0.1.0-SNAPSHOT.jar
@@ -40,9 +47,11 @@ npx playwright install chromium
 npm test
 ```
 
+The identity suites use demo suffixes 88–90 by default. For another immediate run, choose three unused consecutive suffixes, for example `EB_TEST_SUFFIX=30 npm test`. This avoids sharing state with manual testing or hitting the ten-minute request limit. Keep the test database separate from any personal workspace.
+
 With a compatible installed Chromium, skip the browser installation and set `CHROMIUM_PATH` to its executable. The GitHub Actions workflow runs these checks on a fresh database. Playwright uses six items per page and expects twelve live fixtures. Their deadlines are relative to first migration. After they expire, use a new Compose project name with `docker compose -p eb-fresh -f infra/compose.yml up -d --wait` and an unused `EB_DB_PORT` to get fresh fixtures without deleting old data.
 
-Stop the web and API processes with Ctrl+C. Run `docker compose -f infra/compose.yml stop` to keep the local database. Flyway migrates forward on startup. The default profile omits the sample script. Keep separate databases for sample and non-sample profiles. Back up existing data before upgrades. If a migration fails, stop startup, inspect Flyway history, and restore the backup to an isolated database before retrying. Never edit an applied migration.
+Stop the web and API processes with Ctrl+C. Run `docker compose -f infra/compose.yml stop` to keep the local database. Flyway migrates forward on startup. The default profile omits the sample script and local inbox. The frontend preview can restart on wake. Restart PostgreSQL and the API with the same local secrets if needed. Keep separate databases for sample and non-sample profiles. Back up existing data before upgrades. If a migration fails, stop startup, inspect Flyway history, and restore the backup to an isolated database before retrying. Never edit an applied migration.
 
 ## Foundation documents
 
@@ -70,4 +79,4 @@ Stop the web and API processes with Ctrl+C. Run `docker compose -f infra/compose
 | Market and brand | One Hyderabad cluster, English/Telugu, interview targets, price points and budgets are proposed. The name and commercial model are unvalidated. | Founder selects the cluster, segments and research budget before fieldwork; confirms name availability and commercial terms before launch. |
 | Operations and launch | Production hosting, providers, legal entity, operating policies, budget and targets for service and moderation remain open. | Founder and technical lead evaluate providers and costs. Obtain professional legal review of partnership/franchise introductions and employment terms before production launch. |
 
-To review the foundation, start with the product requirements and the mobile journeys. Then follow the same job through architecture, schema and API. Record the decision, date, owner, rationale and affected documents here when resolving an open item. The roadmap defines what each implementation change must document.
+To review the foundation, start with the product requirements and the mobile journeys. Then follow the same job through architecture, schema and API. Record the decision, date, owner, rationale and affected documents here when resolving an open item. The roadmap defines what each implementation change must document. The [identity decision](docs/decisions/001-local-identity.md) records Session 2 safeguards and the provider boundary.

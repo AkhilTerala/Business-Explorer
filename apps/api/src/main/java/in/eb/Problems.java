@@ -1,5 +1,7 @@
-package in.eb.discovery;
+package in.eb;
 
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URI;
@@ -15,13 +17,6 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class Problems {
-    static class Unavailable extends RuntimeException {}
-    static class BadCursor extends RuntimeException {}
-    static class InvalidFilter extends RuntimeException {
-        final String field;
-        InvalidFilter(String field) { this.field = field; }
-    }
-
     private static ProblemDetail problem(int status, String code, String title) {
         var problem = ProblemDetail.forStatus(status);
         problem.setTitle(title);
@@ -31,28 +26,38 @@ public class Problems {
         return problem;
     }
 
-    public static void forbidden(HttpServletResponse response) throws IOException {
-        response.setStatus(403);
+    public static void denied(HttpServletResponse response, int status) throws IOException {
+        response.setStatus(status);
         response.setContentType("application/problem+json");
+        response.setHeader("Cache-Control", "no-store");
+        String code = status == 401 ? "SESSION_REQUIRED" : "FORBIDDEN";
         response.getWriter().write("""
-            {"type":"urn:eb:problem:FORBIDDEN","status":403,"code":"FORBIDDEN","title":"Access denied","traceId":"%s"}
-            """.formatted(UUID.randomUUID()));
+            {"type":"urn:eb:problem:%1$s","status":%2$d,"code":"%1$s","title":"Access denied","traceId":"%3$s"}
+            """.formatted(code, status, UUID.randomUUID()));
     }
 
-    @ExceptionHandler(Unavailable.class)
-    ProblemDetail missing() {
-        return problem(404, "UNAVAILABLE", "This resource is unavailable");
+    @ExceptionHandler(ApiProblem.class)
+    ProblemDetail rejected(ApiProblem error, HttpServletResponse response) {
+        if (error.retryAfter > 0) response.setIntHeader("Retry-After", error.retryAfter);
+        var result = problem(error.status, error.code, "Request could not be completed");
+        if (error.field != null)
+            result.setProperty("fieldErrors", List.of(Map.of("field", error.field, "code", "INVALID")));
+        return result;
     }
 
-    @ExceptionHandler(BadCursor.class)
-    ProblemDetail badCursor() {
-        return problem(400, "INVALID_CURSOR", "Restart this search");
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ProblemDetail malformed() {
+        return problem(400, "INVALID_REQUEST", "Check request fields and types");
     }
 
-    @ExceptionHandler({BindException.class, InvalidFilter.class, MethodArgumentTypeMismatchException.class})
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    ProblemDetail conflict() {
+        return problem(412, "STALE_PROFILE", "Reload the profile and review your changes");
+    }
+
+    @ExceptionHandler({BindException.class, MethodArgumentTypeMismatchException.class})
     ProblemDetail invalid(Exception error) {
         String field = switch (error) {
-            case InvalidFilter filter -> filter.field;
             case BindException bind when bind.getFieldError() != null -> bind.getFieldError().getField();
             default -> "id";
         };
@@ -64,7 +69,7 @@ public class Problems {
     @ExceptionHandler(Exception.class)
     ProblemDetail unexpected(Exception error) {
         var result = problem(500, "INTERNAL_ERROR", "Unable to complete this request");
-        LoggerFactory.getLogger(Problems.class).error("Discovery failure {} ({})",
+        LoggerFactory.getLogger(Problems.class).error("API failure {} ({})",
                 result.getProperties().get("traceId"), error.getClass().getSimpleName());
         return result;
     }

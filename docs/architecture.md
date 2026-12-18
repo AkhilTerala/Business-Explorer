@@ -1,12 +1,18 @@
 # EB engineering design
 
+## Session 2 · Identity
+
+The identity module owns sessions, code verification, encrypted contact, roles and profile changes. Spring Security loads a principal from PostgreSQL on each request and checks the synchronizer token on unsafe methods. The servlet layer remains stateless to avoid a second cookie. The application creates a guest session through GET /session. Each sign-in rotates the opaque cookie and CSRF token. Only a digest of the cookie is stored. A guest session expires after 30 minutes and a signed-in session after 12 hours. The API sets no-store. The client keeps the token in memory, reloads the session on restored pages and signals sign-in changes across tabs without sharing credentials.
+
+Spring Data JPA maps the account and seeker profile as one versioned aggregate. JDBC handles row locks, advisory locks, session reads and conditional challenge writes within Spring transactions on the same database. The explicit SQL keeps verification and account creation atomic without introducing a second service. Error handling is shared by discovery and identity. See the [local identity decision](decisions/001-local-identity.md).
+
 ## Implemented boundary · Session 1
 
 Engineering selection on 18 December 2026 for the founder-requested discovery session. The deployable is a Java 21 modular monolith using Spring Boot 4.1.4, Maven 3.9.11 and PostgreSQL 17. The client uses Node 24, React 19.3.1, React Router 7.18.8, TypeScript 6.0.3 and Vite 8.4.4. See the POM and npm lockfile for resolved dependencies. The public HTTP contract is [OpenAPI 3.1](openapi.yaml).
 
 The discovery controller binds and validates typed request records. The service checks filter combinations, handles cursors and returns explicit DTOs. Spring Data JPA maps a read-only view so lists and details share the visibility rule. The view joins standing and typed terms on every request. The same DTO on cards and details trades a larger response for one reviewed field allowlist. Server-generated cursor keys are process-local for this single instance. Rotation or restart requires a fresh first page. Revisit key distribution before scaling.
 
-React Router owns committed search state. Native forms, local component state and abortable fetches handle transient state. Bundle fonts locally for the bilingual client. Spring Security permits only the four guest GET routes, denies other routes and retains CSRF protection. No generated login account or OTP provider is active. Introduce the planned cookie sessions and CSRF bootstrap with identity. Static asset caching, installability, provider adapters and private modules remain future work.
+React Router owns committed search state. Native forms, local component state and abortable fetches handle transient state. Bundle fonts locally for the bilingual client. Session 1 restricted access to four public reads. Session 2 extends those routes with identity and profile endpoints. Static asset caching, installability, provider adapters and private modules remain future work.
 
 ## Broader foundation proposal
 

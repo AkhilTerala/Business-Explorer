@@ -5,7 +5,7 @@
 The founder’s session sequence brings guest discovery across all three types ahead of the first job posting. The original dependency plan below remains the reference for the complete pilot and launch gates. This change authorizes synthetic reads and leaves operating policy, outreach and production approval open.
 
 1. **Public discovery** covers the read side of F05–F06 with synthetic supply and basic keyword and locality filters. See the [run and verification instructions](../README.md#run-locally).
-2. Authentication and user management introduce account roles, session security and user profiles.
+2. **Authentication and user management** covers F01 for synthetic local identities with server-assigned roles, session security and private profiles. Real delivery remains a pilot dependency.
 3. Business onboarding introduces memberships, evidence and verification workflows.
 4. Opportunity management introduces typed drafts, submission, review and closure.
 5. Applications and candidate tracking include saves, status and contact consent.

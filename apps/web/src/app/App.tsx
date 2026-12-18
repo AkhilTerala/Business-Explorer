@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
-import { ChevronDown, Globe2, MapPin } from 'lucide-react'
+import { ChevronDown, Globe2, MapPin, UserRound } from 'lucide-react'
 import type { Language } from '../api/client'
 import { Locale, useLabels } from '../locales/labels'
 import { Explore } from '../features/discovery/Explore'
 import { Detail, BusinessPage } from '../features/discovery/Detail'
+import { SessionProvider, useSession } from '../features/identity/SessionContext'
+import { SignIn } from '../features/identity/SignIn'
+import { ProfilePage } from '../features/identity/ProfilePage'
+import { useCopy } from '../features/identity/copy'
+import '../features/identity/identity.css'
 
 function Header({ change }: { change: (language: Language) => void }) {
   const { lang, t } = useLabels()
+  const { session } = useSession()
+  const { c } = useCopy()
+  const { pathname, search } = useLocation()
+  const accountPage = ['/profile','/sign-in'].includes(pathname)
   return <header>
     <div className="wrap bar">
       <Link to="/" className="brand" aria-label="EB · Explore Business">
@@ -21,6 +30,10 @@ function Header({ change }: { change: (language: Language) => void }) {
           <option value="en">English</option><option value="te">తెలుగు</option>
         </select>
       </label>
+      {!accountPage && <Link className="accountButton" state={{ from: pathname + search }}
+        to={session?.user ? '/profile' : '/sign-in'}>
+        <UserRound size={17}/>{session?.user ? c.profile : c.signIn}
+      </Link>}
     </div>
   </header>
 }
@@ -31,14 +44,18 @@ export default function App() {
   useEffect(() => { localStorage.setItem('eb.lang', lang); document.documentElement.lang = lang }, [lang])
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return <Locale.Provider value={lang}>
-    <Header change={change}/>
-    <main>
-      <Routes>
-        <Route path="/" element={<Explore/>}/>
-        <Route path="/opportunities/:id" element={<Detail/>}/>
-        <Route path="/businesses/:id" element={<BusinessPage/>}/>
-        <Route path="*" element={<Link className="wrap back" to="/">← Explore Business</Link>}/>
-      </Routes>
-    </main>
+    <SessionProvider change={change}>
+      <Header change={change}/>
+      <main>
+        <Routes>
+          <Route path="/sign-in" element={<SignIn/>}/>
+          <Route path="/profile" element={<ProfilePage/>}/>
+          <Route path="/" element={<Explore/>}/>
+          <Route path="/opportunities/:id" element={<Detail/>}/>
+          <Route path="/businesses/:id" element={<BusinessPage/>}/>
+          <Route path="*" element={<Link className="wrap back" to="/">← Explore Business</Link>}/>
+        </Routes>
+      </main>
+    </SessionProvider>
   </Locale.Provider>
 }

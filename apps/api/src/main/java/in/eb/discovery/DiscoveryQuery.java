@@ -1,5 +1,7 @@
 package in.eb.discovery;
 
+import in.eb.ApiProblem;
+
 import static in.eb.discovery.Views.*;
 import jakarta.validation.constraints.*;
 import java.text.Normalizer;
@@ -24,13 +26,13 @@ record DiscoveryQuery(UUID localityId, Type type, UUID businessId,
     void validateTerms() {
         boolean hasPay = minPayPaise != null || maxPayPaise != null;
         boolean hasInvestment = minInvestmentPaise != null || maxInvestmentPaise != null;
-        if (employmentType != null && type != Type.JOB) throw new Problems.InvalidFilter("employmentType");
+        if (employmentType != null && type != Type.JOB) throw ApiProblem.invalid("employmentType");
         if ((hasPay && payPeriod == null) || (payPeriod != null && type != Type.JOB))
-            throw new Problems.InvalidFilter("payPeriod");
+            throw ApiProblem.invalid("payPeriod");
         if (hasInvestment && type != Type.PARTNERSHIP && type != Type.FRANCHISE)
-            throw new Problems.InvalidFilter("type");
+            throw ApiProblem.invalid("type");
         if (min() != null && max() != null && min() > max())
-            throw new Problems.InvalidFilter(type == Type.JOB ? "maxPayPaise" : "maxInvestmentPaise");
+            throw ApiProblem.invalid(type == Type.JOB ? "maxPayPaise" : "maxInvestmentPaise");
     }
 
     Long min() { return type == Type.JOB ? minPayPaise : minInvestmentPaise; }

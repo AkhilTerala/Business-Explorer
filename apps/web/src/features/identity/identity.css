@@ -1,0 +1,85 @@
+.accountButton {
+  background: var(--green); color: white; border-radius: 10px; min-height: 44px;
+  font-size: .94rem; padding: 9px 17px; justify-content: center;
+}
+.accountButton:hover { background: #035947; text-decoration: none }
+.account { padding-bottom: 48px }
+.loginGrid, .profileGrid { display: grid; gap: 24px; align-items: start }
+.loginGrid {
+  margin: 28px auto; max-width: 970px; align-items: stretch; gap: 0;
+  grid-template-columns: .96fr 1fr; border: 1px solid var(--border);
+  overflow: hidden; border-radius: 22px; box-shadow: 0 14px 42px #1536290b;
+}
+.cityArt { background: var(--mint) url('/hyderabad.svg') 80% 53% / 116% auto no-repeat }
+.login.panel { padding: clamp(26px,4vw,50px); border: 0; border-radius: 0 }
+.account .authMark { color: var(--green); background: var(--mint); width: 50px; height: 50px; border-radius: 16px }
+.login h1, .profileForm h1 { font-size: clamp(1.55rem,3vw,2rem); letter-spacing: -.035em }
+.account .field { display: block; font-size: .93rem; font-weight: 650; min-width: 0; margin-top: 18px }
+.account .field :is(input, textarea, select), .phoneInput {
+  display: block; width: 100%; padding: 11px 13px; font: inherit; font-size: 1rem; font-weight: 450;
+  background: white; color: var(--ink); border-radius: 10px; border: 1px solid #acbfb8;
+  min-height: 46px; margin-top: 6px; resize: vertical;
+}
+.account .field :is(input, textarea)::placeholder { color: #62736d }
+.account .field .code { letter-spacing: .35em; font-weight: 650; font-size: 1.25rem }
+.phoneInput { display: flex; align-items: center; padding-block: 0; gap: 10px; font-variant-numeric: tabular-nums }
+.phoneInput span { color: var(--muted); white-space: nowrap; border-right: 1px solid var(--border); padding-right: 10px }
+.account .field .phoneInput input { margin: 0; padding: 0; border: 0; outline: none }
+.phoneInput:focus-within { outline: 3px solid #2067ae; outline-offset: 3px }
+.login .primary { width: 100%; margin-top: 24px }
+.account .row { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 15px }
+.login .row button { font-size: .9rem; padding-inline: 0 }
+.demo { background: #fff7e5; padding: 14px; border-radius: 12px; color: #6b4c18; font-size: .91rem; line-height: 1.55; margin-top: 18px }
+.demo b, .privacy, .account [role=status], .roles { display: flex; align-items: center; gap: 8px }
+.demo b { margin-bottom: 5px; flex-wrap: wrap }
+.demo .textButton { color: #654008; width: 100% }
+.demo output { font-size: 1.15rem; letter-spacing: .12em; margin-left: auto }
+.profileGrid { grid-template-columns: minmax(240px, .45fr) minmax(0,1fr) }
+.profileGrid .panel h2 { letter-spacing: -.02em }
+.profileGrid .roles { flex-wrap: wrap }
+.profileGrid .privacy { align-items: flex-start; font-size: .94rem; margin-top: 22px }
+.privacy svg { margin-top: 4px }
+.profileForm h1 { margin: 0 0 24px }
+.profileForm legend, .profileForm h2 { font-size: 1.16rem; font-weight: 700; padding: 0 }
+.profileForm h2 { border-top: 1px solid var(--border); padding-top: 24px; margin: 26px 0 0 }
+.profileForm small { display: block; color: var(--muted); line-height: 1.5; margin-top: 6px }
+.profileForm .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px }
+.profileForm .row { margin-top: 24px }
+.profileForm a { min-height: 44px }
+.account p[role=alert] { color: #a22717; font-weight: 550 }
+.account p[role=status] { color: var(--green); font-weight: 650 }
+.account button:disabled { opacity: .65; cursor: progress }
+@media (max-width: 850px) {
+  .profileGrid, .loginGrid { grid-template-columns: minmax(0, 1fr) }
+  .profileGrid { gap: 12px }
+  .profileGrid aside { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; column-gap: 12px; align-items: center }
+  .profileGrid aside h2 { margin: 0 }
+  .profileGrid .roles { grid-column: 2 }
+  .profileGrid .privacy, .profileGrid .demo, .profileGrid aside p { grid-column: 1/-1; margin-block: 10px 0 }
+  .profileGrid aside button { grid-column: 3; grid-row: 1 / 3; margin: 0; font-size: .88rem; padding-inline: 10px }
+  .cityArt { min-height: 125px; background-size: auto 100%; background-position: center }
+  .loginGrid { margin: 0 auto; max-width: 510px }
+  .login .authMark { display: none }
+  .login h1 { margin-top: 0 }
+}
+@media (max-width: 560px) {
+  .profileForm .pair { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  .accountButton { padding-inline: 10px; font-size: .88rem }
+  .bar .lang { margin-left: auto }
+  .bar .lang svg:first-child { display: none }
+  .account .row { gap: 8px }
+  .profileGrid aside { display: flex; flex-wrap: wrap; gap: 8px }
+  .profileGrid aside .outline { margin-left: auto; width: auto }
+  .profileGrid .privacy { margin-top: 6px }
+}
+@media (max-width: 399px) {
+  .bar:has(.accountButton) .brand { font-size: 0; gap: 0 }
+  .bar .accountButton { font-size: .85rem }
+  .login.panel { padding: 20px }
+}
+@container (max-width: 17rem) {
+  .account .field, .account .row { overflow-wrap: anywhere }
+  .phoneInput { flex-wrap: wrap }
+  .phoneInput span { border: none; white-space: normal }
+  .account .primary { padding-inline: 8px }
+}

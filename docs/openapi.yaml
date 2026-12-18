@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
-  title: EB public discovery
-  version: 1.0.0
+  title: EB marketplace
+  version: 1.1.0
 servers:
   - url: /api/v1
 paths:
@@ -91,10 +91,135 @@ paths:
                   items: { type: array, items: { $ref: '#/components/schemas/Locality' } }
                   nextCursor: { type: 'null' }
         default: { $ref: '#/components/responses/Problem' }
+  /session:
+    get:
+      operationId: getSession
+      description: Creates a guest session when needed. Use the current token for every write.
+      responses:
+        '200':
+          description: Current user or guest with CSRF token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: signOut
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/csrf'
+      responses:
+        '204': { description: Session revoked and cookie cleared }
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/otp/challenges:
+    post:
+      operationId: requestCode
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [phone]
+              properties:
+                phone: { type: string, pattern: '^\+[1-9][0-9]{7,14}$', example: '+12025550123' }
+      responses:
+        '202':
+          description: Accepted for delivery
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [challengeId, expiresAt]
+                properties:
+                  challengeId: { type: string, format: uuid }
+                  expiresAt: { type: string, format: date-time }
+        '429': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/otp/verify:
+    post:
+      operationId: verifyCode
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [challengeId, code]
+              properties:
+                challengeId: { type: string, format: uuid }
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200':
+          description: Signed in with fresh session cookie and CSRF token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me:
+    get:
+      operationId: readProfile
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/CurrentProfile' }
+        '401': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+    patch:
+      operationId: changeProfile
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/csrf'
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 80 }
+                language: { type: string, enum: [en, te] }
+                localityId: { type: [string, 'null'], format: uuid }
+                skills: { $ref: '#/components/schemas/Tags' }
+                interests: { $ref: '#/components/schemas/Tags' }
+                experience: { type: string, maxLength: 500 }
+                investmentBudgetPaise: { type: [integer, 'null'], minimum: 0, maximum: 9007199254740991 }
+      responses:
+        '200': { $ref: '#/components/responses/CurrentProfile' }
+        '412': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '428': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
 components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-EB
+      description: The local HTTP demo uses EB_LOCAL.
   parameters:
+    csrf: { name: X-CSRF-Token, in: header, required: true, schema: { type: string } }
     id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
   responses:
+    CurrentProfile:
+      description: Own private profile
+      headers:
+        ETag: { required: true, schema: { type: string } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Profile' }
     Problem:
       description: Public error, excluding input values
       content:
@@ -106,7 +231,7 @@ components:
               type: { type: string }
               title: { type: string }
               status: { type: integer }
-              code: { type: string, enum: [INVALID_CURSOR, VALIDATION_ERROR, UNAVAILABLE, INTERNAL_ERROR, FORBIDDEN] }
+              code: { type: string, enum: [INVALID_CURSOR, VALIDATION_ERROR, UNAVAILABLE, INTERNAL_ERROR, FORBIDDEN, SESSION_REQUIRED, INVALID_REQUEST, DELIVERY_UNAVAILABLE, INVALID_CODE, RATE_LIMITED, VERSION_REQUIRED, STALE_PROFILE] }
               traceId: { type: string, format: uuid }
               fieldErrors:
                 type: array
@@ -117,6 +242,42 @@ components:
                     field: { type: string }
                     code: { type: string }
   schemas:
+    Session:
+      type: object
+      additionalProperties: false
+      required: [csrfToken, user, deliveryMode]
+      properties:
+        csrfToken: { type: string }
+        deliveryMode: { type: string, enum: [LOCAL, UNAVAILABLE, SMS] }
+        user:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [id, displayName, language, roles]
+          properties:
+            id: { type: string, format: uuid }
+            displayName: { type: [string, 'null'] }
+            language: { type: string, enum: [en, te] }
+            roles:
+              type: array
+              items: { type: string, enum: [SEEKER, OWNER, ADMIN] }
+    Tags:
+      type: array
+      maxItems: 20
+      items: { type: string, minLength: 1, maxLength: 50 }
+    Profile:
+      type: object
+      additionalProperties: false
+      required: [id, displayName, language, localityId, skills, interests, experience, investmentBudgetPaise, version]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: [string, 'null'], maxLength: 80 }
+        language: { type: string, enum: [en, te] }
+        localityId: { type: [string, 'null'], format: uuid }
+        skills: { $ref: '#/components/schemas/Tags' }
+        interests: { $ref: '#/components/schemas/Tags' }
+        experience: { type: [string, 'null'], maxLength: 500 }
+        investmentBudgetPaise: { type: [integer, 'null'], minimum: 0, maximum: 9007199254740991 }
+        version: { type: integer, minimum: 0 }
     Locality:
       type: object
       additionalProperties: false

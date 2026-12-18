@@ -1,5 +1,6 @@
 package in.eb.discovery;
 
+import in.eb.TestDatabase;
 import static org.junit.jupiter.api.Assertions.*;
 import java.net.URI;
 import java.net.http.*;
@@ -18,9 +19,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@org.springframework.test.annotation.DirtiesContext
 @ActiveProfiles("local")
 class DiscoveryTest {
-    static final String SCHEMA = "eb_test_" + UUID.randomUUID().toString().replace("-", "");
+    static final TestDatabase database = new TestDatabase();
     static final String FEED = "/opportunities";
     static final String CAFE = "20000000-0000-4000-8000-000000000001";
     static final String JOB = "30000000-0000-4000-8000-000000000001";
@@ -31,14 +33,12 @@ class DiscoveryTest {
 
     @DynamicPropertySource
     static void isolate(DynamicPropertyRegistry properties) {
-        properties.add("spring.flyway.default-schema", () -> SCHEMA);
-        properties.add("spring.datasource.hikari.connection-init-sql", () -> "SET search_path TO " + SCHEMA);
-        properties.add("spring.jpa.properties.hibernate.default_schema", () -> SCHEMA);
+        database.configure(properties);
     }
 
     @AfterAll
     static void cleanup(@Autowired JdbcTemplate jdbc) {
-        jdbc.execute("DROP SCHEMA " + SCHEMA + " CASCADE");
+        database.cleanup(jdbc);
     }
 
     private JsonNode get(String path, int status) throws Exception {

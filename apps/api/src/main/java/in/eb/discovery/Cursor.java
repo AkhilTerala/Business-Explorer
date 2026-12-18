@@ -1,5 +1,7 @@
 package in.eb.discovery;
 
+import in.eb.ApiProblem;
+
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -41,11 +43,11 @@ class Cursor {
 
     Position decode(String token, String filters) {
         if (token == null) return null;
-        if (!token.matches("[A-Za-z0-9_-]{80}")) throw new Problems.BadCursor();
+        if (!token.matches("[A-Za-z0-9_-]{80}")) throw new ApiProblem(400, "INVALID_CURSOR");
         var data = ByteBuffer.wrap(Base64.getUrlDecoder().decode(token));
         byte[] payload = new byte[28], signature = new byte[32];
         data.get(payload).get(signature);
-        if (!MessageDigest.isEqual(signature, sign(payload, filters))) throw new Problems.BadCursor();
+        if (!MessageDigest.isEqual(signature, sign(payload, filters))) throw new ApiProblem(400, "INVALID_CURSOR");
         var p = ByteBuffer.wrap(payload);
         return new Position(Instant.ofEpochSecond(p.getLong(), p.getInt()), new UUID(p.getLong(), p.getLong()));
     }

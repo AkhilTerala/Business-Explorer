@@ -1,5 +1,7 @@
 package in.eb.discovery;
 
+import in.eb.ApiProblem;
+
 import static in.eb.discovery.Views.*;
 import java.util.Objects;
 import java.util.UUID;
@@ -34,7 +36,7 @@ class DiscoveryService {
     }
 
     Listing detail(UUID id) {
-        return repository.findById(id).orElseThrow(Problems.Unavailable::new).toListing();
+        return repository.findById(id).orElseThrow(() -> new ApiProblem(404, "UNAVAILABLE")).toListing();
     }
 
     Page<Locality> localities() {
@@ -42,7 +44,7 @@ class DiscoveryService {
     }
 
     Profile profile(UUID id) {
-        var row = repository.profile(id).orElseThrow(Problems.Unavailable::new);
+        var row = repository.profile(id).orElseThrow(() -> new ApiProblem(404, "UNAVAILABLE"));
         return new Profile(new Business(id, row.name(), row.sector(), row.sample(), true),
                 new Locality(row.localityId(), row.nameEn(), row.nameTe()), row.description(),
                 "/api/v1/opportunities?businessId=" + id);

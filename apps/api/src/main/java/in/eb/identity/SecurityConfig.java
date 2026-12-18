@@ -1,0 +1,95 @@
+package in.eb.identity;
+
+import in.eb.Problems;
+import org.springframework.core.env.Environment;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.UUID;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.*;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Configuration
+@EnableScheduling
+class SecurityConfig {
+    @Bean
+    SecurityFilterChain routes(HttpSecurity http, SessionStore sessions, Environment environment) throws Exception {
+        return http
+            // PostgreSQL owns session state. Never create a parallel servlet session.
+            .sessionManagement(policy -> policy.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .requestCache(cache -> cache.disable())
+            .logout(logout -> logout.disable())
+            .addFilterBefore(new LoadSession(sessions), CsrfFilter.class)
+            .csrf(csrf -> csrf.csrfTokenRepository(new SessionTokens())
+                .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler() {
+                    @Override public String resolveCsrfTokenValue(HttpServletRequest request, CsrfToken token) {
+                        return request.getHeader(token.getHeaderName());
+                    }
+                }))
+            .authorizeHttpRequests(auth -> {
+                if (environment.matchesProfiles("local")) {
+                    auth.requestMatchers(HttpMethod.POST, "/api/v1/local/inbox").anonymous();
+                }
+                auth
+                .requestMatchers(HttpMethod.GET, "/api/v1/opportunities", "/api/v1/opportunities/*",
+                        "/api/v1/businesses/*", "/api/v1/localities", "/api/v1/session").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/auth/otp/challenges", "/api/v1/auth/otp/verify").anonymous()
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/session").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/v1/me").hasAnyRole("SEEKER","OWNER","ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/me").hasAnyRole("SEEKER","OWNER","ADMIN")
+                .anyRequest().denyAll();
+            })
+            .exceptionHandling(errors -> errors
+                .authenticationEntryPoint((req, res, ex) -> Problems.denied(res,
+                    req.getRequestURI().equals("/api/v1/me") || req.getRequestURI().equals("/api/v1/session") ? 401 : 403))
+                .accessDeniedHandler((req, res, ex) -> Problems.denied(res, 403)))
+            .build();
+    }
+
+    private static class LoadSession extends OncePerRequestFilter {
+        private final SessionStore store;
+        LoadSession(SessionStore store) { this.store = store; }
+
+        @Override
+        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+                throws ServletException, IOException {
+            var session = store.resolve(request);
+            request.setAttribute(SessionStore.ATTRIBUTE, session);
+            response.setHeader("Cache-Control", "no-store");
+            if (session != null && session.user() != null) {
+                var user = session.user();
+                var roles = user.roles().stream().map(r -> new SimpleGrantedAuthority("ROLE_" + r)).toList();
+                SecurityContextHolder.getContext().setAuthentication(
+                        UsernamePasswordAuthenticationToken.authenticated(user, null, roles));
+            }
+            chain.doFilter(request, response);
+        }
+    }
+
+    private static class SessionTokens implements CsrfTokenRepository {
+        @Override public CsrfToken loadToken(HttpServletRequest request) {
+            var session = (SessionStore.Session) request.getAttribute(SessionStore.ATTRIBUTE);
+            return session == null ? null : token(session.csrf());
+        }
+        // Only session bootstrap and rotation issue persistent tokens. A missing session always fails a write.
+        @Override public CsrfToken generateToken(HttpServletRequest request) {
+            return token(UUID.randomUUID().toString());
+        }
+        @Override public void saveToken(CsrfToken token, HttpServletRequest request, HttpServletResponse response) {}
+        private CsrfToken token(String value) {
+            return new DefaultCsrfToken("X-CSRF-Token", "_csrf", value);
+        }
+    }
+}
