@@ -1,0 +1,196 @@
+openapi: 3.1.0
+info:
+  title: EB public discovery
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /opportunities:
+    get:
+      operationId: opportunities
+      description: |
+        Newest publication first, UUID descending for ties. Money filters use inclusive overlap.
+        Job filters require JOB and pay bounds require a period. Investment bounds require
+        PARTNERSHIP or FRANCHISE. Submit the same filters on every page.
+      parameters:
+        - { name: localityId, in: query, schema: { type: string, format: uuid } }
+        - { name: businessId, in: query, schema: { type: string, format: uuid } }
+        - { name: type, in: query, schema: { type: string, enum: [JOB, PARTNERSHIP, FRANCHISE] }, example: JOB }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, example: shift }
+        - { name: contentLanguage, in: query, schema: { type: string, enum: [en, te] } }
+        - { name: employmentType, in: query, schema: { $ref: '#/components/schemas/Employment' } }
+        - { name: payPeriod, in: query, schema: { $ref: '#/components/schemas/Period' } }
+        - { name: minPayPaise, in: query, schema: { $ref: '#/components/schemas/Paise' } }
+        - { name: maxPayPaise, in: query, schema: { $ref: '#/components/schemas/Paise' } }
+        - { name: minInvestmentPaise, in: query, schema: { $ref: '#/components/schemas/Paise' } }
+        - { name: maxInvestmentPaise, in: query, schema: { $ref: '#/components/schemas/Paise' } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: cursor, in: query, schema: { type: string, pattern: '^[A-Za-z0-9_-]{80}$' } }
+      responses:
+        '200':
+          description: Public listings with terms
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Listing' } }
+                  nextCursor: { type: [string, 'null'] }
+        '400': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /opportunities/{id}:
+    get:
+      operationId: opportunity
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Active public listing
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Listing' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /businesses/{id}:
+    get:
+      operationId: business
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Verified public business
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [business, locality, description, opportunitiesUrl]
+                properties:
+                  business: { $ref: '#/components/schemas/Business' }
+                  locality: { $ref: '#/components/schemas/Locality' }
+                  description: { type: string }
+                  opportunitiesUrl: { type: string, format: uri-reference }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /localities:
+    get:
+      operationId: localities
+      responses:
+        '200':
+          description: Enabled pilot localities in one response
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Locality' } }
+                  nextCursor: { type: 'null' }
+        default: { $ref: '#/components/responses/Problem' }
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Problem:
+      description: Public error, excluding input values
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [type, title, status, code, traceId]
+            properties:
+              type: { type: string }
+              title: { type: string }
+              status: { type: integer }
+              code: { type: string, enum: [INVALID_CURSOR, VALIDATION_ERROR, UNAVAILABLE, INTERNAL_ERROR, FORBIDDEN] }
+              traceId: { type: string, format: uuid }
+              fieldErrors:
+                type: array
+                items:
+                  type: object
+                  required: [field, code]
+                  properties:
+                    field: { type: string }
+                    code: { type: string }
+  schemas:
+    Locality:
+      type: object
+      additionalProperties: false
+      required: [id, nameEn, nameTe]
+      properties:
+        id: { type: string, format: uuid }
+        nameEn: { type: string, example: KPHB }
+        nameTe: { type: string, example: కేపీహెచ్‌బీ }
+    Business:
+      type: object
+      additionalProperties: false
+      required: [id, name, category, sample, verified]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: Copper Cup Café }
+        category: { type: string }
+        sample: { type: boolean }
+        verified: { const: true }
+    Paise: { type: integer, minimum: 0, maximum: 9007199254740991 }
+    Period: { type: string, enum: [HOUR, DAY, WEEK, MONTH] }
+    Employment: { type: string, enum: [FULL_TIME, PART_TIME, DAILY_WAGE] }
+    Money:
+      type: object
+      additionalProperties: false
+      required: [minPaise, maxPaise]
+      properties:
+        minPaise: { $ref: '#/components/schemas/Paise' }
+        maxPaise: { $ref: '#/components/schemas/Paise' }
+      example: { minPaise: 1800000, maxPaise: 2200000 }
+    Listing:
+      type: object
+      additionalProperties: false
+      required: [id, business, type, title, description, contentLanguage, locality, publishedAt, expiresAt, details]
+      properties:
+        id: { type: string, format: uuid }
+        business: { $ref: '#/components/schemas/Business' }
+        type: { type: string, enum: [JOB, PARTNERSHIP, FRANCHISE] }
+        title: { type: string }
+        description: { type: string }
+        contentLanguage: { type: string, enum: [en, te] }
+        locality: { $ref: '#/components/schemas/Locality' }
+        publishedAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        details: { type: object }
+      oneOf:
+        - properties:
+            type: { const: JOB }
+            details:
+              type: object
+              additionalProperties: false
+              required: [employmentType, payPeriod, pay, workHours, skills]
+              properties:
+                employmentType: { $ref: '#/components/schemas/Employment' }
+                payPeriod: { $ref: '#/components/schemas/Period' }
+                pay: { $ref: '#/components/schemas/Money' }
+                workHours: { type: string }
+                skills: { type: array, items: { type: string } }
+        - properties:
+            type: { const: PARTNERSHIP }
+            details:
+              type: object
+              additionalProperties: false
+              required: [role, capital, ownershipTerms, profitTerms]
+              properties:
+                role: { type: string }
+                capital: { $ref: '#/components/schemas/Money' }
+                ownershipTerms: { type: string }
+                profitTerms: { type: string }
+        - properties:
+            type: { const: FRANCHISE }
+            details:
+              type: object
+              additionalProperties: false
+              required: [investment, authorizationSummary]
+              properties:
+                investment: { $ref: '#/components/schemas/Money' }
+                authorizationSummary: { type: string }

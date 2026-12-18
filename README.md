@@ -1,8 +1,48 @@
 # EB — Explore Business
 
-**Foundation draft 0.1 · 18 November 2026 · Awaiting founder review**
+**Session 1 · 18 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
+
+## Session 1 · Opportunity Discovery
+
+Public browsing is implemented with fictional Hyderabad listings. Find a job, working partnership or franchise, compare terms, open its detail and follow the business to its other listings. Try **cafe**, **shift**, or **సహాయకుడు**. Verification is simulated. Authentication, posting, saves, applications, reporting and real verification remain future sessions.
+
+### Run locally
+
+Use a full JDK 21, Maven 3.9, Docker Compose v2, Node 24 and npm. Run these commands in Bash from the repository root. Generate a password **once** for the local database and keep it in your local secret manager for later starts. The named volume retains the original password.
+
+```bash
+export EB_DB_PASSWORD="$(openssl rand -hex 24)"
+docker compose -f infra/compose.yml up -d --wait
+mvn -B -ntp -f apps/api/pom.xml clean verify
+SPRING_PROFILES_ACTIVE=local java -jar apps/api/target/eb-api-0.1.0-SNAPSHOT.jar
+```
+
+In a second terminal from the repository root, run the following.
+
+```bash
+npm --prefix apps/web ci
+npm --prefix apps/web run build
+npm --prefix apps/web run dev
+```
+
+Open [Explore](http://localhost:3000/). Vite proxies `/api` to Spring on port 8090. To change ports, set `EB_DB_PORT` for Compose and Spring or set `EB_PORT` for Spring and the matching `EB_API_ORIGIN` for Vite. For an existing **development** database, supply `EB_DB_URL`, `EB_DB_USER` and `EB_DB_PASSWORD`. Use UTF-8 PostgreSQL 17 with schema creation privileges for integration tests. Never use a production database for development or tests.
+
+### Verify
+
+`clean verify` above includes the cursor unit test and real PostgreSQL HTTP integration tests. The latter create and remove only their own randomly named schema. With the local API running, run the browser and OpenAPI suites against fresh fixtures. Playwright starts Vite if needed.
+
+```bash
+curl -fsS 'http://localhost:8090/api/v1/opportunities?type=JOB&q=cafe&limit=1'
+cd apps/web
+npx playwright install chromium
+npm test
+```
+
+With a compatible installed Chromium, skip the browser installation and set `CHROMIUM_PATH` to its executable. The GitHub Actions workflow runs these checks on a fresh database. Playwright uses six items per page and expects twelve live fixtures. Their deadlines are relative to first migration. After they expire, use a new Compose project name with `docker compose -p eb-fresh -f infra/compose.yml up -d --wait` and an unused `EB_DB_PORT` to get fresh fixtures without deleting old data.
+
+Stop the web and API processes with Ctrl+C. Run `docker compose -f infra/compose.yml stop` to keep the local database. Flyway migrates forward on startup. The default profile omits the sample script. Keep separate databases for sample and non-sample profiles. Back up existing data before upgrades. If a migration fails, stop startup, inspect Flyway history, and restore the backup to an isolated database before retrying. Never edit an applied migration.
 
 ## Foundation documents
 
@@ -18,7 +58,7 @@ EB is a hyperlocal marketplace for finding work, joining a business as a working
 
 ## Foundation review
 
-**Recommended first demonstration.** A cafe owner creates a business, a reviewer verifies its evidence, and the owner submits a part-time job with hours and a pay period. After moderation, a seeker finds the job by locality, applies once and sees a receipt. Use a fictional business and synthetic evidence. Complete this loop before expanding the applicant desk or adding the other listing forms.
+**Original job-loop demonstration, now spanning sessions 2–6.** A cafe owner creates a business, a reviewer verifies its evidence, and the owner submits a part-time job with hours and a pay period. After moderation, a seeker finds the job by locality, applies once and sees a receipt. Use a fictional business and synthetic evidence. Complete this loop before expanding the applicant desk or adding the other listing forms.
 
 | Decision area | Current basis | Decision owner and point of review |
 |---|---|---|

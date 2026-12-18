@@ -1,0 +1,25 @@
+server:
+  port: ${EB_PORT:8090}
+spring:
+  datasource:
+    url: ${EB_DB_URL:jdbc:postgresql://localhost:${EB_DB_PORT:5432}/eb}
+    username: ${EB_DB_USER:eb}
+    password: ${EB_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    locations: classpath:db/migration
+  web:
+    resources:
+      add-mappings: false
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  flyway:
+    locations: classpath:db/migration,classpath:db/local

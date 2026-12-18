@@ -1,5 +1,9 @@
 # PostgreSQL schema proposal
 
+**Session 1 migrations.** [V1](../apps/api/src/main/resources/db/migration/V1__discovery.sql) creates localities, businesses, opportunities, three typed detail tables, integrity constraints, indexes and the read-only application projection `public_listing`. [V2](../apps/api/src/main/resources/db/migration/V2__search_accents.sql) folds accents in the generated search document and the query. PostgreSQL 17 recomputes the stored column on upgrade. Schedule this rewrite before handling large datasets. Only the local profile loads [synthetic records](../apps/api/src/main/resources/db/local/R__samples.sql).
+
+The publication flag currently represents a simulated decision. `business.sample` identifies fictional supply. Authorization file identifiers are synthetic UUIDs, excluded from all responses. Before real publication, implement private files and the same-business evidence FK, ownership, decision history, independent review and write guards. No public write route exists. The tables below beyond this subset remain proposals.
+
 **Review draft · 18 November 2026.** The primary record is a business. A café can offer a daily-wage job and a working partnership from the same verified profile. Each offer has its own terms, review history, applications and expiry. The names below describe the proposed storage contract. Implementation and migrations follow foundation review.
 
 ## Relationships

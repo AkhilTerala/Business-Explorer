@@ -1,0 +1,20 @@
+name: eb-local
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: eb
+      POSTGRES_DB: eb
+      POSTGRES_PASSWORD: ${EB_DB_PASSWORD:?Set EB_DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+    ports:
+      - "127.0.0.1:${EB_DB_PORT:-5432}:5432"
+    volumes:
+      - eb-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eb -d eb"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  eb-data:

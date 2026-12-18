@@ -1,0 +1,10 @@
+.env
+.env.*
+node_modules/
+dist/
+target/
+test-results/
+playwright-report/
+.idea/
+*.iml
+*.log

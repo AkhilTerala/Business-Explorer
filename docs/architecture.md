@@ -1,5 +1,15 @@
 # EB engineering design
 
+## Implemented boundary · Session 1
+
+Engineering selection on 18 December 2026 for the founder-requested discovery session. The deployable is a Java 21 modular monolith using Spring Boot 4.1.4, Maven 3.9.11 and PostgreSQL 17. The client uses Node 24, React 19.3.1, React Router 7.18.8, TypeScript 6.0.3 and Vite 8.4.4. See the POM and npm lockfile for resolved dependencies. The public HTTP contract is [OpenAPI 3.1](openapi.yaml).
+
+The discovery controller binds and validates typed request records. The service checks filter combinations, handles cursors and returns explicit DTOs. Spring Data JPA maps a read-only view so lists and details share the visibility rule. The view joins standing and typed terms on every request. The same DTO on cards and details trades a larger response for one reviewed field allowlist. Server-generated cursor keys are process-local for this single instance. Rotation or restart requires a fresh first page. Revisit key distribution before scaling.
+
+React Router owns committed search state. Native forms, local component state and abortable fetches handle transient state. Bundle fonts locally for the bilingual client. Spring Security permits only the four guest GET routes, denies other routes and retains CSRF protection. No generated login account or OTP provider is active. Introduce the planned cookie sessions and CSRF bootstrap with identity. Static asset caching, installability, provider adapters and private modules remain future work.
+
+## Broader foundation proposal
+
 **Foundation draft for founder review.** React, TypeScript, Java, Spring Boot and PostgreSQL are the requested stack. The deployment boundaries, module interfaces and folder names below are proposals. The first release candidate should demonstrate one verified business publishing a job and a seeker finding and applying for it. Partnership and franchise listings use the same business identity and publishing workflow.
 
 ## High-level design

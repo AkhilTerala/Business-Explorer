@@ -1,5 +1,7 @@
 # EB — Explore Business | Product requirements
 
+**Session 1 scope (F05, F06).** Guests can compare public terms, search the three categories, select a locality, open active offers and inspect a verified business’s other offers. The English and Telugu UI keeps the author’s original language. Synthetic examples exercise the read side only. Submission checks, private verification and the rest of the pilot workflow remain proposed.
+
 Foundation draft 0.1 · 18 November 2026 · Founder review
 
 ## Product and pilot

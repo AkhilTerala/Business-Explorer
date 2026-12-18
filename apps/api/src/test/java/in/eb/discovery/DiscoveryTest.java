@@ -1,0 +1,133 @@
+package in.eb.discovery;
+
+import static org.junit.jupiter.api.Assertions.*;
+import java.net.URI;
+import java.net.http.*;
+import java.util.*;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
+class DiscoveryTest {
+    static final String SCHEMA = "eb_test_" + UUID.randomUUID().toString().replace("-", "");
+    static final String FEED = "/opportunities";
+    static final String CAFE = "20000000-0000-4000-8000-000000000001";
+    static final String JOB = "30000000-0000-4000-8000-000000000001";
+    @LocalServerPort int port;
+    @Autowired JdbcTemplate jdbc;
+    final HttpClient http = HttpClient.newHttpClient();
+    final JsonMapper json = new JsonMapper();
+
+    @DynamicPropertySource
+    static void isolate(DynamicPropertyRegistry properties) {
+        properties.add("spring.flyway.default-schema", () -> SCHEMA);
+        properties.add("spring.datasource.hikari.connection-init-sql", () -> "SET search_path TO " + SCHEMA);
+        properties.add("spring.jpa.properties.hibernate.default_schema", () -> SCHEMA);
+    }
+
+    @AfterAll
+    static void cleanup(@Autowired JdbcTemplate jdbc) {
+        jdbc.execute("DROP SCHEMA " + SCHEMA + " CASCADE");
+    }
+
+    private JsonNode get(String path, int status) throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1" + path)).build();
+        var response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        assertEquals(status, response.statusCode(), response.body());
+        var data = json.readTree(response.body());
+        if (status >= 400) {
+            assertTrue(response.headers().firstValue("content-type").orElse("").startsWith("application/problem+json"));
+            assertTrue(data.has("traceId") && data.has("code"));
+        }
+        return data;
+    }
+
+    @Test
+    void localDiscoveryAndProfiles() throws Exception {
+        var area = get("/localities", 200).get("items").get(0);
+        assertTrue(area.has("nameTe"));
+        var rows = get(FEED + "?q=SHIFT&type=JOB&localityId=" + area.get("id").asString(), 200).get("items");
+        assertEquals(1, rows.size());
+        assertEquals(get(FEED + "/" + JOB, 200), rows.get(0));
+        assertEquals(1800000, rows.get(0).at("/details/pay/minPaise").asInt());
+        assertEquals(rows, get(FEED + "?q=cafe%20shift", 200).get("items"));
+        assertEquals(rows, get(FEED + "?q=caf%C3%A9%20shift", 200).get("items"));
+        var profile = get("/businesses/" + CAFE, 200);
+        assertEquals(2, get(profile.get("opportunitiesUrl").asString().substring("/api/v1".length()), 200).get("items").size());
+        assertEquals(1, get(FEED + "?contentLanguage=te&q=సహాయకుడు", 200).get("items").size());
+    }
+
+    @Test
+    void validatesAndFiltersTypedTerms() throws Exception {
+        for (String query : List.of("type=JOB&minPayPaise=1", "type=JOB&minInvestmentPaise=0",
+                "employmentType=FULL_TIME", "limit=51", "limit=0", "type=OTHER", "localityId=bad",
+                "type=FRANCHISE&maxInvestmentPaise=0&minInvestmentPaise=1", "q=" + "a".repeat(101))) {
+            assertTrue(get(FEED + "?" + query, 422).has("fieldErrors"));
+        }
+        assertEquals(1, get(FEED + "?type=JOB&payPeriod=MONTH&minPayPaise=2200000", 200).get("items").size());
+        assertEquals(1, get(FEED + "?type=PARTNERSHIP&maxInvestmentPaise=0", 200).get("items").size());
+        var franchises = get(FEED + "?type=FRANCHISE&minInvestmentPaise=80000000", 200).get("items");
+        assertEquals(1, franchises.size());
+        assertTrue(franchises.get(0).get("details").has("authorizationSummary"));
+        assertFalse(franchises.toString().matches(".*(FileId|EvidenceId|phone|email|objectKey).*"));
+        get("/admin/metrics", 403);
+    }
+
+    @Test
+    void keysetPagingUsesUuidForTiesAndRejectsChangedFilters() throws Exception {
+        jdbc.update("UPDATE opportunity SET published_at=now()-interval '2 days' WHERE type='PARTNERSHIP'");
+        var first = get(FEED + "?limit=1&type=PARTNERSHIP", 200);
+        String token = first.get("nextCursor").asString();
+        var rest = get(FEED + "?type=PARTNERSHIP&cursor=" + token, 200);
+        assertEquals(2, rest.get("items").size());
+        assertTrue(rest.get("nextCursor").isNull());
+        assertNotEquals(first.at("/items/0/id"), rest.at("/items/0/id"));
+        get(FEED + "?type=JOB&cursor=" + token, 400);
+        get(FEED + "?cursor=invalid", 400);
+    }
+
+    @Test
+    void hidesInactiveRowsEverywhere() throws Exception {
+        try {
+            for (String status : List.of("PENDING", "SUSPENDED")) {
+                jdbc.update("UPDATE business SET status=? WHERE id=?::uuid", status, CAFE);
+                get("/businesses/" + CAFE, 404);
+                get(FEED + "/" + JOB, 404);
+                assertEquals(0, get(FEED + "?businessId=" + CAFE, 200).get("items").size());
+            }
+            jdbc.update("UPDATE business SET status='VERIFIED' WHERE id=?::uuid", CAFE);
+            for (String status : List.of("DRAFT", "PENDING", "CLOSED", "EXPIRED", "PUBLISHED")) {
+                jdbc.update("UPDATE opportunity SET status=? WHERE id=?::uuid", status, JOB);
+                if (status.equals("PUBLISHED")) {
+                    jdbc.update("UPDATE opportunity SET expires_at=now() WHERE id=?::uuid", JOB);
+                }
+                get(FEED + "/" + JOB, 404);
+                assertEquals(0, get(FEED + "?q=supervisor", 200).get("items").size());
+            }
+        } finally {
+            jdbc.update("UPDATE business SET status='VERIFIED' WHERE id=?::uuid", CAFE);
+            jdbc.update("UPDATE opportunity SET status='PUBLISHED', expires_at=now()+interval '1 day' WHERE id=?::uuid", JOB);
+        }
+    }
+
+    @Test
+    void databaseGuardsTypePresenceAndRange() {
+        assertThrows(DataIntegrityViolationException.class, () ->
+                jdbc.update("INSERT INTO partnership_detail(opportunity_id) VALUES (?::uuid)", JOB));
+        assertThrows(DataIntegrityViolationException.class, () ->
+                jdbc.update("DELETE FROM job_detail WHERE opportunity_id=?::uuid", JOB));
+        assertThrows(DataIntegrityViolationException.class, () ->
+                jdbc.update("UPDATE job_detail SET pay_max_paise=1 WHERE opportunity_id=?::uuid", JOB));
+    }
+}

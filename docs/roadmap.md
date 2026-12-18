@@ -1,5 +1,20 @@
 # Implementation roadmap
 
+## Current session sequence · 18 December 2026
+
+The founder’s session sequence brings guest discovery across all three types ahead of the first job posting. The original dependency plan below remains the reference for the complete pilot and launch gates. This change authorizes synthetic reads and leaves operating policy, outreach and production approval open.
+
+1. **Public discovery** covers the read side of F05–F06 with synthetic supply and basic keyword and locality filters. See the [run and verification instructions](../README.md#run-locally).
+2. Authentication and user management introduce account roles, session security and user profiles.
+3. Business onboarding introduces memberships, evidence and verification workflows.
+4. Opportunity management introduces typed drafts, submission, review and closure.
+5. Applications and candidate tracking include saves, status and contact consent.
+6. Administration covers moderation queues, reports, enforcement and metrics.
+7. Search and location work evaluates relevance and spatial needs using observed pilot queries.
+8. Release checks cover security, resilience, accessibility and deployment readiness. Each preceding session still requires tests.
+
+Monetization remains contingent on validating the core marketplace.
+
 Draft 0.1. Each engineering phase ends with a demonstrable user journey and evidence for its exit criteria. The 90-day figures in the PRD describe a business experiment. Engineering dates depend on staffing, validation and review.
 
 ## Discovery and founder review

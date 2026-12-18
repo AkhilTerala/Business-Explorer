@@ -1,5 +1,7 @@
 # Mobile experience plan
 
+**Session 1 UI.** Explore uses a responsive card grid, manual locality selection, language selection and a filter dialog. Changing category keeps the search and locality and resets dependent terms. The application labels samples and explains simulated verification on details. The business page shows active offers newest first with type labels. Filters survive a detail round trip. A failed read can be retried, empty results offer a reset and unavailable deep links return to Explore. Only discovery actions are visible. Grouped profile sections, sign-in and the actions in the later journeys are pending. Telugu copy still needs fluent review.
+
 **Review draft · first pilot.** The brief calls for a shared business profile, local discovery, three kinds of opportunity, and Telugu and English. The navigation, labels, layouts and test thresholds below are proposals. KPHB and all businesses, amounts and hours in the sketches are illustrative. Use fictional listings and synthetic verification records in design sessions.
 
 ## Navigation and entry

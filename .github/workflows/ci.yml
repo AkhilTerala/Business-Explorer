@@ -1,0 +1,41 @@
+name: Discovery checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Start isolated PostgreSQL
+        run: |
+          export EB_DB_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$EB_DB_PASSWORD"
+          echo "EB_DB_PASSWORD=$EB_DB_PASSWORD" >> "$GITHUB_ENV"
+          docker compose -f infra/compose.yml up -d --wait
+      - name: Check migrations, integration tests and server package
+        run: mvn -B -ntp -f apps/api/pom.xml clean verify
+      - name: Type check and build client
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Exercise HTTP contracts and browser journeys
+        run: |
+          SPRING_PROFILES_ACTIVE=local java -jar apps/api/target/eb-api-0.1.0-SNAPSHOT.jar &
+          api_pid=$!
+          trap 'kill "$api_pid" || true' EXIT
+          curl --retry 30 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8090/api/v1/localities
+          npm --prefix apps/web test

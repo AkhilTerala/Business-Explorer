@@ -1,0 +1,43 @@
+package in.eb.discovery;
+
+import static in.eb.discovery.Views.*;
+import jakarta.validation.constraints.*;
+import java.text.Normalizer;
+import java.util.UUID;
+
+record DiscoveryQuery(UUID localityId, Type type, UUID businessId,
+                      @Size(max = 100) @Pattern(regexp = "[^\\p{Cc}]*") String q,
+                      @Pattern(regexp = "en|te") String contentLanguage,
+                      Employment employmentType, Period payPeriod,
+                      @PositiveOrZero @Max(MAX_AMOUNT) Long minPayPaise,
+                      @PositiveOrZero @Max(MAX_AMOUNT) Long maxPayPaise,
+                      @PositiveOrZero @Max(MAX_AMOUNT) Long minInvestmentPaise,
+                      @PositiveOrZero @Max(MAX_AMOUNT) Long maxInvestmentPaise,
+                      @Min(1) @Max(50) Integer limit, String cursor) {
+    static final long MAX_AMOUNT = 9007199254740991L;
+
+    DiscoveryQuery {
+        q = q == null ? "" : Normalizer.normalize(q.strip(), Normalizer.Form.NFC);
+        if (limit == null) limit = 20;
+    }
+
+    void validateTerms() {
+        boolean hasPay = minPayPaise != null || maxPayPaise != null;
+        boolean hasInvestment = minInvestmentPaise != null || maxInvestmentPaise != null;
+        if (employmentType != null && type != Type.JOB) throw new Problems.InvalidFilter("employmentType");
+        if ((hasPay && payPeriod == null) || (payPeriod != null && type != Type.JOB))
+            throw new Problems.InvalidFilter("payPeriod");
+        if (hasInvestment && type != Type.PARTNERSHIP && type != Type.FRANCHISE)
+            throw new Problems.InvalidFilter("type");
+        if (min() != null && max() != null && min() > max())
+            throw new Problems.InvalidFilter(type == Type.JOB ? "maxPayPaise" : "maxInvestmentPaise");
+    }
+
+    Long min() { return type == Type.JOB ? minPayPaise : minInvestmentPaise; }
+    Long max() { return type == Type.JOB ? maxPayPaise : maxInvestmentPaise; }
+
+    String binding() {
+        return "newest-v1|" + localityId + "|" + type + "|" + businessId + "|" + contentLanguage
+                + "|" + employmentType + "|" + payPeriod + "|" + min() + "|" + max() + "|" + q;
+    }
+}

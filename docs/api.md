@@ -1,5 +1,9 @@
 # EB HTTP API design
 
+**Implemented in Session 1.** The [OpenAPI contract](openapi.yaml) covers only GET /localities, GET /opportunities, GET /opportunities/{id} and GET /businesses/{id}. All use the prefix below. The locality catalogue fits on one page. Search returns the same allowlisted representation as detail. Public business summaries include a boolean `sample` marker. Verification on a sample is fictional. The remaining routes below describe the target design.
+
+Try `GET /api/v1/opportunities?type=JOB&q=cafe&limit=1`. Use `nextCursor` unchanged and repeat the same filters. After an API restart or an invalid cursor (400), start again without a cursor. Search normalizes Unicode, strips surrounding whitespace and accepts up to 100 UTF-16 code units without control characters. PostgreSQL requires all search tokens in the title or description. Matching ignores case and decomposed Latin accents. Partial words, translations, ranking and distance are outside this session. Both wages and investments use inclusive overlap within the selected unit. The maximum paise value is 9,007,199,254,740,991. Invalid filters return 422. Absent and hidden records both return 404.
+
 **Foundation draft for review.** These are proposed contracts for the React PWA and Spring Boot service. Paths below are relative to `/api/v1`. The first slice runs from business registration through a reviewed job, local discovery and a submitted application. The same contract supports an expression of interest in a partnership or franchise.
 
 ## Shared conventions

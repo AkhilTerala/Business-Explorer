@@ -1,0 +1,75 @@
+import { createContext, useContext } from 'react'
+import type { Language, Locality, Money } from '../api/client'
+
+const en = {
+  samples: 'Sample listings', language: 'Language', city: 'Hyderabad',
+  heading: 'Find opportunities', nearby: 'near you', subtitle: 'Explore local jobs, partnerships and franchises in Hyderabad.',
+  search: 'Search', placeholder: 'Search by keyword', location: 'Locality', allAreas: 'All localities',
+  types: 'Opportunity type', all: 'All opportunities', JOB: 'Jobs', PARTNERSHIP: 'Partnerships', FRANCHISE: 'Franchises',
+  job: 'Job', partnership: 'Partnership', franchise: 'Franchise', filters: 'Filters', apply: 'Apply filters',
+  reset: 'Clear filters', any: 'Any', employment: 'Employment type', period: 'Pay period',
+  min: 'Minimum (₹)', max: 'Maximum (₹)', pay: 'Pay', capital: 'Capital required', investment: 'Investment',
+  lower: 'Maximum must be at least the minimum.', choosePeriod: 'Choose a pay period to compare wages.',
+  FULL_TIME: 'Full-time', PART_TIME: 'Part-time', DAILY_WAGE: 'Daily wage',
+  MONTH: 'month', DAY: 'day', WEEK: 'week', HOUR: 'hour', free: 'No capital required',
+  newest: 'Newest first', latest: 'Latest opportunities', results: 'Search results', more: 'Load more',
+  details: 'View details', loading: 'Loading…', notFound: 'This page is unavailable.',
+  failed: 'Couldn’t load this information. Check your connection and try again.',
+  invalid: 'These filters are invalid. Clear them and try again.', expired: 'This search has expired. Restart your search.',
+  empty: 'No opportunities found', emptyHint: 'Try another keyword or change the locality.',
+  retry: 'Try again', back: 'Back to explore', close: 'Close', posted: 'Posted', closes: 'Closes',
+  hours: 'Working hours', skills: 'Skills', work: 'Working role', ownership: 'Proposed ownership',
+  profits: 'Proposed profit share', authorization: 'Authorization summary', about: 'About the opportunity',
+  profile: 'View business profile', listings: 'Active opportunities', noListings: 'No active opportunities',
+  original: 'Listing language', sample: 'Sample business', verified: 'Verified business',
+  simulated: 'Fictional business and terms for demonstration. Verification is simulated.',
+  trust: 'EB reviewed business evidence. Placement and financial outcomes are never guaranteed.',
+  intro: 'EB facilitates introductions only. Review the terms independently before investing.',
+  safety: 'Applying for work is free. Never pay a candidate deposit.',
+}
+const te: typeof en = {
+  samples: 'నమూనా ప్రకటనలు', language: 'భాష', city: 'హైదరాబాద్',
+  heading: 'అవకాశాలు వెతకండి', nearby: 'మీ దగ్గరే', subtitle: 'హైదరాబాద్‌లో ఉద్యోగాలు, భాగస్వామ్యాలు, ఫ్రాంచైజీలు చూడండి.',
+  search: 'వెతకండి', placeholder: 'పదంతో వెతకండి', location: 'ప్రాంతం', allAreas: 'అన్ని ప్రాంతాలు',
+  types: 'అవకాశం రకం', all: 'అన్ని అవకాశాలు', JOB: 'ఉద్యోగాలు', PARTNERSHIP: 'భాగస్వామ్యాలు', FRANCHISE: 'ఫ్రాంచైజీలు',
+  job: 'ఉద్యోగం', partnership: 'భాగస్వామ్యం', franchise: 'ఫ్రాంచైజీ', filters: 'ఫిల్టర్లు', apply: 'వర్తింపజేయండి',
+  reset: 'ఫిల్టర్లు తొలగించండి', any: 'ఏదైనా', employment: 'ఉద్యోగ రకం', period: 'జీతం వ్యవధి',
+  min: 'కనిష్ఠం (₹)', max: 'గరిష్ఠం (₹)', pay: 'జీతం', capital: 'అవసరమైన మూలధనం', investment: 'పెట్టుబడి',
+  lower: 'గరిష్ఠం కనిష్ఠం కంటే తక్కువగా ఉండకూడదు.', choosePeriod: 'జీతాలు పోల్చడానికి వ్యవధి ఎంచుకోండి.',
+  FULL_TIME: 'పూర్తి సమయం', PART_TIME: 'పార్ట్ టైమ్', DAILY_WAGE: 'రోజువారీ కూలి',
+  MONTH: 'నెల', DAY: 'రోజు', WEEK: 'వారం', HOUR: 'గంట', free: 'మూలధనం అవసరం లేదు',
+  newest: 'కొత్తవి ముందు', latest: 'తాజా అవకాశాలు', results: 'శోధన ఫలితాలు', more: 'మరిన్ని చూడండి',
+  details: 'వివరాలు', loading: 'లోడ్ అవుతోంది…', notFound: 'ఈ పేజీ అందుబాటులో లేదు.',
+  failed: 'సమాచారం రాలేదు. కనెక్షన్ చూసి మళ్లీ ప్రయత్నించండి.',
+  invalid: 'ఫిల్టర్లు తొలగించి మళ్లీ ప్రయత్నించండి.', expired: 'మళ్లీ వెతకండి.',
+  empty: 'అవకాశాలు లేవు', emptyHint: 'వేరే పదం లేదా ప్రాంతం ప్రయత్నించండి.',
+  retry: 'మళ్లీ ప్రయత్నించండి', back: 'అవకాశాలకు తిరిగి వెళ్లండి', close: 'మూసివేయండి', posted: 'ప్రచురణ', closes: 'చివరి తేదీ',
+  hours: 'పని గంటలు', skills: 'నైపుణ్యాలు', work: 'పని బాధ్యతలు', ownership: 'ప్రతిపాదిత వాటా',
+  profits: 'ప్రతిపాదిత లాభాల వాటా', authorization: 'అనుమతి వివరాలు', about: 'అవకాశం గురించి',
+  profile: 'వ్యాపార వివరాలు', listings: 'ప్రస్తుత అవకాశాలు', noListings: 'ప్రస్తుత అవకాశాలు లేవు',
+  original: 'ప్రకటన భాష', sample: 'నమూనా వ్యాపారం', verified: 'ధృవీకరించిన వ్యాపారం',
+  simulated: 'ఇది కల్పిత వ్యాపారం. వివరాలు, ధృవీకరణ నమూనా కోసం మాత్రమే.',
+  trust: 'వ్యాపార ఆధారాలు పరిశీలించాం. ఉద్యోగం లేదా లాభాలకు హామీ లేదు.',
+  intro: 'ఈబీ పరిచయం మాత్రమే చేస్తుంది. పెట్టుబడి పెట్టే ముందు నిబంధనలు పరిశీలించండి.',
+  safety: 'దరఖాస్తు ఉచితం. డిపాజిట్ చెల్లించవద్దు.',
+}
+
+export const Locale = createContext<Language>('en')
+export function useLabels() {
+  const lang = useContext(Locale)
+  const t = lang === 'te' ? te : en
+  const locale = lang + '-IN'
+  const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'INR', minimumFractionDigits: 0 })
+  return {
+    lang, t,
+    area: (l: Locality) => lang === 'te' ? l.nameTe : l.nameEn,
+    range: (m: Money) => currency.format(m.minPaise / 100) +
+      (m.minPaise === m.maxPaise ? '' : ' – ' + currency.format(m.maxPaise / 100)),
+    date: (value: string) => new Date(value).toLocaleDateString(locale, { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }),
+    age: (value: string) => {
+      const hours = Math.max(0, Math.floor((Date.now() - Date.parse(value)) / 3600000))
+      return new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' })
+        .format(hours < 24 ? -hours : -Math.floor(hours / 24), hours < 24 ? 'hour' : 'day')
+    },
+  }
+}
