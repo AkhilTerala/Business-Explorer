@@ -115,6 +115,20 @@ test('reviewer returns, inspects and publishes a franchise without exposing its 
     expect(guest.details).not.toHaveProperty('authorizationEvidenceId')
     const feed = await page.request.get('/api/v1/opportunities?businessId=' + owner.id)
     expect((await feed.json()).items[0].id).toBe(id)
+    await reviewer.goto('/review/listings')
+    await reviewer.getByLabel('Listing status').selectOption('PUBLISHED')
+    await expect(reviewer.getByRole('link', { name: new RegExp(title) })).toBeVisible()
+    await page.goto('/owner/listings/' + id)
+    await page.getByRole('button', { name: 'Close opportunity' }).click()
+    await page.getByLabel('Reason for closing').fill('All outlets assigned')
+    const closed = page.waitForResponse(r => r.url().endsWith('/close') && r.status() === 200)
+    await page.getByRole('button', { name: 'Confirm closure' }).click()
+    await validate(await closed, '/opportunities/{id}/close', 'post')
+    await expect(page.getByText('Opportunity closed')).toBeVisible()
+    await expect(page.getByText('All outlets assigned')).toBeVisible()
+    expect((await page.request.get('/api/v1/opportunities/' + id)).status()).toBe(404)
+    await reviewer.getByRole('link', { name: new RegExp(title) }).click()
+    await expect(reviewer.getByText('Opportunity closed')).toBeVisible()
   } finally {
     // Hide this fixture again so discovery tests retain their original twelve offers.
     const profile = '/api/v1/businesses/' + owner.id + '/management'

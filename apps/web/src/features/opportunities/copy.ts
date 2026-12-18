@@ -1,6 +1,10 @@
 import { useLabels } from '../../locales/labels'
 
 const en = {
+  close: 'Close opportunity', closeReason: 'Reason for closing', confirm: 'Confirm closure',
+  closed: 'Opportunity closed', elapsed: 'The deadline passed. This opportunity is no longer public.',
+  reasonRequired: 'Enter a reason for closing.', queueFilter: 'Listing status', listingsEmpty: 'No published opportunities.',
+  consequence: 'This removes the opportunity from search immediately. You cannot reopen it. The owner can see the reason.',
   submit: 'Submit for review', queue: 'Listing reviews', decision: 'Review decision', publish: 'Publish',
   returnDraft: 'Return to draft', reason: 'Reason shared with the owner', returned: 'Changes requested',
   submitted: 'Awaiting independent review. Only approved opportunities appear in discovery.',
@@ -25,6 +29,10 @@ const en = {
   missing: 'To complete', suspended: 'Management is paused while this business is suspended.',
 }
 const te: typeof en = {
+  close: 'అవకాశం మూసివేయండి', closeReason: 'మూసివేతకు కారణం', confirm: 'మూసివేత నిర్ధారించండి',
+  closed: 'అవకాశం మూసివేశారు', elapsed: 'గడువు ముగిసింది. ఈ అవకాశం ఇప్పుడు అందరికీ కనిపించదు.',
+  reasonRequired: 'మూసివేతకు కారణం ఇవ్వండి.', queueFilter: 'ప్రకటన స్థితి', listingsEmpty: 'ప్రచురించిన అవకాశాలు లేవు.',
+  consequence: 'వెంటనే శోధన నుండి తొలగిస్తారు. మళ్లీ తెరవలేరు. కారణం యజమానికి కనిపిస్తుంది.',
   submit: 'సమీక్షకు పంపండి', queue: 'ప్రకటనల సమీక్ష', decision: 'సమీక్ష నిర్ణయం', publish: 'ప్రచురించండి',
   returnDraft: 'ముసాయిదాకు తిప్పి పంపండి', reason: 'యజమానికి కనిపించే కారణం', returned: 'మార్పులు అవసరం',
   submitted: 'స్వతంత్ర సమీక్ష కోసం వేచి ఉంది. ఆమోదించిన అవకాశాలు మాత్రమే కనిపిస్తాయి.',

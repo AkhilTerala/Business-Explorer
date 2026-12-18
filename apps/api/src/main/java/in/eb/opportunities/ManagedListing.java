@@ -11,7 +11,8 @@ import java.util.UUID;
 record ManagedListing(UUID id, UUID businessId, String businessName, String businessStatus, Type type,
                       String title, String description, UUID localityId, String contentLanguage,
                       Instant expiresAt, Instant createdAt, String status, long version, Details details,
-                      Instant submittedAt, String feedback) {
+                      Instant submittedAt, String feedback, Instant publishedAt,
+                      Instant closedAt, String closureReason) {
     static final String TEXT = "[^\\p{Cc}]+";
     static final long MAX = 9007199254740991L;
     record Money(@NotNull @PositiveOrZero @Max(MAX) Long minPaise,

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.4.0
+  version: 1.5.0
 servers:
   - url: /api/v1
 paths:
@@ -448,6 +448,7 @@ paths:
       operationId: listingReviewQueue
       security: [{ sessionCookie: [] }]
       parameters:
+        - { name: status, in: query, schema: { type: string, enum: [PENDING, PUBLISHED], default: PENDING } }
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/cursor'
       responses:
@@ -480,6 +481,48 @@ paths:
               additionalProperties: false
               properties:
                 decision: { type: string, enum: [PUBLISH, RETURN] }
+                reason: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        '200': { $ref: '#/components/responses/ManagedListing' }
+        default: { $ref: '#/components/responses/Problem' }
+  /opportunities/{id}/close:
+    post:
+      operationId: ownerClose
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/csrf'
+        - $ref: '#/components/parameters/version'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              additionalProperties: false
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        '200': { $ref: '#/components/responses/ManagedListing' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/opportunities/{id}/close:
+    post:
+      operationId: moderatorClose
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/csrf'
+        - $ref: '#/components/parameters/version'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              additionalProperties: false
+              properties:
                 reason: { type: string, minLength: 1, maxLength: 500 }
       responses:
         '200': { $ref: '#/components/responses/ManagedListing' }
@@ -630,13 +673,16 @@ components:
     ManagedListing:
       type: object
       additionalProperties: false
-      required: [id, businessId, businessName, businessStatus, type, title, description, localityId, contentLanguage, expiresAt, createdAt, status, version, details, submittedAt, feedback]
+      required: [id, businessId, businessName, businessStatus, type, title, description, localityId, contentLanguage, expiresAt, createdAt, status, version, details, submittedAt, feedback, publishedAt, closedAt, closureReason]
       properties:
         id: { type: string, format: uuid }
         businessId: { type: string, format: uuid }
         businessName: { type: string }
         submittedAt: { type: [string, 'null'], format: date-time }
         feedback: { type: [string, 'null'], maxLength: 500 }
+        publishedAt: { type: [string, 'null'], format: date-time }
+        closedAt: { type: [string, 'null'], format: date-time }
+        closureReason: { type: [string, 'null'], maxLength: 500 }
         businessStatus: { type: string, enum: [PENDING, VERIFIED, REJECTED, SUSPENDED] }
         type: { type: string, enum: [JOB, PARTNERSHIP, FRANCHISE] }
         title: { type: string }

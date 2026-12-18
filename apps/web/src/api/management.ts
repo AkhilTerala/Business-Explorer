@@ -13,6 +13,9 @@ export type Managed = {
   localityId: string
   submittedAt: string | null
   feedback: string | null
+  publishedAt: string | null
+  closedAt: string | null
+  closureReason: string | null
   createdAt: string
   expiresAt: string
   status: 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'CLOSED' | 'EXPIRED'

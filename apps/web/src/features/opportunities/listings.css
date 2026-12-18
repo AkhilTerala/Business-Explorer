@@ -13,3 +13,6 @@
 @media(max-width: 620px) {
   .businessSpace .listingPreview .row > * { width: auto; min-height: 28px }
 }
+.businessSpace .closure { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 20px }
+.closure .primary { background: #9c3829 }
+.closure .outline { color: #923f1e }

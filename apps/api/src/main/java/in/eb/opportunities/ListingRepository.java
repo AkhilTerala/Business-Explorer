@@ -21,7 +21,8 @@ class ListingRepository {
 
     private static final String SELECT = """
         SELECT o.id,o.business_id,o.type,o.title,o.description,o.content_language,o.locality_id,
-            o.expires_at,o.created_at,o.status,o.version,b.name,b.status AS standing,
+            o.expires_at,o.created_at,o.version,b.name,b.status AS standing,o.published_at,o.closed_at,o.closure_reason,
+            CASE WHEN o.status='PUBLISHED' AND o.expires_at<=statement_timestamp() THEN 'EXPIRED' ELSE o.status END AS status,
             j.employment_kind,j.pay_period,j.work_hours,j.skills,p.role,p.ownership_terms,p.profit_terms,
             f.authorization_summary,f.authorization_file_id,lr.submitted_at,lr.reason,
             coalesce(j.pay_min_paise,p.capital_min_paise,f.investment_min_paise) lo,
@@ -47,13 +48,19 @@ class ListingRepository {
         };
     }
 
+    private static java.time.Instant instant(ResultSet row, String field) throws SQLException {
+        Timestamp time = row.getTimestamp(field);
+        return time == null ? null : time.toInstant();
+    }
+
     private static final RowMapper<ManagedListing> MAP = (r,n) -> {
         Type type = Type.valueOf(r.getString("type"));
         return new ManagedListing(r.getObject("id", UUID.class), r.getObject("business_id", UUID.class),
                 r.getString("name"), r.getString("standing"), type, r.getString("title"), r.getString("description"),
                 r.getObject("locality_id", UUID.class), r.getString("content_language"), r.getTimestamp("expires_at").toInstant(),
                 r.getTimestamp("created_at").toInstant(), r.getString("status"), r.getLong("version"), terms(r, type),
-                r.getTimestamp("submitted_at")==null ? null : r.getTimestamp("submitted_at").toInstant(),r.getString("reason"));
+                instant(r,"submitted_at"),r.getString("reason"),instant(r,"published_at"),
+                instant(r,"closed_at"),r.getString("closure_reason"));
     };
 
     UUID businessFor(UUID id) {
@@ -127,6 +134,21 @@ class ListingRepository {
             AND (?::timestamptz IS NULL OR (lr.submitted_at,o.id)<(?,?))
             ORDER BY lr.submitted_at DESC,o.id DESC LIMIT ?
             """, MAP, actor,w.time(),w.time(),w.id(),w.size());
+    }
+
+    List<ManagedListing> published(UUID actor, Window w) {
+        return db.query(SELECT + " WHERE o.status='PUBLISHED' AND o.expires_at>statement_timestamp() " + INDEPENDENT + """
+            AND (?::timestamptz IS NULL OR (o.published_at,o.id)<(?,?))
+            ORDER BY o.published_at DESC,o.id DESC LIMIT ?
+            """, MAP, actor,w.time(),w.time(),w.id(),w.size());
+    }
+
+    void close(UUID id, String reason) {
+        if (db.update("""
+            UPDATE opportunity SET status='CLOSED',closed_at=statement_timestamp(),closure_reason=?,
+                version=version+1,updated_at=clock_timestamp()
+            WHERE id=? AND status='PUBLISHED' AND expires_at>statement_timestamp()
+            """, reason,id) != 1) throw new ApiProblem(409,"LISTING_LOCKED");
     }
 
     void independent(UUID id, UUID actor) {

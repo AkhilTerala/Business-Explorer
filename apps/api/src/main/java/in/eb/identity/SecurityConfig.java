@@ -61,9 +61,9 @@ class SecurityConfig {
                         "/api/v1/opportunities/*/management").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/businesses/*/opportunities").authenticated()
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/opportunities/*/management").authenticated()
-                .requestMatchers(HttpMethod.POST, "/api/v1/opportunities/*/submit").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/v1/opportunities/*/submit", "/api/v1/opportunities/*/close").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/admin/opportunities", "/api/v1/admin/opportunities/*").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.POST, "/api/v1/admin/opportunities/*/decision").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/v1/admin/opportunities/*/decision", "/api/v1/admin/opportunities/*/close").hasRole("ADMIN")
                 .anyRequest().denyAll();
             })
             .exceptionHandling(errors -> errors

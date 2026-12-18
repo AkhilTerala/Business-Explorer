@@ -52,9 +52,10 @@ class ListingController {
     }
 
     @GetMapping("/admin/opportunities")
-    Page<ManagedListing> queue(@AuthenticationPrincipal User actor, @RequestParam(defaultValue="20") int limit,
+    Page<ManagedListing> queue(@AuthenticationPrincipal User actor,
+            @RequestParam(defaultValue="PENDING") ListingService.QueueStatus status, @RequestParam(defaultValue="20") int limit,
             @RequestParam(required=false) String cursor) {
-        return service.queue(actor.id(), limit, cursor);
+        return service.queue(actor.id(), status, limit, cursor);
     }
 
     @GetMapping("/admin/opportunities/{id}")
@@ -69,5 +70,19 @@ class ListingController {
     ResponseEntity<ManagedListing> decision(@AuthenticationPrincipal User actor, @PathVariable UUID id,
             @RequestHeader(value="If-Match",required=false) String tag, @Valid @RequestBody Verdict input) {
         return response(service.decide(actor.id(), id, tag, input.decision(), input.reason()));
+    }
+
+    record Closure(@NotBlank @Size(max=500) @Pattern(regexp="[^\\p{Cc}&&[^\\n\\r]]*") String reason) {}
+
+    @PostMapping("/opportunities/{id}/close")
+    ResponseEntity<ManagedListing> close(@AuthenticationPrincipal User actor, @PathVariable UUID id,
+            @RequestHeader(value="If-Match",required=false) String tag, @Valid @RequestBody Closure input) {
+        return response(service.close(actor.id(), id, tag, input.reason(), false));
+    }
+
+    @PostMapping("/admin/opportunities/{id}/close")
+    ResponseEntity<ManagedListing> moderate(@AuthenticationPrincipal User actor, @PathVariable UUID id,
+            @RequestHeader(value="If-Match",required=false) String tag, @Valid @RequestBody Closure input) {
+        return response(service.close(actor.id(), id, tag, input.reason(), true));
     }
 }

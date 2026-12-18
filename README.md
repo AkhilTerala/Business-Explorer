@@ -29,6 +29,10 @@ The local database automatically gets the demo reviewer on startup, including wh
 
 **4.2 · Review and publication.** Complete the terms for a verified business. For a franchise, choose **Attach sample authorization**. Select **Submit for review**. Open a separate browser session as 98 and select **My profile → Listing reviews**. Review the terms and inspect any private sample. Enter a reason and choose **Return to draft** or **Publish**. The owner can use **Refresh status** to see feedback or open the live opportunity. A returned franchise needs a new sample on resubmission. Search for the approved title on the home page.
 
+**4.3 · Closure and expiry.** Open a published opportunity under **My businesses** or select **Published** in the reviewer’s **Listing reviews**. Choose **Close opportunity**, supply a reason and confirm. Check the original public link and search results. The offer disappears immediately. Closure is permanent and the owner retains the reason. An expired opportunity also disappears immediately. The scheduled worker records expiry within a later batch.
+
+For each checkpoint, pull from main and rebuild and restart the API with the same local secrets. Flyway applies V5, V6 and V7 in order. Avoid running older application versions against newer schemas.
+
 ### Run locally
 
 Use a full JDK 21, Maven 3.9, Docker Compose v2, Node 24 and npm. Run these commands in Bash from the repository root. Generate a password **once** for the local database and keep it in your local secret manager for later starts. The named volume retains the original password. Also generate a separate 32-byte Base64 identity key once per database. Restore the same two values on subsequent starts. Changing the key breaks phone lookup and decryption. Back it up separately from the database. For an existing Session 1 database, reuse its password and generate only the identity key.

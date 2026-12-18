@@ -83,7 +83,13 @@ class ListingService {
         return listings.get(id, false);
     }
 
-    Pages.Page<ManagedListing> queue(UUID actor, int limit, String cursor) {
+    enum QueueStatus { PENDING, PUBLISHED }
+
+    Pages.Page<ManagedListing> queue(UUID actor, QueueStatus status, int limit, String cursor) {
+        if (status == QueueStatus.PUBLISHED) {
+            return pages.read(limit, cursor, "published/" + actor, w -> listings.published(actor,w),
+                    item -> new Cursor.Position(item.publishedAt(),item.id()));
+        }
         return pages.read(limit, cursor, "moderation/" + actor, w -> listings.queue(actor,w),
                 item -> new Cursor.Position(item.submittedAt(),item.id()));
     }
@@ -109,6 +115,21 @@ class ListingService {
         }
         listings.decide(item, actor, publish, reason.strip());
         audit.record(actor, "LISTING_REVIEWED", "OPPORTUNITY", id, "PENDING", publish ? "PUBLISHED" : "DRAFT");
+        return listings.get(id, false);
+    }
+
+    ManagedListing close(UUID actor, UUID id, String tag, String reason, boolean moderator) {
+        var business = listings.businessFor(id);
+        if (moderator) {
+            businesses.lockForReview(business);
+            listings.independent(id, actor);
+        } else {
+            lockOwner(actor, business);
+        }
+        var item = listings.get(id, true);
+        Versions.require(tag, item.tag());
+        listings.close(id, reason.strip());
+        audit.record(actor, moderator ? "MODERATOR_CLOSED" : "OWNER_CLOSED", "OPPORTUNITY", id, "PUBLISHED", "CLOSED");
         return listings.get(id, false);
     }
 }

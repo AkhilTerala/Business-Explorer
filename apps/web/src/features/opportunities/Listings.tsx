@@ -1,3 +1,4 @@
+import { Closure } from './Closure'
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ChevronRight, Pencil, Plus } from 'lucide-react'
@@ -82,6 +83,7 @@ export function ManageListing() {
         {item.businessStatus === 'SUSPENDED' ? <p>{c.suspended}</p> : item.status === 'DRAFT' &&
           <button className="primary" onClick={() => setEditing(true)}><Pencil size={16}/>{c.edit}</button>}
         <Submission data={data} reload={reload}/>
+        <Closure data={data} reload={reload}/>
         <div className="row"><Link to={'/owner/' + item.businessId}>{c.listings}</Link></div>
       </section>
     </div>

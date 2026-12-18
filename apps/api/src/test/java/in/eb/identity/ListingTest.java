@@ -170,4 +170,70 @@ class ListingTest extends AccountHttpTest {
         assertFalse(jdbc.queryForObject("SELECT public_terms::text FROM listing_review WHERE opportunity_id=?::uuid",
                 String.class,id(created)).contains(file));
     }
+
+    private Browser moderator(String suffix) throws Exception {
+        var admin=login(suffix);
+        jdbc.update("INSERT INTO account_role VALUES (?::uuid,'ADMIN')",id(call(admin,"GET","me",null,null)));
+        return admin;
+    }
+
+    private HttpResponse<String> publishJob(Browser owner, Browser admin, String business) throws Exception {
+        var draft=call(owner,"POST","businesses/"+business+"/opportunities",draft("JOB",JOB),null);
+        var pending=call(owner,"POST","opportunities/"+id(draft)+"/submit",null,tag(draft));
+        var result=call(admin,"POST",ADMIN+"/"+id(draft)+"/decision",PUBLISH,tag(pending));
+        assertEquals(200,result.statusCode(),result.body());
+        return result;
+    }
+
+    @Test
+    void closureIsPrivateTerminalAndSerializedAcrossOwnerAndModerator() throws Exception {
+        var owner=login("26");
+        var admin=moderator("27");
+        var business=verified(owner);
+        var listing=publishJob(owner,admin,business);
+        var reason=Map.of("reason","Position filled");
+        var base="opportunities/"+id(listing);
+        assertTrue(call(admin,"GET",ADMIN+"?status=PUBLISHED",null,null).body().contains(id(listing)));
+        assertEquals(403,call(owner,"POST","admin/"+base+"/close",reason,tag(listing)).statusCode());
+        assertEquals(404,call(login("28"),"POST",base+"/close",reason,tag(listing)).statusCode());
+        assertEquals(428,call(owner,"POST",base+"/close",reason,null).statusCode());
+        assertEquals(422,call(owner,"POST",base+"/close",Map.of("reason"," "),tag(listing)).statusCode());
+        try (var pool=java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+            var a=pool.submit(() -> call(owner,"POST",base+"/close",reason,tag(listing)).statusCode());
+            var b=pool.submit(() -> call(admin,"POST","admin/"+base+"/close",reason,tag(listing)).statusCode());
+            assertEquals(Set.of(200,412), Set.of(a.get(),b.get()));
+        }
+        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM audit_event WHERE subject_id=?::uuid AND to_status='CLOSED'",
+                Integer.class,id(listing)));
+        var closed=call(owner,"GET",base+"/management",null,null);
+        assertTrue(closed.body().contains("Position filled"));
+        assertEquals(409,call(owner,"POST",base+"/submit",null,tag(closed)).statusCode());
+        assertEquals(404,call(null,"GET",base,null,null).statusCode());
+        assertFalse(call(null,"GET","opportunities?businessId="+business,null,null).body().contains(id(listing)));
+        var second=publishJob(owner,admin,business);
+        var removed=call(admin,"POST",ADMIN+"/"+id(second)+"/close",Map.of("reason","Terms changed"),tag(second));
+        assertEquals(200,removed.statusCode());
+        assertEquals(404,call(null,"GET","opportunities/"+id(second),null,null).statusCode());
+    }
+
+    @Test
+    void deadlineIsImmediateAndTheWorkerRecordsItOnce(
+            @org.springframework.beans.factory.annotation.Autowired in.eb.opportunities.ListingExpiry expiry) throws Exception {
+        var owner=login("29");
+        var admin=moderator("30");
+        var listing=publishJob(owner,admin,verified(owner));
+        String id=id(listing), base="opportunities/"+id;
+        jdbc.update("""
+            UPDATE opportunity SET published_at=now()-interval '2 hours',expires_at=now()-interval '1 minute'
+            WHERE id=?::uuid
+            """,id);
+        assertEquals(404,call(null,"GET",base,null,null).statusCode());
+        assertTrue(call(owner,"GET",base+"/management",null,null).body().contains("EXPIRED"));
+        assertEquals(409,call(owner,"POST",base+"/close",Map.of("reason","Too late"),tag(listing)).statusCode());
+        expiry.expireBatch();
+        expiry.expireBatch();
+        assertEquals("EXPIRED",jdbc.queryForObject("SELECT status FROM opportunity WHERE id=?::uuid",String.class,id));
+        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM audit_event WHERE subject_id=?::uuid AND action='LISTING_EXPIRED'",
+                Integer.class,id));
+    }
 }

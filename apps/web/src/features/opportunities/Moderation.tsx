@@ -1,3 +1,4 @@
+import { Closure } from './Closure'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { accountRequest, AccountError, type Versioned } from '../../api/identity'
@@ -11,9 +12,17 @@ const queue = 'admin/opportunities'
 
 export function ModerationQueue() {
   const c = useListingCopy()
+  const [status, setStatus] = useState('PENDING')
   return <section className="panel directory">
     <h1>{c.queue}</h1>
-    <Collection<Managed> path={queue} empty={c.emptyQueue}>{item =>
+    <label className="field">{c.queueFilter}
+      <select value={status} onChange={e => setStatus(e.target.value)}>
+        <option value="PENDING">{c.PENDING}</option>
+        <option value="PUBLISHED">{c.PUBLISHED}</option>
+      </select>
+    </label>
+    <Collection<Managed> key={status} path={queue + '?status=' + status}
+      empty={status === 'PENDING' ? c.emptyQueue : c.listingsEmpty}>{item =>
       <ListingRow item={item} key={item.id} to={'/review/listings/' + item.id}/>}
     </Collection>
   </section>
@@ -31,8 +40,8 @@ function Review({ data, reload }: { data: Versioned<Managed>; reload: () => void
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>()
   const [sample, setSample] = useState('')
-  const [result, setResult] = useState<Managed>()
-  const item = result ?? data.value
+  const [result, setResult] = useState<Versioned<Managed>>()
+  const item = result?.value ?? data.value
   const file = item.type === 'FRANCHISE' && item.details.authorizationEvidenceId
 
   async function inspect() {
@@ -56,7 +65,7 @@ function Review({ data, reload }: { data: Versioned<Managed>; reload: () => void
     try {
       const response = await accountRequest<Managed>(queue + '/' + item.id + '/decision', 'POST',
         session, { decision, reason: String(body.get('reason')).trim() }, data.etag)
-      setResult(response.value)
+      setResult(response)
       setSample('')
     } catch (e) { setError(e) } finally { setBusy(false) }
   }
@@ -77,8 +86,9 @@ function Review({ data, reload }: { data: Versioned<Managed>; reload: () => void
           </div>
         </form>
         {!!error && <ListingFailure error={error} reload={reload}/>}
-      </> : <><h2 role="status">{c.recorded}</h2><p>{item.feedback}</p>
-        {item.status === 'PUBLISHED' && <Link to={'/opportunities/' + item.id}>{c.live}</Link>}</>}
+      </> : <>{result && <h2 role="status">{c.recorded}</h2>}<p>{item.feedback}</p>
+        {item.status === 'PUBLISHED' && item.businessStatus === 'VERIFIED' && <Link to={'/opportunities/' + item.id}>{c.live}</Link>}</>}
+      <Closure data={result ?? data} reload={reload} moderator/>
       <div className="row"><Link to="/review/listings">{c.queue}</Link></div>
     </section>
   </div>
