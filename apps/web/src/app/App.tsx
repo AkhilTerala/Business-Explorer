@@ -10,6 +10,7 @@ import { SignIn } from '../features/identity/SignIn'
 import { ProfilePage } from '../features/identity/ProfilePage'
 import { useCopy } from '../features/identity/copy'
 import '../features/identity/identity.css'
+import { Moderation, ModerationQueue } from '../features/opportunities/Moderation'
 import { NewListing } from '../features/opportunities/Editor'
 import { ManageListing } from '../features/opportunities/Listings'
 import { Workspace } from '../features/businesses/Workspace'
@@ -61,6 +62,8 @@ export default function App() {
             <Route path="/owner/:id/new" element={<NewListing/>}/>
             <Route path="/owner/listings/:id" element={<ManageListing/>}/>
             <Route path="/owner/:id" element={<OwnerDetail/>}/>
+            <Route path="/review/listings" element={<ModerationQueue/>}/>
+            <Route path="/review/listings/:id" element={<Moderation/>}/>
             <Route path="/review" element={<ReviewQueue/>}/>
             <Route path="/review/:id" element={<ReviewPage/>}/>
           </Route>

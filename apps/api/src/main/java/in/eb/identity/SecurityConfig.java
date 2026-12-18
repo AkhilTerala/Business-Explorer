@@ -61,11 +61,14 @@ class SecurityConfig {
                         "/api/v1/opportunities/*/management").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/businesses/*/opportunities").authenticated()
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/opportunities/*/management").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/v1/opportunities/*/submit").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/v1/admin/opportunities", "/api/v1/admin/opportunities/*").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/v1/admin/opportunities/*/decision").hasRole("ADMIN")
                 .anyRequest().denyAll();
             })
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint((req, res, ex) -> Problems.denied(res,
-                    req.getRequestURI().matches("/api/v1/(me(/businesses)?|session|businesses(/.*)?|opportunities/.*|admin/(evidence|verification-requests)(/.*)?)") ? 401 : 403))
+                    req.getRequestURI().matches("/api/v1/(me(/businesses)?|session|businesses(/.*)?|opportunities/.*|admin/(evidence|verification-requests|opportunities)(/.*)?)") ? 401 : 403))
                 .accessDeniedHandler((req, res, ex) -> Problems.denied(res, 403)))
             .build();
     }

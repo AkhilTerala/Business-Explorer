@@ -89,4 +89,15 @@ abstract class AccountHttpTest {
         return browser(verify(guest, challenge(guest, suffix)));
     }
 
+    HttpResponse<String> attach(Browser user, String id, String kind, String content) throws Exception {
+        String body = "--eb\r\nContent-Disposition: form-data; name=\"kind\"\r\n\r\n" + kind + "\r\n"
+                + "--eb\r\nContent-Disposition: form-data; name=\"file\"; filename=\"sample.txt\"\r\nContent-Type: text/plain"
+                + "\r\n\r\n" + content + "\r\n--eb--\r\n";
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/businesses/" + id + "/evidence"))
+                .header("Cookie",user.cookie()).header("X-CSRF-Token",user.csrf())
+                .header("Content-Type","multipart/form-data; boundary=eb")
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build();
+        return http.send(request,HttpResponse.BodyHandlers.ofString());
+    }
+
 }

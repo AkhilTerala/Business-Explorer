@@ -50,3 +50,77 @@ test('owner drafts, previews and edits all three categories privately on mobile'
     await expect(page.getByRole('link', { name: new RegExp('Edited ' + type) })).toBeVisible()
   }
 })
+
+test('reviewer returns, inspects and publishes a franchise without exposing its evidence', async ({ page, browser }) => {
+  test.setTimeout(180000)
+  const owner = await business(page, 5)
+  const title = 'Bakery franchise ' + owner.id.slice(0,6)
+  const reviewer = await browser.newPage()
+  try {
+    const receipt = page.waitForResponse(r => r.url().endsWith('/verification-requests') && r.status() === 201)
+    await page.getByRole('button', { name: 'Send for review' }).click()
+    const request = await (await receipt).json()
+    await reviewer.goto('/profile')
+    await signIn(reviewer, '98')
+    await reviewer.goto('/review/' + request.id)
+    await reviewer.getByRole('button', { name: 'Inspect sample registration' }).click()
+    await reviewer.getByLabel('Reason shared with the owner').fill('Sample registration matches')
+    await reviewer.getByRole('button', { name: 'Approve' }).click()
+    await expect(reviewer.getByText('Decision recorded')).toBeVisible()
+
+    await page.reload()
+    await page.getByRole('link', { name: 'New opportunity' }).click()
+    await page.getByRole('radio', { name: 'Franchise' }).check()
+    await page.getByLabel('Opportunity title').fill(title)
+    await page.getByLabel('About the opportunity').fill('One fictional bakery outlet')
+    await page.getByLabel('Minimum (₹)').fill('500000')
+    await page.getByLabel('Maximum (₹)').fill('600000')
+    await page.getByLabel('Authorization summary').fill('Brand permits one store')
+    await page.getByRole('button', { name: 'Save draft' }).click()
+    await expect(page.getByText('Draft saved')).toBeVisible()
+    const id = page.url().split('/').pop()!
+    for (const publish of [false,true]) {
+      await page.getByRole('button', { name: 'Attach sample authorization' }).click()
+      await expect(page.getByText('Sample authorization attached')).toBeVisible()
+      const sent = page.waitForResponse(r => r.url().endsWith('/submit') && r.status() === 200)
+      await page.getByRole('button', { name: 'Submit for review' }).click()
+      await validate(await sent, '/opportunities/{id}/submit', 'post')
+      await expect(page.getByText(/Awaiting independent review/)).toBeVisible()
+      expect((await page.request.get('/api/v1/opportunities/' + id)).status()).toBe(404)
+
+      await reviewer.goto('/profile')
+      await reviewer.getByRole('link', { name: 'Listing reviews' }).click()
+      await reviewer.getByRole('link', { name: new RegExp(title) }).click()
+      await expect(reviewer.getByRole('button', { name: 'Publish' })).toBeDisabled()
+      await reviewer.getByRole('button', { name: 'Inspect sample authorization' }).click()
+      await expect(reviewer.locator('pre')).toContainText(owner.id)
+      await reviewer.getByLabel('Reason shared with the owner').fill(publish ? 'Approved scope' : 'Specify location')
+      const decided = reviewer.waitForResponse(r => r.url().endsWith('/decision') && r.status() === 200)
+      await reviewer.getByRole('button', { name: publish ? 'Publish' : 'Return to draft' }).click()
+      await validate(await decided, '/admin/opportunities/{id}/decision', 'post')
+      await expect(reviewer.getByText('Decision saved')).toBeVisible()
+      await page.getByRole('button', { name: 'Refresh status' }).click()
+      if (!publish) {
+        await expect(page.getByText(/Specify location/)).toBeVisible()
+        await page.getByRole('button', { name: 'Edit draft' }).click()
+        await page.getByLabel('Authorization summary').fill('Brand permits one KPHB store')
+        await page.getByRole('button', { name: 'Save draft' }).click()
+        await expect(page.getByText('Draft saved')).toBeVisible()
+      }
+    }
+    await page.getByRole('link', { name: 'View public opportunity' }).click()
+    await expect(page.getByText('Brand permits one KPHB store')).toBeVisible()
+    await expect(page.getByText('Approved scope')).toHaveCount(0)
+    const guest = await validate(await page.request.get('/api/v1/opportunities/' + id), '/opportunities/{id}', 'get')
+    expect(guest.details).not.toHaveProperty('authorizationEvidenceId')
+    const feed = await page.request.get('/api/v1/opportunities?businessId=' + owner.id)
+    expect((await feed.json()).items[0].id).toBe(id)
+  } finally {
+    // Hide this fixture again so discovery tests retain their original twelve offers.
+    const profile = '/api/v1/businesses/' + owner.id + '/management'
+    const { csrfToken } = await (await page.request.get('/api/v1/session')).json()
+    const headers = { 'X-CSRF-Token': csrfToken, 'If-Match': (await page.request.get(profile)).headers().etag }
+    await page.request.patch(profile, { headers, data: { name: 'Finished sample' } })
+    await reviewer.close()
+  }
+})

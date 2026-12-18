@@ -1,5 +1,7 @@
 # EB — Explore Business | Product requirements
 
+**Session 4 · F04.** Owners draft all three opportunity types. The server screens obvious contact details and selected prohibited claims before review. Independent reviewers check the actual content, inspect sample franchise authority and either publish or request corrections. Automated text checks are incomplete and require human review. This workflow uses fictional data only.
+
 **Session 3 scope (F02, F03).** A signed-in user registers a fictional business and becomes its first owner. Only active owners can manage it. An independent local reviewer opens a generated sample, checks the profile and approves or requests changes with a reason. Owners can correct and resubmit. Any change to public fields requires new approval. Real-world identity checks, accepted document types, appeals and retention remain open.
 
 **Session 2 scope (F01, Q01).** The local flow registers a seeker on first code verification, restores their profile on subsequent sign-ins and supports signing out. Profile updates include an optional 500-character experience summary alongside the existing preferences. A blank investment ceiling clears the preference. Zero explicitly represents no upfront capital. Roles come from the server. Business authority and reviewer workflows remain outside this session.

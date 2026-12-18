@@ -23,12 +23,15 @@ class ListingRepository {
         SELECT o.id,o.business_id,o.type,o.title,o.description,o.content_language,o.locality_id,
             o.expires_at,o.created_at,o.status,o.version,b.name,b.status AS standing,
             j.employment_kind,j.pay_period,j.work_hours,j.skills,p.role,p.ownership_terms,p.profit_terms,
-            f.authorization_summary,coalesce(j.pay_min_paise,p.capital_min_paise,f.investment_min_paise) lo,
+            f.authorization_summary,f.authorization_file_id,lr.submitted_at,lr.reason,
+            coalesce(j.pay_min_paise,p.capital_min_paise,f.investment_min_paise) lo,
             coalesce(j.pay_max_paise,p.capital_max_paise,f.investment_max_paise) hi
         FROM opportunity o JOIN business b ON b.id=o.business_id
         LEFT JOIN job_detail j ON j.opportunity_id=o.id
         LEFT JOIN partnership_detail p ON p.opportunity_id=o.id
         LEFT JOIN franchise_detail f ON f.opportunity_id=o.id
+        LEFT JOIN LATERAL (SELECT submitted_at,reason FROM listing_review WHERE opportunity_id=o.id
+            ORDER BY submitted_version DESC LIMIT 1) lr ON true
         """;
 
     private static Details terms(ResultSet r, Type type) throws SQLException {
@@ -40,7 +43,7 @@ class ListingRepository {
                     r.getString("work_hours"), r.getArray("skills") == null ? null :
                     Arrays.asList((String[]) r.getArray("skills").getArray()));
             case PARTNERSHIP -> new Partner(r.getString("role"), value, r.getString("ownership_terms"), r.getString("profit_terms"));
-            case FRANCHISE -> new Franchise(value, r.getString("authorization_summary"));
+            case FRANCHISE -> new Franchise(value, r.getString("authorization_summary"), r.getObject("authorization_file_id", UUID.class));
         };
     }
 
@@ -49,7 +52,8 @@ class ListingRepository {
         return new ManagedListing(r.getObject("id", UUID.class), r.getObject("business_id", UUID.class),
                 r.getString("name"), r.getString("standing"), type, r.getString("title"), r.getString("description"),
                 r.getObject("locality_id", UUID.class), r.getString("content_language"), r.getTimestamp("expires_at").toInstant(),
-                r.getTimestamp("created_at").toInstant(), r.getString("status"), r.getLong("version"), terms(r, type));
+                r.getTimestamp("created_at").toInstant(), r.getString("status"), r.getLong("version"), terms(r, type),
+                r.getTimestamp("submitted_at")==null ? null : r.getTimestamp("submitted_at").toInstant(),r.getString("reason"));
     };
 
     UUID businessFor(UUID id) {
@@ -106,10 +110,78 @@ class ListingRepository {
                 ownership_terms=excluded.ownership_terms,profit_terms=excluded.profit_terms
                 """, id,p.role(),low(p.capital()),high(p.capital()),p.ownershipTerms(),p.profitTerms());
             case Franchise f -> db.update("""
-                INSERT INTO franchise_detail(opportunity_id,investment_min_paise,investment_max_paise,authorization_summary)
-                VALUES (?,?,?,?) ON CONFLICT (opportunity_id) DO UPDATE SET investment_min_paise=excluded.investment_min_paise,
-                investment_max_paise=excluded.investment_max_paise,authorization_summary=excluded.authorization_summary
-                """, id,low(f.investment()),high(f.investment()),f.authorizationSummary());
+                INSERT INTO franchise_detail(opportunity_id,investment_min_paise,investment_max_paise,authorization_summary,authorization_file_id)
+                VALUES (?,?,?,?,?) ON CONFLICT (opportunity_id) DO UPDATE SET investment_min_paise=excluded.investment_min_paise,
+                investment_max_paise=excluded.investment_max_paise,authorization_summary=excluded.authorization_summary,
+                authorization_file_id=excluded.authorization_file_id
+                """, id,low(f.investment()),high(f.investment()),f.authorizationSummary(),f.authorizationEvidenceId());
         }
+    }
+
+    private static final String INDEPENDENT = """
+        AND NOT EXISTS (SELECT 1 FROM business_owner WHERE business_id=o.business_id AND account_id=?)
+        """;
+
+    List<ManagedListing> queue(UUID actor, Window w) {
+        return db.query(SELECT + " WHERE o.status='PENDING' " + INDEPENDENT + """
+            AND (?::timestamptz IS NULL OR (lr.submitted_at,o.id)<(?,?))
+            ORDER BY lr.submitted_at DESC,o.id DESC LIMIT ?
+            """, MAP, actor,w.time(),w.time(),w.id(),w.size());
+    }
+
+    void independent(UUID id, UUID actor) {
+        if (db.query("SELECT o.id FROM opportunity o WHERE o.id=? AND o.status<>'DRAFT' " + INDEPENDENT,
+                (r,n) -> 1, id,actor).isEmpty()) throw new ApiProblem(404,"UNAVAILABLE");
+    }
+
+    void checkEvidence(UUID business, UUID file) {
+        if (file == null) return;
+        if (db.query("""
+            SELECT f.id FROM private_file f JOIN business b ON b.id=f.business_id
+            WHERE f.id=? AND f.business_id=? AND f.kind='SAMPLE_FRANCHISE'
+              AND f.status='CLEARED' AND f.business_version=b.version
+              AND NOT EXISTS (SELECT 1 FROM listing_review WHERE authorization_file_id=f.id)
+            FOR UPDATE OF f
+            """, (r,n) -> 1, file,business).isEmpty()) throw ApiProblem.invalid("authorizationEvidenceId");
+    }
+
+    void submit(ManagedListing item, UUID actor, UUID file) {
+        if (db.update("""
+            UPDATE opportunity SET status='PENDING',version=version+1,updated_at=clock_timestamp()
+            WHERE id=? AND expires_at>statement_timestamp()
+            """,item.id()) != 1) throw new ApiProblem(409,"DEADLINE_PASSED");
+        db.update("""
+            INSERT INTO listing_review(business_id,opportunity_id,submitted_by,submitted_version,authorization_file_id)
+            VALUES (?,?,?,?,?)
+            """,item.businessId(),item.id(),actor,item.version()+1,file);
+    }
+
+    void decide(ManagedListing item, UUID actor, boolean publish, String reason) {
+        if (publish) {
+            if (db.update("""
+                UPDATE opportunity SET status='PUBLISHED',published_at=statement_timestamp(),updated_at=clock_timestamp(),
+                    version=version+1 WHERE id=? AND expires_at>statement_timestamp()
+                """,item.id()) != 1) throw new ApiProblem(409, "DEADLINE_PASSED");
+        } else {
+            db.update("UPDATE opportunity SET status='DRAFT',updated_at=now(),version=version+1 WHERE id=?",item.id());
+            db.update("UPDATE franchise_detail SET authorization_file_id=NULL WHERE opportunity_id=?",item.id());
+        }
+        // Capture only the already allowlisted public projection. A failed read rolls back publication.
+        int count = db.update("""
+            UPDATE listing_review SET decision=?,reason=?,decided_at=clock_timestamp(),reviewer_id=?,
+                public_terms=CASE WHEN ? THEN (SELECT to_jsonb(p)-'search_document' FROM public_listing p WHERE p.id=?) END
+            WHERE opportunity_id=? AND submitted_version=? AND decision IS NULL
+            """, publish ? "PUBLISH" : "RETURN",reason,actor,publish,item.id(),item.id(),item.version());
+        if (count != 1) throw new ApiProblem(409, "LISTING_LOCKED");
+    }
+
+    void requireInspection(UUID actor, UUID listing) {
+        if (db.query("""
+            SELECT 1 FROM listing_review r JOIN private_file f ON f.id=r.authorization_file_id
+            JOIN business b ON b.id=f.business_id
+            JOIN audit_event a ON a.subject_id=f.id AND a.subject_type='FILE' AND a.action='EVIDENCE_READ'
+            WHERE r.opportunity_id=? AND r.decision IS NULL AND f.status='CLEARED'
+                AND f.business_version=b.version AND a.actor_id=?
+            """,(r,n) -> 1,listing,actor).isEmpty()) throw new ApiProblem(409, "INSPECTION_REQUIRED");
     }
 }

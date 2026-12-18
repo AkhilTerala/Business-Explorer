@@ -73,4 +73,101 @@ class ListingTest extends AccountHttpTest {
         assertEquals(400,call(owner,"POST",path,Map.of("status","PUBLISHED"),null).statusCode());
         assertEquals(0,json.readTree(call(owner,"GET",path,null,null).body()).get("items").size());
     }
+
+    static final String ADMIN = "admin/opportunities";
+    static final Map<String,String> PUBLISH = Map.of("decision","PUBLISH","reason","Approved sample terms");
+    static final Map<String,String> RETURN = Map.of("decision","RETURN","reason","Explain the hours");
+
+    String verified(Browser owner) throws Exception {
+        var business = register(owner);
+        jdbc.update("UPDATE business SET status='VERIFIED' WHERE id=?::uuid",business);
+        return business;
+    }
+
+    @Test
+    void jobRequiresVerificationAndIndependentReviewBeforeItCanGoLive() throws Exception {
+        var owner=login("24");
+        var admin=login("98");
+        var business=register(owner);
+        String list="businesses/"+business+"/opportunities";
+        var created=call(owner,"POST",list,draft("JOB",Map.of()),null);
+        String base="opportunities/"+id(created), management=base+"/management", submit=base+"/submit";
+        assertEquals(409,call(owner,"POST",submit,null,tag(created)).statusCode());
+        jdbc.update("UPDATE business SET status='VERIFIED' WHERE id=?::uuid",business);
+        assertEquals(422,call(owner,"POST",submit,null,tag(created)).statusCode());
+        var edit=call(owner,"PATCH",management,Map.of("details",JOB),tag(created));
+        assertEquals(428,call(owner,"POST",submit,null,null).statusCode());
+        var pending=call(owner,"POST",submit,null,tag(edit));
+        assertEquals(200,pending.statusCode(),pending.body());
+        assertEquals(412,call(owner,"POST",submit,null,tag(edit)).statusCode());
+        assertEquals(409,call(owner,"PATCH",management,Map.of("title","Changed"),tag(pending)).statusCode());
+        assertEquals(404,call(null,"GET",base,null,null).statusCode());
+        assertEquals(403,call(owner,"GET",ADMIN,null,null).statusCode());
+        assertTrue(call(admin,"GET",ADMIN,null,null).body().contains(id(created)));
+        String review="admin/"+base, decision=review+"/decision";
+        var detail=call(admin,"GET",review,null,null);
+        assertEquals(200,call(admin,"POST",decision,RETURN,tag(detail)).statusCode());
+        var returned=call(owner,"GET",management,null,null);
+        assertTrue(returned.body().contains("Explain the hours"));
+        var corrected=call(owner,"PATCH",management,Map.of("title","Evening baker"),tag(returned));
+        var resubmitted=call(owner,"POST",submit,null,tag(corrected));
+        assertEquals(412,call(admin,"POST",decision,PUBLISH,tag(detail)).statusCode());
+        jdbc.update("UPDATE business SET status='SUSPENDED' WHERE id=?::uuid",business);
+        assertEquals(409,call(admin,"POST",decision,PUBLISH,tag(resubmitted)).statusCode());
+        jdbc.update("UPDATE business SET status='VERIFIED' WHERE id=?::uuid",business);
+        var published=call(admin,"POST",decision,PUBLISH,tag(resubmitted));
+        assertEquals(200,published.statusCode(),published.body());
+        var guest=call(null,"GET",base,null,null);
+        assertEquals(200,guest.statusCode());
+        assertTrue(guest.body().contains("Evening baker"));
+        assertFalse(guest.body().contains("Approved sample terms"));
+        assertEquals(409,call(owner,"PATCH",management,Map.of("title","Late change"),tag(published)).statusCode());
+        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM listing_review WHERE public_terms IS NOT NULL AND opportunity_id=?::uuid",Integer.class,id(created)));
+    }
+
+    @Test
+    void independentReviewerAndSafetyRulesApplyToPartnerships() throws Exception {
+        var admin=login("98");
+        String list="businesses/"+verified(admin)+"/opportunities";
+        var terms=Map.of("capital",Map.of("minPaise",0,"maxPaise",0),"ownershipTerms","Proposed 25% share",
+                "profitTerms","Quarterly distribution","role","Shop manager");
+        var input=draft("PARTNERSHIP",terms);
+        input.put("description","Guaranteed returns");
+        var created=call(admin,"POST",list,input,null);
+        String base="opportunities/"+id(created);
+        assertEquals(422,call(admin,"POST",base+"/submit",null,tag(created)).statusCode());
+        var corrected=call(admin,"PATCH",base+"/management",Map.of("description","Operate the shop"),tag(created));
+        var pending=call(admin,"POST",base+"/submit",null,tag(corrected));
+        assertEquals(200,pending.statusCode());
+        assertFalse(call(admin,"GET",ADMIN,null,null).body().contains(id(created)));
+        assertEquals(404,call(admin,"POST","admin/"+base+"/decision",PUBLISH,tag(pending)).statusCode());
+    }
+
+    @Test
+    void franchiseNeedsFreshScopedPrivateAuthorizationAndInspection() throws Exception {
+        var owner=login("25");
+        var admin=login("98");
+        String business=verified(owner);
+        var sample=attach(owner,business,"SAMPLE_FRANCHISE","EB SAMPLE FRANCHISE\n"+business+"\n0\n");
+        assertEquals(201,sample.statusCode(),sample.body());
+        String file=id(sample);
+        var input=draft("FRANCHISE",Map.of("investment",PAY,"authorizationSummary","One sample outlet",
+                "authorizationEvidenceId",file));
+        assertEquals(422,call(owner,"POST","businesses/"+verified(owner)+"/opportunities",input,null).statusCode());
+        var created=call(owner,"POST","businesses/"+business+"/opportunities",input,null);
+        assertEquals(201,created.statusCode(),created.body());
+        String base="opportunities/"+id(created), decision="admin/"+base+"/decision";
+        var pending=call(owner,"POST",base+"/submit",null,tag(created));
+        assertEquals(200,pending.statusCode(),pending.body());
+        String content="admin/evidence/"+file+"/content";
+        assertEquals(409,call(admin,"POST",decision,PUBLISH,tag(pending)).statusCode());
+        assertEquals(200,call(admin,"GET",content,null,null).statusCode());
+        assertEquals(200,call(admin,"POST",decision,PUBLISH,tag(pending)).statusCode());
+        assertEquals(404,call(admin,"GET",content,null,null).statusCode());
+        var publicView=call(null,"GET",base,null,null);
+        assertTrue(publicView.body().contains("One sample outlet"));
+        assertFalse(publicView.body().contains(file));
+        assertFalse(jdbc.queryForObject("SELECT public_terms::text FROM listing_review WHERE opportunity_id=?::uuid",
+                String.class,id(created)).contains(file));
+    }
 }

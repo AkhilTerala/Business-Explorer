@@ -11,6 +11,8 @@ export type Managed = {
   description: string
   contentLanguage: Language
   localityId: string
+  submittedAt: string | null
+  feedback: string | null
   createdAt: string
   expiresAt: string
   status: 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'CLOSED' | 'EXPIRED'
@@ -20,7 +22,7 @@ export type Managed = {
     workHours: string | null; skills: string[] | null } }
   | { type: 'PARTNERSHIP'; details: { role: string | null; capital: Money | null;
     ownershipTerms: string | null; profitTerms: string | null } }
-  | { type: 'FRANCHISE'; details: { investment: Money | null; authorizationSummary: string | null } }
+  | { type: 'FRANCHISE'; details: { investment: Money | null; authorizationSummary: string | null; authorizationEvidenceId: string | null } }
 )
 
 export function amount(item: Managed) {

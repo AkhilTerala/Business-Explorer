@@ -1,5 +1,7 @@
 # Mobile experience plan
 
+**Session 4 UI.** Open a business to manage its opportunities. Saved drafts show a private preview with missing terms marked. Select a category before the first save. Owners can review and correct feedback. A separate reviewer queue shows submitted listings and a reason field. The authorization sample stays in the protected review screen. English and Telugu labels use the owner’s original text for the listing.
+
 **Session 3 UI.** From My profile, open My businesses to register, edit and submit a fictional business. Public fields and private evidence have separate sections. The owner sees a request ID while review is pending, then a history of decisions and feedback. The independent demo reviewer opens Verification requests, inspects the generated sample in place and gives a reason before deciding. Use separate browser sessions for owner and reviewer. The [walkthrough](../README.md#session-3--business-onboarding-and-verification) covers both roles.
 
 **Session 2 UI.** Sign in from Explore or a detail page. The local test inbox shows a code once, with a fresh-code option. The profile form keeps inputs on ordinary validation errors, restores preferences on login and asks for an explicit reload after a conflicting save. The return link preserves the originating search. Explore opportunities opens the saved locality. Sign-out returns to the sign-in screen and clears the account view in other open tabs. Only use fictional details in this shared demo.

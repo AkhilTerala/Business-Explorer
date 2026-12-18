@@ -1,6 +1,17 @@
 import { useLabels } from '../../locales/labels'
 
 const en = {
+  submit: 'Submit for review', queue: 'Listing reviews', decision: 'Review decision', publish: 'Publish',
+  returnDraft: 'Return to draft', reason: 'Reason shared with the owner', returned: 'Changes requested',
+  submitted: 'Awaiting independent review. Only approved opportunities appear in discovery.',
+  verify: 'Verify your business before submitting this draft.', live: 'View public opportunity',
+  inspect: 'Inspect sample authorization', evidence: 'Private franchise authorization',
+  evidenceHint: 'Attach the generated sample authorization for this business. Only the reviewer can open it during review.',
+  attach: 'Attach sample authorization', attached: 'Sample authorization attached',
+  rules: 'Check for fair terms, accurate details and no contact information, candidate deposits or guaranteed returns.',
+  complete: 'Complete every term in the preview before submitting.', unsafe: 'Remove contact details, candidate deposits and guaranteed returns.',
+  expired: 'The deadline has passed. Return to the draft and choose a later date.',
+  recorded: 'Decision saved', emptyQueue: 'No opportunities waiting for review.',
   listings: 'Manage opportunities', create: 'New opportunity', edit: 'Edit draft', save: 'Save draft',
   empty: 'No opportunities yet. Start a draft for this business.', title: 'Opportunity title',
   note: 'Drafts are private. You can finish the terms later. Use fictional details and leave out contact information.',
@@ -14,6 +25,17 @@ const en = {
   missing: 'To complete', suspended: 'Management is paused while this business is suspended.',
 }
 const te: typeof en = {
+  submit: 'సమీక్షకు పంపండి', queue: 'ప్రకటనల సమీక్ష', decision: 'సమీక్ష నిర్ణయం', publish: 'ప్రచురించండి',
+  returnDraft: 'ముసాయిదాకు తిప్పి పంపండి', reason: 'యజమానికి కనిపించే కారణం', returned: 'మార్పులు అవసరం',
+  submitted: 'స్వతంత్ర సమీక్ష కోసం వేచి ఉంది. ఆమోదించిన అవకాశాలు మాత్రమే కనిపిస్తాయి.',
+  verify: 'ముందుగా వ్యాపారాన్ని ధృవీకరించండి.', live: 'పబ్లిక్ ప్రకటన చూడండి',
+  inspect: 'నమూనా అనుమతి పత్రం చూడండి', evidence: 'ప్రైవేట్ ఫ్రాంచైజీ అనుమతి పత్రం',
+  evidenceHint: 'ఈ వ్యాపారం కోసం తయారైన నమూనా పత్రం జతచేయండి. సమీక్ష సమయంలో సమీక్షకులు మాత్రమే చూడగలరు.',
+  attach: 'నమూనా పత్రం జతచేయండి', attached: 'నమూనా పత్రం జతచేశారు',
+  rules: 'నిబంధనలు, వివరాలు సరిచూడండి. సంప్రదింపు వివరాలు, అభ్యర్థుల డిపాజిట్లు, లాభాల హామీలు ఉండకూడదు.',
+  complete: 'పంపే ముందు అన్ని వివరాలు పూర్తి చేయండి.', unsafe: 'సంప్రదింపు వివరాలు, అభ్యర్థుల డిపాజిట్లు, లాభాల హామీలు తొలగించండి.',
+  expired: 'గడువు ముగిసింది. ముసాయిదాలో కొత్త తేదీ ఎంచుకోండి.',
+  recorded: 'నిర్ణయం సేవ్ అయింది', emptyQueue: 'సమీక్షకు ప్రకటనలు లేవు.',
   listings: 'అవకాశాల నిర్వహణ', create: 'కొత్త అవకాశం', edit: 'ముసాయిదా మార్చండి', save: 'ముసాయిదా సేవ్ చేయండి',
   empty: 'ఇంకా అవకాశాలు లేవు. ఈ వ్యాపారం కోసం ముసాయిదా ప్రారంభించండి.', title: 'అవకాశం శీర్షిక',
   note: 'ముసాయిదాలు ప్రైవేట్. నిబంధనలను తర్వాత పూర్తి చేయవచ్చు. కల్పిత వివరాలు మాత్రమే వాడండి. సంప్రదింపు వివరాలు ఇవ్వవద్దు.',

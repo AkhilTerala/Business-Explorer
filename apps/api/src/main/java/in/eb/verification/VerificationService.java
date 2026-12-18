@@ -43,14 +43,20 @@ class VerificationService {
 
     Review.Receipt attach(UUID actor, UUID id, String kind, String type, byte[] bytes) {
         var business = businesses.lockOwner(id, actor);
-        business.requireSubmission();
+        boolean franchise = "SAMPLE_FRANCHISE".equals(kind);
+        if (franchise) {
+            if (!"VERIFIED".equals(business.status())) throw new ApiProblem(409, "VERIFICATION_REQUIRED");
+        } else {
+            business.requireSubmission();
+        }
         if (!business.sample() || store.isEmpty()) throw new ApiProblem(503, "EVIDENCE_UNAVAILABLE");
-        if (!"SAMPLE_REGISTRATION".equals(kind)) throw ApiProblem.invalid("kind");
-        var expected = ("EB SAMPLE REGISTRATION\n" + id + "\n" + business.version() + "\n")
+        if (!franchise && !"SAMPLE_REGISTRATION".equals(kind)) throw ApiProblem.invalid("kind");
+        var header = franchise ? "EB SAMPLE FRANCHISE" : "EB SAMPLE REGISTRATION";
+        var expected = (header + "\n" + id + "\n" + business.version() + "\n")
                 .getBytes(StandardCharsets.US_ASCII);
         if (!"text/plain".equals(type) || !MessageDigest.isEqual(bytes, expected)) throw ApiProblem.invalid("file");
         UUID key = UUID.randomUUID(), file = UUID.randomUUID();
-        reviews.register(actor, business, file, key, hash(bytes), bytes.length);
+        reviews.register(actor, business, file, key, kind, hash(bytes), bytes.length);
         storage().put(key, bytes);
         audit.record(actor, "EVIDENCE_CLEARED", "FILE", file, null, "CLEARED");
         return new Review.Receipt(file, "CLEARED");

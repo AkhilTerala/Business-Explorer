@@ -3,6 +3,7 @@ package in.eb.opportunities;
 import in.eb.Pages.Page;
 import in.eb.identity.SessionStore.User;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import java.net.URI;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
@@ -42,5 +43,31 @@ class ListingController {
 
     private ResponseEntity<ManagedListing> response(ManagedListing listing) {
         return ResponseEntity.ok().eTag(listing.tag()).body(listing);
+    }
+
+    @PostMapping("/opportunities/{id}/submit")
+    ResponseEntity<ManagedListing> submit(@AuthenticationPrincipal User actor, @PathVariable UUID id,
+            @RequestHeader(value="If-Match",required=false) String tag) {
+        return response(service.submit(actor.id(), id, tag));
+    }
+
+    @GetMapping("/admin/opportunities")
+    Page<ManagedListing> queue(@AuthenticationPrincipal User actor, @RequestParam(defaultValue="20") int limit,
+            @RequestParam(required=false) String cursor) {
+        return service.queue(actor.id(), limit, cursor);
+    }
+
+    @GetMapping("/admin/opportunities/{id}")
+    ResponseEntity<ManagedListing> review(@AuthenticationPrincipal User actor, @PathVariable UUID id) {
+        return response(service.review(actor.id(), id));
+    }
+
+    record Verdict(@NotNull ListingService.Decision decision,
+                   @NotBlank @Size(max=500) @Pattern(regexp="[^\\p{Cc}&&[^\\n\\r]]*") String reason) {}
+
+    @PostMapping("/admin/opportunities/{id}/decision")
+    ResponseEntity<ManagedListing> decision(@AuthenticationPrincipal User actor, @PathVariable UUID id,
+            @RequestHeader(value="If-Match",required=false) String tag, @Valid @RequestBody Verdict input) {
+        return response(service.decide(actor.id(), id, tag, input.decision(), input.reason()));
     }
 }

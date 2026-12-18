@@ -48,6 +48,7 @@ class ListingService {
         lockOwner(actor, business);
         var draft = input.resolve(null, json, validator);
         businesses.checkLocality(draft.localityId());
+        if (draft.details() instanceof ManagedListing.Franchise f) listings.checkEvidence(business, f.authorizationEvidenceId());
         var id = UUID.randomUUID();
         listings.insert(id, business, actor, draft);
         audit.record(actor, "DRAFT_CREATED", "OPPORTUNITY", id, null, "DRAFT");
@@ -55,14 +56,59 @@ class ListingService {
     }
 
     ManagedListing edit(UUID actor, UUID id, String tag, DraftFields input) {
-        lockOwner(actor, listings.businessFor(id));
+        var business = listings.businessFor(id);
+        lockOwner(actor, business);
         var current = listings.get(id, true);
         Versions.require(tag, current.tag());
         if (!"DRAFT".equals(current.status())) throw new ApiProblem(409, "LISTING_LOCKED");
         var draft = input.resolve(current, json, validator);
         businesses.checkLocality(draft.localityId());
+        if (draft.details() instanceof ManagedListing.Franchise f) listings.checkEvidence(business, f.authorizationEvidenceId());
         listings.edit(id, draft);
         audit.record(actor, "DRAFT_EDITED", "OPPORTUNITY", id, "DRAFT", "DRAFT");
+        return listings.get(id, false);
+    }
+
+    ManagedListing submit(UUID actor, UUID id, String tag) {
+        lockOwner(actor, listings.businessFor(id));
+        var item = listings.get(id, true);
+        Versions.require(tag, item.tag());
+        if (!"DRAFT".equals(item.status())) throw new ApiProblem(409, "LISTING_LOCKED");
+        PublishingRules.validate(item);
+        businesses.checkLocality(item.localityId());
+        UUID file = item.details() instanceof ManagedListing.Franchise f ? f.authorizationEvidenceId() : null;
+        listings.checkEvidence(item.businessId(), file);
+        listings.submit(item, actor, file);
+        audit.record(actor, "LISTING_SUBMITTED", "OPPORTUNITY", id, "DRAFT", "PENDING");
+        return listings.get(id, false);
+    }
+
+    Pages.Page<ManagedListing> queue(UUID actor, int limit, String cursor) {
+        return pages.read(limit, cursor, "moderation/" + actor, w -> listings.queue(actor,w),
+                item -> new Cursor.Position(item.submittedAt(),item.id()));
+    }
+
+    ManagedListing review(UUID actor, UUID id) {
+        listings.independent(id, actor);
+        return listings.get(id, false);
+    }
+
+    enum Decision { PUBLISH, RETURN }
+
+    ManagedListing decide(UUID actor, UUID id, String tag, Decision decision, String reason) {
+        businesses.lockForReview(listings.businessFor(id));
+        listings.independent(id, actor);
+        var item = listings.get(id, true);
+        Versions.require(tag, item.tag());
+        if (!"PENDING".equals(item.status())) throw new ApiProblem(409, "LISTING_LOCKED");
+        boolean publish = decision == Decision.PUBLISH;
+        if (publish) {
+            PublishingRules.validate(item);
+            businesses.checkLocality(item.localityId());
+            if (item.details() instanceof ManagedListing.Franchise) listings.requireInspection(actor, id);
+        }
+        listings.decide(item, actor, publish, reason.strip());
+        audit.record(actor, "LISTING_REVIEWED", "OPPORTUNITY", id, "PENDING", publish ? "PUBLISHED" : "DRAFT");
         return listings.get(id, false);
     }
 }

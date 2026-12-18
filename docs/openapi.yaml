@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.3.0
+  version: 1.4.0
 servers:
   - url: /api/v1
 paths:
@@ -274,7 +274,7 @@ paths:
               type: object
               required: [kind, file]
               properties:
-                kind: { const: SAMPLE_REGISTRATION }
+                kind: { type: string, enum: [SAMPLE_REGISTRATION, SAMPLE_FRANCHISE] }
                 file: { type: string, format: binary }
             encoding:
               file: { contentType: text/plain }
@@ -432,6 +432,58 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/ManagedListing' }
         default: { $ref: '#/components/responses/Problem' }
+  /opportunities/{id}/submit:
+    post:
+      operationId: submitOpportunity
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/csrf'
+        - $ref: '#/components/parameters/version'
+      responses:
+        '200': { $ref: '#/components/responses/ManagedListing' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/opportunities:
+    get:
+      operationId: listingReviewQueue
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/ManagedListings' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/opportunities/{id}:
+    get:
+      operationId: reviewListing
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { $ref: '#/components/responses/ManagedListing' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/opportunities/{id}/decision:
+    post:
+      operationId: decideListing
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/csrf'
+        - $ref: '#/components/parameters/version'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision, reason]
+              additionalProperties: false
+              properties:
+                decision: { type: string, enum: [PUBLISH, RETURN] }
+                reason: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        '200': { $ref: '#/components/responses/ManagedListing' }
+        default: { $ref: '#/components/responses/Problem' }
 components:
   securitySchemes:
     sessionCookie:
@@ -511,7 +563,7 @@ components:
               type: { type: string }
               title: { type: string }
               status: { type: integer }
-              code: { type: string, enum: [INVALID_CURSOR, VALIDATION_ERROR, UNAVAILABLE, INTERNAL_ERROR, FORBIDDEN, SESSION_REQUIRED, INVALID_REQUEST, DELIVERY_UNAVAILABLE, INVALID_CODE, RATE_LIMITED, VERSION_REQUIRED, STALE_PROFILE, STALE_VERSION, LISTING_LOCKED, REVIEW_PENDING, BUSINESS_LOCKED, ALREADY_VERIFIED, EVIDENCE_TOO_LARGE, UNSUPPORTED_MEDIA, EVIDENCE_UNAVAILABLE, INSPECTION_REQUIRED, REVIEW_COMPLETE] }
+              code: { type: string, enum: [INVALID_CURSOR, VALIDATION_ERROR, UNAVAILABLE, INTERNAL_ERROR, FORBIDDEN, SESSION_REQUIRED, INVALID_REQUEST, DELIVERY_UNAVAILABLE, INVALID_CODE, RATE_LIMITED, VERSION_REQUIRED, STALE_PROFILE, STALE_VERSION, LISTING_LOCKED, VERIFICATION_REQUIRED, INCOMPLETE_TERMS, UNSAFE_TERMS, DEADLINE_PASSED, REVIEW_PENDING, BUSINESS_LOCKED, ALREADY_VERIFIED, EVIDENCE_TOO_LARGE, UNSUPPORTED_MEDIA, EVIDENCE_UNAVAILABLE, INSPECTION_REQUIRED, REVIEW_COMPLETE] }
               existingId: { type: string, format: uuid }
               traceId: { type: string, format: uuid }
               fieldErrors:
@@ -574,14 +626,17 @@ components:
       properties:
         investment: { $ref: '#/components/schemas/DraftMoney' }
         authorizationSummary: { type: [string, 'null'], maxLength: 500 }
+        authorizationEvidenceId: { type: [string, 'null'], format: uuid }
     ManagedListing:
       type: object
       additionalProperties: false
-      required: [id, businessId, businessName, businessStatus, type, title, description, localityId, contentLanguage, expiresAt, createdAt, status, version, details]
+      required: [id, businessId, businessName, businessStatus, type, title, description, localityId, contentLanguage, expiresAt, createdAt, status, version, details, submittedAt, feedback]
       properties:
         id: { type: string, format: uuid }
         businessId: { type: string, format: uuid }
         businessName: { type: string }
+        submittedAt: { type: [string, 'null'], format: date-time }
+        feedback: { type: [string, 'null'], maxLength: 500 }
         businessStatus: { type: string, enum: [PENDING, VERIFIED, REJECTED, SUSPENDED] }
         type: { type: string, enum: [JOB, PARTNERSHIP, FRANCHISE] }
         title: { type: string }

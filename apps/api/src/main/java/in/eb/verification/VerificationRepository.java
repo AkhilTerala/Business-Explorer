@@ -55,6 +55,15 @@ class VerificationRepository {
     record FileReference(UUID key, byte[] digest) {}
 
     FileReference evidence(UUID file, UUID reviewer) {
+        var franchise = db.query("""
+            SELECT f.object_key,f.sha256 FROM private_file f
+            JOIN listing_review c ON c.authorization_file_id=f.id
+            JOIN opportunity o ON c.opportunity_id=o.id JOIN business b ON b.id=c.business_id
+            WHERE f.id=? AND f.status='CLEARED' AND f.kind='SAMPLE_FRANCHISE' AND c.decision IS NULL
+                AND o.status='PENDING' AND c.submitted_version=o.version AND b.status='VERIFIED'
+            """ + INDEPENDENT + " FOR SHARE OF o,f",
+                (r,n) -> new FileReference(r.getObject(1,UUID.class), r.getBytes(2)), file, reviewer);
+        if (!franchise.isEmpty()) return franchise.getFirst();
         return db.query("""
             SELECT f.object_key,f.sha256 FROM private_file f JOIN case_evidence e ON e.file_id=f.id
             JOIN verification_case c ON c.id=e.case_id JOIN business b ON b.id=c.business_id
@@ -64,18 +73,18 @@ class VerificationRepository {
                 .stream().findFirst().orElseThrow(() -> new ApiProblem(404, "UNAVAILABLE"));
     }
 
-    void register(UUID actor, Business business, UUID file, UUID key, byte[] digest, int size) {
+    void register(UUID actor, Business business, UUID file, UUID key, String kind, byte[] digest, int size) {
         db.update("""
             INSERT INTO private_file(id,business_id,business_version,uploaded_by,object_key,kind,
                 declared_type,detected_type,size_bytes,sha256,status)
-            VALUES (?,?,?,?,?,'SAMPLE_REGISTRATION','text/plain','text/plain',?,?,'CLEARED')
-            """, file, business.id(), business.version(), actor, key, size, digest);
+            VALUES (?,?,?,?,?,?,'text/plain','text/plain',?,?,'CLEARED')
+            """, file, business.id(), business.version(), actor, key, kind, size, digest);
     }
 
     Review submit(UUID actor, Business business, UUID file) {
         if (db.query("""
                 SELECT id FROM private_file WHERE business_id=? AND business_version=? AND id=?
-                AND status='CLEARED' AND NOT EXISTS (SELECT 1 FROM case_evidence WHERE file_id=private_file.id)
+                AND kind='SAMPLE_REGISTRATION' AND status='CLEARED' AND NOT EXISTS (SELECT 1 FROM case_evidence WHERE file_id=private_file.id)
                 FOR UPDATE
                 """, (rs,n) -> 1, business.id(), business.version(), file).isEmpty())
             throw ApiProblem.invalid("evidenceIds");

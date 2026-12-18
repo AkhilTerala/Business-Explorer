@@ -7,6 +7,7 @@ import { useLabels } from '../../locales/labels'
 import { Badge } from '../../components/ListingCard'
 import { Collection, Resource, useWorkspace } from '../businesses/Workspace'
 import { useListingCopy } from './copy'
+import { Submission } from './Submission'
 import { Editor } from './Editor'
 import './listings.css'
 
@@ -76,9 +77,11 @@ export function ManageListing() {
       <Preview item={item}/>
       <section className="panel businessAction">
         <h2>{c.preview}</h2>
-        {saved && <p className="note" role="status">{c.saved}</p>}
+        {item.status === 'DRAFT' && item.feedback && <div className="demo"><b>{c.returned}</b>{item.feedback}</div>}
+        {item.status === 'DRAFT' && saved && <p className="note" role="status">{c.saved}</p>}
         {item.businessStatus === 'SUSPENDED' ? <p>{c.suspended}</p> : item.status === 'DRAFT' &&
           <button className="primary" onClick={() => setEditing(true)}><Pencil size={16}/>{c.edit}</button>}
+        <Submission data={data} reload={reload}/>
         <div className="row"><Link to={'/owner/' + item.businessId}>{c.listings}</Link></div>
       </section>
     </div>

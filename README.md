@@ -27,6 +27,8 @@ The local database automatically gets the demo reviewer on startup, including wh
 
 **4.1 · Drafts.** In **My profile → My businesses**, open a fictional business and choose **New opportunity**. Pick a job, partnership or franchise. Enter a title and description, check the locality, language and closing date, then save. The private preview shows missing terms. Edit, save and reload to check that changes persist. A business can prepare drafts before verification. Business and category cannot change after creation. Public search excludes drafts.
 
+**4.2 · Review and publication.** Complete the terms for a verified business. For a franchise, choose **Attach sample authorization**. Select **Submit for review**. Open a separate browser session as 98 and select **My profile → Listing reviews**. Review the terms and inspect any private sample. Enter a reason and choose **Return to draft** or **Publish**. The owner can use **Refresh status** to see feedback or open the live opportunity. A returned franchise needs a new sample on resubmission. Search for the approved title on the home page.
+
 ### Run locally
 
 Use a full JDK 21, Maven 3.9, Docker Compose v2, Node 24 and npm. Run these commands in Bash from the repository root. Generate a password **once** for the local database and keep it in your local secret manager for later starts. The named volume retains the original password. Also generate a separate 32-byte Base64 identity key once per database. Restore the same two values on subsequent starts. Changing the key breaks phone lookup and decryption. Back it up separately from the database. For an existing Session 1 database, reuse its password and generate only the identity key.
@@ -60,7 +62,7 @@ npx playwright install chromium
 npm test
 ```
 
-The identity and owner tests use demo suffixes 88–92 by default. The reviewer always uses 98. For another immediate run, choose five unused consecutive suffixes excluding 98, for example `EB_TEST_SUFFIX=30 npm test`. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
+The identity and owner tests use demo suffixes 88–93 by default. The two review tests both use 98. Run the suite on a fresh database or wait ten minutes between full runs. For another immediate run, choose six unused consecutive suffixes excluding 98, for example `EB_TEST_SUFFIX=30 npm test`. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
 
 With a compatible installed Chromium, skip the browser installation and set `CHROMIUM_PATH` to its executable. The GitHub Actions workflow runs these checks on a fresh database. Playwright uses six items per page and expects twelve live fixtures. Their deadlines are relative to first migration. After they expire, use a new Compose project name with `docker compose -p eb-fresh -f infra/compose.yml up -d --wait` and an unused `EB_DB_PORT` to get fresh fixtures without deleting old data.
 

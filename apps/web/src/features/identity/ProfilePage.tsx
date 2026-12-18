@@ -6,6 +6,7 @@ import { AccountError, accountRequest, type Profile, type Session, type User, ty
 import { useLabels } from '../../locales/labels'
 import { useSession } from './SessionContext'
 import { useReturnLink } from './SignIn'
+import { useListingCopy } from '../opportunities/copy'
 import { useBusinessCopy } from '../businesses/copy'
 import { useCopy } from './copy'
 
@@ -24,6 +25,7 @@ function AccountPanel({ session, user }: { session: Session; user: User }) {
   const { t } = useLabels()
   const { c, message } = useCopy()
   const b = useBusinessCopy()
+  const listings = useListingCopy()
   const { refresh, signedOut } = useSession()
   const from = useReturnLink()
   const [profile, setProfile] = useState<Versioned<Profile>>()
@@ -69,6 +71,7 @@ function AccountPanel({ session, user }: { session: Session; user: User }) {
         <div className="roles">{user.roles.map(role => <span className="badge JOB" key={role}>{c[role]}</span>)}</div>
         <Link className="outline" to="/owner"><Store size={17}/>{b.mine}</Link>
         {user.roles.includes('ADMIN') && <Link className="outline" to="/review"><FileCheck2 size={17}/>{b.queue}</Link>}
+        {user.roles.includes('ADMIN') && <Link className="outline" to="/review/listings"><FileCheck2 size={17}/>{listings.queue}</Link>}
         <p className="privacy"><LockKeyhole size={17}/>{c.personal}</p>
         {session.deliveryMode === 'LOCAL' && <div className="demo"><b><FlaskConical size={16}/>{c.local}</b>{c.demo}</div>}
         <button className="outline" onClick={signOut} disabled={leaving}><LogOut size={17}/>{c.signOut}</button>

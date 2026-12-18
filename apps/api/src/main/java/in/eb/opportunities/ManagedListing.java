@@ -10,7 +10,8 @@ import java.util.UUID;
 
 record ManagedListing(UUID id, UUID businessId, String businessName, String businessStatus, Type type,
                       String title, String description, UUID localityId, String contentLanguage,
-                      Instant expiresAt, Instant createdAt, String status, long version, Details details) {
+                      Instant expiresAt, Instant createdAt, String status, long version, Details details,
+                      Instant submittedAt, String feedback) {
     static final String TEXT = "[^\\p{Cc}]+";
     static final long MAX = 9007199254740991L;
     record Money(@NotNull @PositiveOrZero @Max(MAX) Long minPaise,
@@ -23,7 +24,8 @@ record ManagedListing(UUID id, UUID businessId, String businessName, String busi
                    @Size(max=500) @Pattern(regexp=TEXT) String ownershipTerms,
                    @Size(max=500) @Pattern(regexp=TEXT) String profitTerms) implements Details {}
     record Franchise(@Valid Money investment,
-                     @Size(max=500) @Pattern(regexp=TEXT) String authorizationSummary) implements Details {}
+                     @Size(max=500) @Pattern(regexp=TEXT) String authorizationSummary,
+                     UUID authorizationEvidenceId) implements Details {}
 
     String tag() { return Versions.tag(id, version); }
 }
