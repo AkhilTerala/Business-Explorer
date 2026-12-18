@@ -1,5 +1,7 @@
 # Mobile experience plan
 
+**Session 6.1.** An administrator opens My profile → Admin dashboard, selects a month, locality and category, and follows the outstanding counts into either review queue. The month controls activity only. Empty cohorts and incomplete observation windows are labelled separately.
+
 **Session 5.4.** Accepted application details offer an unchecked confirmation appropriate to the category. The first participant sees a pending state. The second confirmation makes the dated result visible to both on refresh. Participants can leave the confirmation blank.
 
 **Session 5.3.** Phone sharing starts off. An explicit review names the business and number, describes the purpose and explains the limits of revocation. The checkbox starts empty. An eligible owner requests a fresh disclosure with Show phone number. Hiding the tab or waiting 30 seconds clears the display. A denied request offers a refresh. Review the English and Telugu notices with participants and advisers before any real pilot.

@@ -26,7 +26,7 @@ export function Workspace() {
     <button onClick={() => { refresh(); places.retry() }}>{t.retry}</button></div>
   if (!session || !places.data) return <div role="status" className="state">{t.loading}</div>
   if (!session.user) return <Navigate replace to="/sign-in" state={{ from: pathname }}/>
-  const top = pathname === home
+  const top = pathname === home || pathname === '/review/dashboard'
   return <div className="wrap account businessSpace" key={session.user.id + pathname}>
     <Link className="back" to={top ? '/profile' : home}><ArrowLeft size={18}/>{top ? c.profile : review ? b.queue : b.mine}</Link>
     {review && !session.user.roles.includes('ADMIN') ? <p role="alert">{b.unavailable}</p> :

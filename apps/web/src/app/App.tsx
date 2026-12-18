@@ -1,3 +1,4 @@
+import { Dashboard } from '../features/admin/Dashboard'
 import { useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { ChevronDown, Globe2, MapPin, UserRound } from 'lucide-react'
@@ -73,6 +74,7 @@ export default function App() {
             <Route path="/owner/:id" element={<OwnerDetail/>}/>
             <Route path="/review/listings" element={<ModerationQueue/>}/>
             <Route path="/review/listings/:id" element={<Moderation/>}/>
+            <Route path='/review/dashboard' element={<Dashboard/>}/>
             <Route path="/review" element={<ReviewQueue/>}/>
             <Route path="/review/:id" element={<ReviewPage/>}/>
           </Route>

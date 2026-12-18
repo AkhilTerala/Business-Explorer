@@ -1,10 +1,26 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.9.0
+  version: 1.10.0
 servers:
   - url: /api/v1
 paths:
+  /admin/metrics:
+    get:
+      operationId: dashboard
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - { name: localityId, in: query, schema: { type: string, format: uuid } }
+        - { name: type, in: query, schema: { type: string, enum: [JOB, PARTNERSHIP, FRANCHISE] } }
+      responses:
+        '200':
+          description: Current global overview and filtered supply and activity. Dates include from and exclude to in Asia/Kolkata.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Metrics' }
+        default: { $ref: '#/components/responses/Problem' }
   /me/saved-opportunities:
     get:
       operationId: savedOpportunities
@@ -881,6 +897,35 @@ components:
                     field: { type: string }
                     code: { type: string }
   schemas:
+    Count: { type: integer, minimum: 0 }
+    Metrics:
+      type: object
+      additionalProperties: false
+      required: [overview, activity]
+      properties:
+        overview:
+          type: object
+          additionalProperties: false
+          required: [verifications, reviews, verified, seekers]
+          properties:
+            verifications: { $ref: '#/components/schemas/Count' }
+            reviews: { $ref: '#/components/schemas/Count' }
+            verified: { $ref: '#/components/schemas/Count' }
+            seekers: { $ref: '#/components/schemas/Count' }
+        activity:
+          type: object
+          additionalProperties: false
+          required: [live, businesses, applications, unanswered, medianMinutes, jobs, partnerships, franchises, matchedIn30Days]
+          properties:
+            live: { $ref: '#/components/schemas/Count' }
+            businesses: { $ref: '#/components/schemas/Count' }
+            applications: { $ref: '#/components/schemas/Count' }
+            unanswered: { $ref: '#/components/schemas/Count' }
+            medianMinutes: { type: [number, 'null'] }
+            jobs: { $ref: '#/components/schemas/Count' }
+            partnerships: { $ref: '#/components/schemas/Count' }
+            franchises: { $ref: '#/components/schemas/Count' }
+            matchedIn30Days: { type: [integer, 'null'], minimum: 0 }
     Outcome:
       type: object
       additionalProperties: false

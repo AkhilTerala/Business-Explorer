@@ -81,7 +81,8 @@ class DiscoveryTest {
         assertEquals(1, franchises.size());
         assertTrue(franchises.get(0).get("details").has("authorizationSummary"));
         assertFalse(franchises.toString().matches(".*(FileId|EvidenceId|phone|email|objectKey).*"));
-        get("/admin/metrics", 403);
+        get("/admin/metrics", 401);
+        get("/admin/unmapped", 403);
     }
 
     @Test

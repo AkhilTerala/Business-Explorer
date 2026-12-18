@@ -54,6 +54,7 @@ class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/v1/businesses", "/api/v1/businesses/*/evidence",
                         "/api/v1/businesses/*/verification-requests").hasAnyRole("SEEKER","OWNER","ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/businesses/*/management").hasAnyRole("SEEKER","OWNER","ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/v1/admin/metrics").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/v1/admin/verification-requests",
                         "/api/v1/admin/verification-requests/*", "/api/v1/admin/evidence/*/content").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/v1/admin/verification-requests/*/decision").hasRole("ADMIN")
@@ -82,7 +83,7 @@ class SecurityConfig {
             })
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint((req, res, ex) -> Problems.denied(res,
-                    req.getRequestURI().matches("/api/v1/(me(/.*)?|session|businesses(/.*)?|opportunities/.*|applications/.*|admin/(evidence|verification-requests|opportunities)(/.*)?)") ? 401 : 403))
+                    req.getRequestURI().matches("/api/v1/(me(/.*)?|session|businesses(/.*)?|opportunities/.*|applications/.*|admin/(metrics|evidence|verification-requests|opportunities)(/.*)?)") ? 401 : 403))
                 .accessDeniedHandler((req, res, ex) -> Problems.denied(res, 403)))
             .build();
     }

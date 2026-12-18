@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 5 · 18 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 6 · 18 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -47,6 +47,10 @@ In a separate browser sign in as **97** and open **My businesses → Copper Cup 
 
 Rebuild and restart the API using the same two secrets after pulling each checkpoint. Flyway adds V8 through V11 on startup.
 
+## Session 6 · Administration
+
+**6.1 · Admin dashboard.** Start the updated API with the same database and identity key. Flyway applies V12. Sign in as **98** and open **My profile → Admin dashboard**. Filter by month, locality and opportunity type. Confirmed outcomes appear in the month of the second confirmation in India. Current supply and outstanding reviews remain current when the month changes. Select either queue to act on a request.
+
 ### Run locally
 
 Use a full JDK 21, Maven 3.9, Docker Compose v2, Node 24 and npm. Run these commands in Bash from the repository root. Generate a password **once** for the local database and keep it in your local secret manager for later starts. The named volume retains the original password. Also generate a separate 32-byte Base64 identity key once per database. Restore the same two values on subsequent starts. Changing the key breaks phone lookup and decryption. Back it up separately from the database. For an existing Session 1 database, reuse its password and generate only the identity key.
@@ -80,7 +84,7 @@ npx playwright install chromium
 npm test
 ```
 
-The identity and owner tests use demo suffixes 88–96 by default. The applicant tests use 97 and both reviewer tests use 98. Run the suite on a fresh database or wait ten minutes between full runs. For another immediate run, choose nine unused consecutive suffixes excluding 97 and 98, for example `EB_TEST_SUFFIX=30 npm test`. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
+The identity and owner tests use demo suffixes 88–96 by default. The applicant tests use 97 and the three reviewer tests use 98. Run the suite on a fresh database or wait ten minutes between full runs. For another immediate run, choose nine unused consecutive suffixes excluding 97 and 98, for example `EB_TEST_SUFFIX=30 npm test`. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
 
 With a compatible installed Chromium, skip the browser installation and set `CHROMIUM_PATH` to its executable. The GitHub Actions workflow runs these checks on a fresh database. Playwright uses six items per page and expects twelve live fixtures. Their deadlines are relative to first migration. After they expire, use a new Compose project name with `docker compose -p eb-fresh -f infra/compose.yml up -d --wait` and an unused `EB_DB_PORT` to get fresh fixtures without deleting old data.
 

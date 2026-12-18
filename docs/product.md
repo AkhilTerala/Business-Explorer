@@ -1,5 +1,7 @@
 # EB — Explore Business | Product requirements
 
+**Session 6.1.** F12–F13. The reviewer dashboard measures confirmed outcomes by type, active supply, verification and moderation queues, unanswered share and median first decision. A full 30-day observation window after the cohort closes is required to display its match rate. No paid conversion tracking is enabled.
+
 **Session 5.4 · F12.** Both participants can independently confirm an accepted introduction. The local demo records fictional confirmations only. A single response or an acceptance alone contributes zero confirmed outcomes. Operational reporting and dispute correction remain future work.
 
 **Session 5.3 · F09.** A seeker can grant and revoke phone access for an individual application. Revocation blocks the next request. Rejection, withdrawal, inactive membership and loss of verified standing also block disclosure. Only synthetic numbers are supported in this demo.

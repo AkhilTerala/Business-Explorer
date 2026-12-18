@@ -1,5 +1,7 @@
 # EB engineering design
 
+**Session 6.1.** The admin module reads aggregate projections from PostgreSQL in a read-only repeatable-read transaction. The dashboard uses the same session, role gate and public eligibility view as existing flows. No analytics service, exports, contact data or evidence are involved.
+
 ## Session 5 · Applications and candidate tracking
 
 The discovery module keeps saves private. The applications module locks the business, listing and then the application when present. After waiting for those locks, a new statement inserts from the live public projection and the matching published review. Each application keeps a copy of the name and skills shown in the preview. This avoids sharing future profile edits with previous recipients. The browser supplies the profile version it reviewed. Obvious contact patterns are omitted from shared text, but automated screening cannot detect every attempt to share private information. Only use fictional details in local testing.

@@ -1,3 +1,5 @@
+import { useAdminCopy } from '../admin/copy'
+import { LayoutDashboard } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useApplications } from '../applications/copy'
@@ -28,6 +30,7 @@ function AccountPanel({ session, user }: { session: Session; user: User }) {
   const b = useBusinessCopy()
   const applications = useApplications()
   const listings = useListingCopy()
+  const admin = useAdminCopy()
   const { refresh, signedOut } = useSession()
   const from = useReturnLink()
   const [profile, setProfile] = useState<Versioned<Profile>>()
@@ -75,6 +78,7 @@ function AccountPanel({ session, user }: { session: Session; user: User }) {
         <Link className="outline" to="/applications"><ClipboardList size={17}/>{applications.mine}</Link>
         <Link className="outline" to="/updates"><Bell size={17}/>{applications.updates}</Link>
         <Link className="outline" to="/owner"><Store size={17}/>{b.mine}</Link>
+        {user.roles.includes('ADMIN') && <Link className="outline" to='/review/dashboard'><LayoutDashboard size={17}/>{admin.title}</Link>}
         {user.roles.includes('ADMIN') && <Link className="outline" to="/review"><FileCheck2 size={17}/>{b.queue}</Link>}
         {user.roles.includes('ADMIN') && <Link className="outline" to="/review/listings"><FileCheck2 size={17}/>{listings.queue}</Link>}
         <p className="privacy"><LockKeyhole size={17}/>{c.personal}</p>

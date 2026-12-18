@@ -1,0 +1,30 @@
+.operations { display: grid; gap: 18px; grid-template-columns: minmax(0,1fr); font-variant-numeric: tabular-nums }
+.opsHeading, .opsHeading small, .opsLink, .outcomes dl div { display: flex; align-items: center; gap: 10px }
+.opsHeading { flex-wrap: wrap; justify-content: space-between }
+.opsHeading h1 { font-size: clamp(1.75rem,4vw,2.4rem) }
+.opsHeading small { display: flex; color: var(--green) }
+.opsGrid, .opsFilters, .opsStats { display: grid; gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr)) }
+.opsFilters { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px }
+.operations .field, .operations h2 { margin: 0 }
+.operations h2 { font-size: 1.2rem; letter-spacing: -.025em }
+.operations .panel, .outcomes { padding: clamp(18px,3vw,28px); border-radius: 18px }
+.outcomes { background: #103e36; color: white }
+.outcomes strong { font-size: 2.9rem }
+.outcomes dd { color: white; margin-left: auto; font-weight: 700 }
+.outcomes dt::before { content: ''; display: inline-block; margin-right: 9px; width: 9px; height: 9px; border-radius: 50% }
+.outcomes p { color: #c3ded6; font-size: .9rem }
+.outcomeBar { display: flex; height: 8px; border-radius: 6px; background: #366159; overflow: hidden }
+.outcomeBar i:first-child, .outcomes dl div:first-child dt::before { background: #68ddb6 }
+.outcomeBar i:nth-child(2), .outcomes dl div:nth-child(2) dt::before { background: #ffc46e }
+.outcomeBar i:last-child, .outcomes dl div:last-child dt::before { background: #bdb2ff }
+.opsStats dt { color: var(--muted); font-size: .93rem }
+.opsStats dd { margin: 4px 0 0; color: var(--ink); font-weight: 700; font-size: 1.3rem }
+.opsStats.supply { grid-template-columns: repeat(4,minmax(0,1fr)) }
+.opsLink { padding: 14px 0; border-bottom: 1px solid var(--border) }
+.opsLink b { margin-left: auto; background: var(--mint); border-radius: 16px; padding: 2px 12px }
+.operations > button { justify-self: start }
+@media (max-width: 720px) {
+  .opsGrid { grid-template-columns: minmax(0,1fr) }
+  .opsFilters, .opsStats.supply { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .opsFilters label:first-child { grid-column: 1 / -1 }
+}
