@@ -12,7 +12,7 @@ Public browsing is implemented with fictional Hyderabad listings. Find a job, wo
 
 Select **Sign in**, choose two digits, then **Get code** and **Open test inbox**. Enter the six digits and select **Verify and continue**. The first verification creates a seeker profile. Save a fictional name, preferred language and locality, interests, skills, experience and an optional investment ceiling. Use **Explore opportunities** to apply the locality, or return to your original search. Open **My profile** to sign out. Signing in with the same digits restores the saved profile.
 
-**Local demo only.** All 100 fictional numbers are shared test identities. Anyone using the same digits in this environment can access the corresponding profile. Never enter personal information. No SMS is sent. Outside the isolated `local` profile, sign-in stays unavailable until a provider is configured. The local profile reserves **98** for a shared demo reviewer. Use a different number for an owner.
+**Local demo only.** All 100 fictional numbers are shared test identities. Anyone using the same digits in this environment can access the corresponding profile. Never enter personal information. No SMS is sent. Outside the isolated `local` profile, sign-in stays unavailable until a provider is configured. The local profile reserves **98** for a shared demo reviewer and **97** for the original sample businesses. Use separate numbers for your own fictional owner and seeker.
 
 ## Session 3 · Business onboarding and verification
 
@@ -37,7 +37,11 @@ For each checkpoint, pull from main and rebuild and restart the API with the sam
 
 **5.1 · Saved opportunities.** Open a listing under Explore and select **Sign in to save**. Use a synthetic identity. Confirm **Save opportunity** after returning to the listing. Reopen **My profile → Saved opportunities** after signing out and back in. An unavailable item can still be removed. Saving does not submit an application.
 
-Rebuild and restart the API using the same two secrets after pulling each checkpoint. Flyway adds V8 on startup.
+**5.2 · Applications, applicants and updates.** In a new session use a fictional seeker such as **22**, enter a sample name and skills in My profile and open Café Shift Supervisor. Choose **Apply for job** and review the details before confirming. Partnership and franchise listings use **Express interest**. Return through **My profile → My applications**. The shared demo owner can read the displayed name and skills. Use fictional details only.
+
+In a separate browser sign in as **97** and open **My businesses → Copper Cup Café → Café Shift Supervisor → View applicants**. Choose the applicant, shortlist and confirm. The seeker can check **Application updates** or refresh the receipt. Try withdrawal before acceptance, or accept from the owner side. A withdrawal or rejection is final. A new application requires a different listing or identity. To test closing a listing, use a business you created so the original 12 fixtures remain intact.
+
+Rebuild and restart the API using the same two secrets after pulling each checkpoint. Flyway adds V8 and V9 on startup.
 
 ### Run locally
 
@@ -72,7 +76,7 @@ npx playwright install chromium
 npm test
 ```
 
-The identity and owner tests use demo suffixes 88–94 by default. The two review tests both use 98. Run the suite on a fresh database or wait ten minutes between full runs. For another immediate run, choose seven unused consecutive suffixes excluding 98, for example `EB_TEST_SUFFIX=30 npm test`. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
+The identity and owner tests use demo suffixes 88–96 by default. The applicant test uses 97 and both reviewer tests use 98. Run the suite on a fresh database or wait ten minutes between full runs. For another immediate run, choose nine unused consecutive suffixes excluding 97 and 98, for example `EB_TEST_SUFFIX=30 npm test`. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
 
 With a compatible installed Chromium, skip the browser installation and set `CHROMIUM_PATH` to its executable. The GitHub Actions workflow runs these checks on a fresh database. Playwright uses six items per page and expects twelve live fixtures. Their deadlines are relative to first migration. After they expire, use a new Compose project name with `docker compose -p eb-fresh -f infra/compose.yml up -d --wait` and an unused `EB_DB_PORT` to get fresh fixtures without deleting old data.
 

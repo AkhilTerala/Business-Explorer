@@ -1,0 +1,32 @@
+import type { Listing } from './client'
+
+export const states = ['SUBMITTED','SHORTLISTED','ACCEPTED','REJECTED','WITHDRAWN'] as const
+export type Status = typeof states[number]
+export type Candidate = { displayName: string | null; skills: string[] }
+export type Preview = { candidate: Candidate; owner: boolean; existingId: string | null }
+export type Application = {
+  id: string
+  opportunityId: string
+  businessId: string
+  businessName: string
+  type: Listing['type']
+  title: string
+  candidate: Candidate
+  submittedAt: string
+  status: Status
+  version: number
+}
+export type Detail = {
+  application: Application
+  applicant: boolean
+  verified: boolean
+  history: { status: Status; recordedAt: string }[]
+}
+export type Update = {
+  id: string
+  applicationId: string
+  title: string
+  status: Status
+  createdAt: string
+  readAt: string | null
+}

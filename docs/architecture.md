@@ -1,5 +1,11 @@
 # EB engineering design
 
+## Session 5 · Applications and candidate tracking
+
+The discovery module keeps saves private. The applications module locks the business, listing and then the application when present. After waiting for those locks, a new statement inserts from the live public projection and the matching published review. Each application keeps a copy of the name and skills shown in the preview. This avoids sharing future profile edits with previous recipients. The browser supplies the profile version it reviewed. Obvious contact patterns are omitted from shared text, but automated screening cannot detect every attempt to share private information. Only use fictional details in local testing.
+
+The application version orders status events. The same transaction records an audit event and queues an in-app update for the other party. The inbox joins that event and rechecks membership when read. It does not contact a delivery provider. If submission returns an ambiguous result, the client checks the seeker’s receipt before allowing a retry. Local startup maps the original fictional listings to sample owner 97 and fictional review decisions by 98. No sample ownership or review is created outside the local profile.
+
 ## Session 4 · Opportunity management
 
 The opportunities module writes through Spring transactions and JDBC to the same typed tables read by discovery. Owners lock their business before locking a listing. The server chooses a category-specific detail record and validates the supplied terms. The client sends rupee inputs as integer paise and converts the closing day to 23:59:59 in Asia/Kolkata. Public discovery retains a separate field allowlist and visibility predicate.

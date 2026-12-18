@@ -1,0 +1,21 @@
+.apply { width: 100%; margin-top: 18px; text-align: center; justify-content: center; padding-inline: 12px }
+.apply:hover { text-decoration: none }
+.tracking { margin-inline: auto }
+.tracking .directory { padding-block: clamp(18px, 3vw, 32px) }
+.tracking h1 { line-height: 1.25 }
+.tracking time { display: block; font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums }
+.tracking ol { padding: 0; list-style: none; margin: 22px 0 }
+.tracking li { margin: 0 6px; padding: 0 0 20px 20px; border-left: 2px solid #cee8df; position: relative }
+.tracking li:last-child { border-color: transparent; padding-bottom: 0 }
+.tracking li::before { content: ''; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px;
+  border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--mint) }
+.tracking .received, .confirmAction, .reviewApplication { background: var(--mint); padding: 16px; border-radius: 14px; margin: 18px 0 }
+.tracking .received { font-weight: 700; color: var(--green) }
+.reviewApplication h2, .confirmAction h2 { margin-top: 0 }
+.reviewApplication .note { background: white; font-size: .9rem }
+.candidate { grid-template-columns: minmax(0,1fr); margin: 16px 0; gap: 5px }
+.candidate dd { margin: 0 0 6px }
+.standing.ACCEPTED { color: #08543c; background: var(--mint) }
+.standing.SHORTLISTED { color: #214e8d; background: #e8f0ff }
+.standing.WITHDRAWN { color: #495959; background: #f2f5f5 }
+.tracking .note { margin-top: 20px }

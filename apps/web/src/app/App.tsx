@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { ChevronDown, Globe2, MapPin, UserRound } from 'lucide-react'
 import type { Language } from '../api/client'
 import { Locale, useLabels } from '../locales/labels'
+import { Pipeline, Receipt, Updates } from '../features/applications/Tracking'
 import { PersonalPages, Saved } from '../features/discovery/Saved'
 import { Explore } from '../features/discovery/Explore'
 import { Detail, BusinessPage } from '../features/discovery/Detail'
@@ -58,6 +59,10 @@ export default function App() {
           <Route path="/sign-in" element={<SignIn/>}/>
           <Route path="/profile" element={<ProfilePage/>}/>
           <Route element={<PersonalPages/>}>
+            <Route path="/applications" element={<Pipeline/>}/>
+            <Route path="/applications/:id" element={<Receipt/>}/>
+            <Route path="/updates" element={<Updates/>}/>
+            <Route path="/owner/listings/:id/applicants" element={<Pipeline/>}/>
             <Route path="/saved" element={<Saved/>}/>
           </Route>
           <Route element={<Workspace/>}>

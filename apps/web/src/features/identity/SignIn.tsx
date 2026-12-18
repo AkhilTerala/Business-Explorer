@@ -18,8 +18,10 @@ export function SignIn() {
   const from = useReturnLink()
   const destination: unknown = useLocation().state?.from
   const intent = useLocation().state?.intent
-  const resume = intent === 'save' && from.startsWith('/opportunities/')
-  const afterLogin = resume ? from : destination === '/saved' ? destination : typeof destination === 'string' && /^\/(owner|review)(?:\/(new|[a-f0-9-]{36}(?:\/new)?|listings(?:\/[a-f0-9-]{36})?))?$/.test(destination)
+  const resume = (intent === 'save' || intent === 'apply') && from.startsWith('/opportunities/')
+  const personal = /^\/(saved|updates|applications(?:\/[a-f0-9-]{36})?|owner\/listings\/[a-f0-9-]{36}\/applicants)(?:\?status=[A-Z]+)?$/
+  const workspace = /^\/(owner|review)(?:\/(new|[a-f0-9-]{36}(?:\/new)?|listings(?:\/[a-f0-9-]{36})?))?$/
+  const afterLogin = resume ? from : typeof destination === 'string' && (personal.test(destination) || workspace.test(destination))
     ? destination : '/profile'
   return <div className="wrap account">
     <Link className="back" to={from}><ArrowLeft size={18}/>{t.back}</Link>
@@ -28,7 +30,7 @@ export function SignIn() {
       <section className="panel login">
         {failed ? <div role="alert">{c.error} <button className="outline" onClick={refresh}>{t.retry}</button></div>
           : !session ? <p role="status">{t.loading}</p>
-          : session.user ? <Navigate replace to={afterLogin} state={{ from }}/>
+          : session.user ? <Navigate replace to={afterLogin} state={{ from, intent }}/>
           : session.deliveryMode === 'UNAVAILABLE' ? <p role="status">{c.disabled}</p>
           : <LoginForm session={session} key={session.csrfToken}/>}
       </section>

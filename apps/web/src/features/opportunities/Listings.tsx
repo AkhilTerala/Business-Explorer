@@ -1,3 +1,4 @@
+import { useApplications } from '../applications/copy'
 import { Closure } from './Closure'
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
@@ -65,6 +66,7 @@ export function Preview({ item }: { item: Managed }) {
 }
 
 export function ManageListing() {
+  const applications = useApplications()
   const { id } = useParams()
   const c = useListingCopy()
   const { state } = useLocation()
@@ -83,6 +85,7 @@ export function ManageListing() {
         {item.businessStatus === 'SUSPENDED' ? <p>{c.suspended}</p> : item.status === 'DRAFT' &&
           <button className="primary" onClick={() => setEditing(true)}><Pencil size={16}/>{c.edit}</button>}
         <Submission data={data} reload={reload}/>
+        {item.publishedAt && <Link className="outline" to={'/owner/listings/' + item.id + '/applicants'}>{applications.queue}</Link>}
         <Closure data={data} reload={reload}/>
         <div className="row"><Link to={'/owner/' + item.businessId}>{c.listings}</Link></div>
       </section>

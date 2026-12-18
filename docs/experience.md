@@ -1,5 +1,7 @@
 # Mobile experience plan
 
+**Session 5.2.** Job and business interest actions open an explicit review of shareable fields. A receipt links to tracking. My profile contains My applications and Application updates. Owners reach View applicants through the managed opportunity. The queue filters by status. Decisions require confirmation, and stale forms prompt a reload. Times use Asia/Kolkata.
+
 **Session 5.1.** A guest who chooses Sign in to save returns to the same listing with search filters intact. Saving requires a separate tap. The Saved opportunities page under My profile supports removal even after the listing is hidden.
 
 **Session 4 UI.** Open a business to manage its opportunities. Saved drafts show a private preview with missing terms marked. Select a category before the first save. Owners can review and correct feedback. A separate reviewer queue shows submitted listings and a reason field. The authorization sample stays in the protected review screen. English and Telugu labels use the owner’s original text for the listing.

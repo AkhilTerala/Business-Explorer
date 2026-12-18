@@ -1,5 +1,7 @@
 # PostgreSQL schema proposal
 
+**Session 5.2.** [V9](../apps/api/src/main/resources/db/migration/V9__applications.sql) protects decided reviews and binds application.approved_review_id, opportunity_id and a constant PUBLISH to one review. It freezes a candidate name and skills at submission, enforces one row per seeker/listing and records first owner response time. application_status_event is append-only. Notification uniqueness uses recipient, application and sequence. A notification stores no private profile fields.
+
 **Session 5.1.** [V8](../apps/api/src/main/resources/db/migration/V8__saved_opportunities.sql) enforces one save per account and listing. The descending timestamp and ID index supports cursor pagination. Only the reference is stored. Saved pages batch-read the same public view as discovery.
 
 **Session 4.3.** [V7](../apps/api/src/main/resources/db/migration/V7__close_and_expire.sql) indexes published deadlines and requires closure details on authored listings. A minute-based worker locks businesses first and skips busy rows. Each pass moves up to 100 due publications to EXPIRED and records one audit entry per transition in the same transaction. Direct public reads check time independently. Deadline expiry and explicit closure are separate terminal states.

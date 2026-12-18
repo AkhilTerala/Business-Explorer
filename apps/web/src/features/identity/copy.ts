@@ -4,7 +4,7 @@ import { AccountError } from '../../api/identity'
 const en = {
   signIn: 'Sign in', signOut: 'Sign out', profile: 'My profile', welcome: 'Sign in to EB',
   intro: 'Use a one-time code to sign in or create your account.',
-  local: 'Local demo', demo: 'Choose two digits from 00 to 99. The reviewer uses 98. Anyone using the same digits can reopen this demo profile. Use fictional data only. No SMS is sent.',
+  local: 'Local demo', demo: 'Choose two digits from 00 to 99. Use 97 for sample businesses and 98 for review. Anyone using the same digits can reopen this demo profile. Use fictional data only. No SMS is sent.',
   phone: 'Phone number', suffix: 'Last two digits', send: 'Get code', code: '6-digit code',
   check: 'Enter your code', sent: 'Your code is for', expires: 'It expires in five minutes.',
   verify: 'Verify and continue', resend: 'Get a new code', edit: 'Change number',
@@ -29,7 +29,7 @@ const en = {
 const te: typeof en = {
   signIn: 'సైన్ ఇన్', signOut: 'సైన్ అవుట్', profile: 'నా ప్రొఫైల్', welcome: 'ఈబీలో సైన్ ఇన్ చేయండి',
   intro: 'కోడ్‌తో సైన్ ఇన్ చేయండి లేదా ఖాతా సృష్టించండి.',
-  local: 'స్థానిక డెమో', demo: '00–99 మధ్య రెండు అంకెలు ఎంచుకోండి. సమీక్షకుల కోసం 98 వాడండి. ఇవే అంకెలతో ఎవరైనా ఈ ప్రొఫైల్ చూడగలరు. కల్పిత వివరాలు మాత్రమే వాడండి. ఎస్‌ఎంఎస్ పంపము.',
+  local: 'స్థానిక డెమో', demo: '00–99 మధ్య రెండు అంకెలు ఎంచుకోండి. నమూనా వ్యాపారాలకు 97, సమీక్షకు 98 వాడండి. ఇవే అంకెలతో ఎవరైనా ఈ ప్రొఫైల్ చూడగలరు. కల్పిత వివరాలు మాత్రమే వాడండి. ఎస్‌ఎంఎస్ పంపము.',
   phone: 'ఫోన్ నంబర్', suffix: 'చివరి రెండు అంకెలు', send: 'కోడ్ పొందండి', code: '6 అంకెల కోడ్',
   check: 'కోడ్ నమోదు చేయండి', sent: 'ఈ నంబర్ కోసం కోడ్', expires: 'ఐదు నిమిషాల్లో గడువు ముగుస్తుంది.',
   verify: 'నిర్ధారించి కొనసాగండి', resend: 'కొత్త కోడ్ పొందండి', edit: 'నంబర్ మార్చండి',
