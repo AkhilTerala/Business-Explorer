@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.7.0
+  version: 1.8.0
 servers:
   - url: /api/v1
 paths:
@@ -709,6 +709,68 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ApplicationUpdate' }
         default: { $ref: '#/components/responses/Problem' }
+  /applications/{id}/contact-consent:
+    get:
+      operationId: contactConsent
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: ContactConsent
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContactConsent' }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: grantContact
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/csrf'
+        - $ref: '#/components/parameters/version'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false, required: [granted, noticeVersion], properties: { granted: { const: true }, noticeVersion: { const: phone-introduction-v1 } } }
+      responses:
+        '200':
+          description: ContactConsent
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContactConsent' }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: revokeContact
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/csrf'
+        - $ref: '#/components/parameters/version'
+      responses:
+        '204':
+          description: Sharing is off
+          headers:
+            ETag: { schema: { type: string } }
+        default: { $ref: '#/components/responses/Problem' }
+  /applications/{id}/contact:
+    get:
+      operationId: revealContact
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Single audited phone disclosure to a current owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Disclosure' }
+        default: { $ref: '#/components/responses/Problem' }
 components:
   securitySchemes:
     sessionCookie:
@@ -800,6 +862,23 @@ components:
                     field: { type: string }
                     code: { type: string }
   schemas:
+    ContactConsent:
+      type: object
+      additionalProperties: false
+      required: [granted, eligible, businessName, noticeVersion, phone, changedAt]
+      properties:
+        granted: { type: boolean }
+        eligible: { type: boolean }
+        businessName: { type: string }
+        noticeVersion: { const: phone-introduction-v1 }
+        phone: { type: [string, 'null'] }
+        changedAt: { type: [string, 'null'], format: date-time }
+    Disclosure:
+      type: object
+      additionalProperties: false
+      required: [phone]
+      properties:
+        phone: { type: string, pattern: '^\+[1-9][0-9]{7,14}$' }
     ApplicationStatus: { type: string, enum: [SUBMITTED, SHORTLISTED, ACCEPTED, REJECTED, WITHDRAWN] }
     Candidate:
       type: object
@@ -848,11 +927,13 @@ components:
     ApplicationDetail:
       type: object
       additionalProperties: false
-      required: [application, applicant, verified, history]
+      required: [application, applicant, verified, contactGranted, contactAvailable, history]
       properties:
         application: { $ref: '#/components/schemas/Application' }
         applicant: { type: boolean }
         verified: { type: boolean }
+        contactGranted: { type: boolean }
+        contactAvailable: { type: boolean }
         history: { type: array, items: { $ref: '#/components/schemas/ApplicationEvent' } }
     ApplicationUpdate:
       type: object

@@ -20,6 +20,8 @@ export type Detail = {
   application: Application
   applicant: boolean
   verified: boolean
+  contactGranted: boolean
+  contactAvailable: boolean
   history: { status: Status; recordedAt: string }[]
 }
 export type Update = {
@@ -29,4 +31,12 @@ export type Update = {
   status: Status
   createdAt: string
   readAt: string | null
+}
+export type Consent = {
+  granted: boolean
+  eligible: boolean
+  businessName: string
+  noticeVersion: string
+  phone: string | null
+  changedAt: string | null
 }

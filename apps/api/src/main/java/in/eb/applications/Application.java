@@ -11,7 +11,8 @@ record Application(UUID id, UUID opportunityId, UUID businessId, String business
     record Candidate(String displayName, List<String> skills) {}
     record Preview(Candidate candidate, boolean owner, UUID existingId) {}
     record Event(Status status, Instant recordedAt) {}
-    record Detail(Application application, boolean applicant, boolean verified, List<Event> history) {}
+    record Detail(Application application, boolean applicant, boolean verified, boolean contactGranted,
+                  boolean contactAvailable, List<Event> history) {}
     record Update(UUID id, UUID applicationId, String title, Status status, Instant createdAt, Instant readAt) {}
 
     String tag() { return Versions.tag(id, version); }

@@ -41,7 +41,9 @@ For each checkpoint, pull from main and rebuild and restart the API with the sam
 
 In a separate browser sign in as **97** and open **My businesses → Copper Cup Café → Café Shift Supervisor → View applicants**. Choose the applicant, shortlist and confirm. The seeker can check **Application updates** or refresh the receipt. Try withdrawal before acceptance, or accept from the owner side. A withdrawal or rejection is final. A new application requires a different listing or identity. To test closing a listing, use a business you created so the original 12 fixtures remain intact.
 
-Rebuild and restart the API using the same two secrets after pulling each checkpoint. Flyway adds V8 and V9 on startup.
+**5.3 · Phone sharing.** On a submitted application choose **Review phone sharing**. Check the business, fictional number and purpose. Check the box and confirm to grant access for this application only. In the owner window choose **Refresh status → Show phone number**. Hide it. In the seeker window reopen the permission and select **Stop sharing**. Another owner request must fail, even from a page opened before revocation. The app cannot recall a copied number. No message or call is sent.
+
+Rebuild and restart the API using the same two secrets after pulling each checkpoint. Flyway adds V8 through V10 on startup.
 
 ### Run locally
 
@@ -76,7 +78,7 @@ npx playwright install chromium
 npm test
 ```
 
-The identity and owner tests use demo suffixes 88–96 by default. The applicant test uses 97 and both reviewer tests use 98. Run the suite on a fresh database or wait ten minutes between full runs. For another immediate run, choose nine unused consecutive suffixes excluding 97 and 98, for example `EB_TEST_SUFFIX=30 npm test`. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
+The identity and owner tests use demo suffixes 88–96 by default. The applicant tests use 97 and both reviewer tests use 98. Run the suite on a fresh database or wait ten minutes between full runs. For another immediate run, choose nine unused consecutive suffixes excluding 97 and 98, for example `EB_TEST_SUFFIX=30 npm test`. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
 
 With a compatible installed Chromium, skip the browser installation and set `CHROMIUM_PATH` to its executable. The GitHub Actions workflow runs these checks on a fresh database. Playwright uses six items per page and expects twelve live fixtures. Their deadlines are relative to first migration. After they expire, use a new Compose project name with `docker compose -p eb-fresh -f infra/compose.yml up -d --wait` and an unused `EB_DB_PORT` to get fresh fixtures without deleting old data.
 

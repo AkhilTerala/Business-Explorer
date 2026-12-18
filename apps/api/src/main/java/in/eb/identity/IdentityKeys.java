@@ -56,4 +56,16 @@ final class IdentityKeys {
             throw new IllegalStateException(e);
         }
     }
+
+    String decrypt(byte[] sealed, byte[] digest) {
+        if (sealed.length < 28) throw new IllegalStateException("Invalid contact");
+        try {
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, encryptionKey, new GCMParameterSpec(128, sealed, 0, 12));
+            cipher.updateAAD(digest);
+            return new String(cipher.doFinal(sealed, 12, sealed.length - 12), StandardCharsets.UTF_8);
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Invalid contact", e);
+        }
+    }
 }

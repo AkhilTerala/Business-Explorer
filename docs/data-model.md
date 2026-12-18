@@ -1,5 +1,7 @@
 # PostgreSQL schema proposal
 
+**Session 5.3.** [V10](../apps/api/src/main/resources/db/migration/V10__contact_consent.sql) adds append-only per-application contact permission events. The composite foreign key enforces the actual applicant. Sequence zero is implicit and ungranted. The greatest sequence determines the current grant. Each change and authorized owner disclosure is audited without copying the number.
+
 **Session 5.2.** [V9](../apps/api/src/main/resources/db/migration/V9__applications.sql) protects decided reviews and binds application.approved_review_id, opportunity_id and a constant PUBLISH to one review. It freezes a candidate name and skills at submission, enforces one row per seeker/listing and records first owner response time. application_status_event is append-only. Notification uniqueness uses recipient, application and sequence. A notification stores no private profile fields.
 
 **Session 5.1.** [V8](../apps/api/src/main/resources/db/migration/V8__saved_opportunities.sql) enforces one save per account and listing. The descending timestamp and ID index supports cursor pagination. Only the reference is stored. Saved pages batch-read the same public view as discovery.

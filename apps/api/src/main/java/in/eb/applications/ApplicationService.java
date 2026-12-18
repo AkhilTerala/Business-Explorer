@@ -14,14 +14,16 @@ class ApplicationService {
     private final ApplicationRepository applications;
     private final ApplicantProfiles profiles;
     private final UpdatesRepository updates;
+    private final ContactRepository contacts;
     private final Audit audit;
     private final Pages pages;
 
     ApplicationService(ApplicationRepository applications, ApplicantProfiles profiles, UpdatesRepository updates,
-                       Audit audit, Pages pages) {
+                       Audit audit, Pages pages, ContactRepository contacts) {
         this.applications = applications;
         this.profiles = profiles;
         this.updates = updates;
+        this.contacts = contacts;
         this.audit = audit;
         this.pages = pages;
     }
@@ -56,7 +58,9 @@ class ApplicationService {
     @Transactional(readOnly=true)
     Detail detail(UUID actor, UUID id) {
         var access = applications.find(actor,id);
-        return new Detail(access.item(),access.applicant(),access.verified(),applications.history(access.item()));
+        boolean granted = contacts.latest(access.item()).granted();
+        return new Detail(access.item(),access.applicant(),access.verified(),granted,
+                granted && ContactService.eligible(access),applications.history(access.item()));
     }
 
     Detail change(UUID actor, UUID id, String tag, Status next) {

@@ -14,7 +14,7 @@ const en = {
   decide: 'Confirm decision', final: 'This decision is final. A second application cannot be sent.',
   history: 'Status history', sent: 'Application received', received: 'Interest received', refresh: 'Refresh status',
   verified: 'The business must be verified to make a decision.', read: 'Mark as read', unread: 'New',
-  details: 'Application details', identity: 'Applicant', privacy: 'Phone sharing is off.',
+  details: 'Application details', identity: 'Applicant',
 }
 const te: typeof en = {
   detailsListing: 'అవకాశాన్ని నిర్వహించండి', mine: 'నా దరఖాస్తులు', updates: 'దరఖాస్తు సమాచారం', queue: 'దరఖాస్తుదారులను చూడండి', inbox: 'దరఖాస్తుదారులు',
@@ -30,7 +30,7 @@ const te: typeof en = {
   decide: 'నిర్ణయాన్ని నిర్ధారించండి', final: 'ఇది తుది నిర్ణయం. మళ్లీ దరఖాస్తు చేయలేరు.',
   history: 'స్థితి చరిత్ర', sent: 'దరఖాస్తు అందింది', received: 'మీ ఆసక్తి నమోదైంది', refresh: 'స్థితిని నవీకరించండి',
   verified: 'నిర్ణయానికి ముందు వ్యాపార ధృవీకరణ అవసరం.', read: 'చదివినట్లు గుర్తించండి', unread: 'కొత్తది',
-  details: 'దరఖాస్తు వివరాలు', identity: 'దరఖాస్తుదారు', privacy: 'ఫోన్ నంబర్ పంచుకోవడం ఆఫ్‌లో ఉంది.',
+  details: 'దరఖాస్తు వివరాలు', identity: 'దరఖాస్తుదారు',
 }
 export function useApplications() {
   const { lang } = useLabels()

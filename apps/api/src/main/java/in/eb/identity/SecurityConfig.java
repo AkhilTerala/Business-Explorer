@@ -73,6 +73,10 @@ class SecurityConfig {
                         "/api/v1/me/notifications").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/applications/*/status-changes").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/v1/me/notifications/*/read").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/v1/applications/*/contact").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/v1/applications/*/contact-consent").hasRole("SEEKER")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/applications/*/contact-consent").hasRole("SEEKER")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/applications/*/contact-consent").hasRole("SEEKER")
                 .anyRequest().denyAll();
             })
             .exceptionHandling(errors -> errors

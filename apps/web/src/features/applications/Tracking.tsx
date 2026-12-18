@@ -1,3 +1,4 @@
+import { Contact } from './Contact'
 import { useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Bell, ChevronRight, Clock3, RefreshCw } from 'lucide-react'
@@ -128,7 +129,7 @@ function ReceiptBody({ data, reload }: { data: Versioned<Detail>; reload: () => 
               <button disabled={busy} onClick={() => setPending(undefined)}>{c.cancel}</button></div>
           </section> : <div className="row">{applicant ? action('WITHDRAWN') :
             <>{action(status === 'SUBMITTED' ? 'SHORTLISTED' : 'ACCEPTED')}{action('REJECTED')}</>}</div>)}
-        <p className="note">{c.privacy}</p>
+        <Contact detail={data.value} reload={reload}/>
       </section>
       <section className="panel businessAction">
         <h2><Clock3 size={19}/>{c.history}</h2>

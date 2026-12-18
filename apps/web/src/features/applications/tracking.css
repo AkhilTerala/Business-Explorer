@@ -19,3 +19,8 @@
 .standing.SHORTLISTED { color: #214e8d; background: #e8f0ff }
 .standing.WITHDRAWN { color: #495959; background: #f2f5f5 }
 .tracking .note { margin-top: 20px }
+.contact { border-top: 1px solid var(--border); margin-top: 22px; padding-top: 6px }
+.contact h2, .agree { display: flex; gap: 10px; align-items: center }
+.agree { cursor: pointer; min-height: 44px; font-weight: 650 }
+.agree input { flex: none; width: 20px; height: 20px; accent-color: var(--green) }
+.contact strong { display: block; font-variant-numeric: tabular-nums }

@@ -1,5 +1,7 @@
 # EB engineering design
 
+**Session 5.3 · Phone disclosure.** Application decisions and permission changes share the application lock, but have independent version checks. A grant never travels with an application submission. The identity module authenticates and decrypts the verified phone only for a private self-preview or an authorized owner disclosure. The owner endpoint writes an audit record in the transaction before returning. In the demo all identities and phone numbers are synthetic. Approval of notice wording, retention and support procedures remains a launch gate.
+
 ## Session 5 · Applications and candidate tracking
 
 The discovery module keeps saves private. The applications module locks the business, listing and then the application when present. After waiting for those locks, a new statement inserts from the live public projection and the matching published review. Each application keeps a copy of the name and skills shown in the preview. This avoids sharing future profile edits with previous recipients. The browser supplies the profile version it reviewed. Obvious contact patterns are omitted from shared text, but automated screening cannot detect every attempt to share private information. Only use fictional details in local testing.
