@@ -1,5 +1,7 @@
 # EB HTTP API design
 
+**Session 4.1 · Owner drafts.** The versioned contract now includes POST and GET /businesses/{id}/opportunities and GET and PATCH /opportunities/{id}/management. Only active owners can read these resources. A suspended business cannot write. Creation requires a category, title (120 characters), description (2,000), enabled locality, language and future expiry. Category terms can be incomplete. A supplied money range always needs both bounds in integer paise. PATCH requires the management ETag, retains omitted fields and replaces a supplied details object as a unit. The owner list uses descending creation time and ID. The public endpoints still filter out drafts.
+
 **Implemented in Session 3.** Business registration, owner list, management, evidence, history and verification review endpoints below are implemented in [OpenAPI 1.2.0](openapi.yaml). Business suspension, general administration and authoring listings remain future work.
 
 - Create with nonblank `name` (100), `category` (60), enabled `localityId` and `description` (600). Public fields are single paragraphs. Checks reject control characters and common phone, email and URL patterns. Reviewers still need to inspect the text. PATCH supplies one or more changed fields. Omission preserves a field and null is invalid. Read `profile`, `status` and nullable `pendingRequestId` on the owner view. A PENDING business without an active request is ready for submission.

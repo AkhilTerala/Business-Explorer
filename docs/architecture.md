@@ -1,5 +1,9 @@
 # EB engineering design
 
+## Session 4 · Opportunity management
+
+The opportunities module writes through Spring transactions and JDBC to the same typed tables read by discovery. Owners lock their business before locking a listing. The server chooses a category-specific detail record and validates the supplied terms. The client sends rupee inputs as integer paise and converts the closing day to 23:59:59 in Asia/Kolkata. Public discovery retains a separate field allowlist and visibility predicate.
+
 ## Session 3 · Business ownership and review
 
 The businesses module creates membership and the owner role in the registration transaction. It authorizes by active membership. The verification module owns private samples, request snapshots and independent decisions. Spring Security restricts review routes to the server-assigned admin role. Local startup grants this role to the shared synthetic suffix 98 and records the grant. No public request can grant reviewer rights.

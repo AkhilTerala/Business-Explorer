@@ -6,6 +6,7 @@ import { accountRequest, type Versioned } from '../../api/identity'
 import { useSession } from '../identity/SessionContext'
 import { useLabels } from '../../locales/labels'
 import { Collection, Failure, Place, Resource, Status, useWorkspace } from './Workspace'
+import { OwnerListings } from '../opportunities/Listings'
 import { useBusinessCopy } from './copy'
 
 export function Businesses() {
@@ -161,6 +162,7 @@ function OwnerProfile({ record, saved, reload }: {
         </>}
       </section>
     </div>
+    <OwnerListings business={business}/>
     <section className="panel directory">
       <h2>{b.history}</h2>
       <Collection<Review> path={'businesses/' + business.id + '/verification-requests'} empty={b.emptyHistory}>{item =>

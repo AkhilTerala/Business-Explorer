@@ -1,12 +1,12 @@
 # EB — Explore Business
 
-**Session 3 · 18 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 4 · 18 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
 ## Session 1 · Opportunity Discovery
 
-Public browsing is implemented with fictional Hyderabad listings. Find a job, working partnership or franchise, compare terms, open its detail and follow the business to its other listings. Try **cafe**, **shift**, or **సహాయకుడు**. Verification is simulated. Posting, saves, applications, reporting and real verification remain future sessions.
+Public browsing is implemented with fictional Hyderabad listings. Find a job, working partnership or franchise, compare terms, open its detail and follow the business to its other listings. Try **cafe**, **shift**, or **సహాయకుడు**. Verification is simulated. Saves, applications, reporting and real verification remain future sessions.
 
 ## Session 2 · Authentication and user management
 
@@ -19,9 +19,13 @@ Select **Sign in**, choose two digits, then **Get code** and **Open test inbox**
 1. Sign in with a fictional identity such as **21**. Open **My profile → My businesses → Register a business**. Provide fictional public details and choose **Create profile**.
 2. Choose **Send for review**. The local client attaches one generated registration sample. Keep the owner browser open. No real document is needed or accepted.
 3. Open a private window or a different browser with separate cookies. Sign in as **98** through the same test inbox flow. Open **My profile → Verification requests**, select the new business, then **Inspect sample registration**. Compare the IDs and enter an owner-visible reason. Select **Request changes** to test corrections or **Approve** to publish the profile.
-4. In the owner window select **Refresh status**. Read the review history. Edit and resubmit after a rejection. Following approval, **View public profile** opens the same public business page visitors see. Editing an approved profile hides it until a new approval. Creating opportunities follows in Session 4.
+4. In the owner window select **Refresh status**. Read the review history. Edit and resubmit after a rejection. Following approval, **View public profile** opens the same public business page visitors see. Editing an approved profile hides it until a new approval.
 
 The local database automatically gets the demo reviewer on startup, including when upgrading a Session 2 demo that already used 98. Anyone with access to this local app can sign in to that test account. Never expose the local profile publicly or share this database with a production deployment. Review history, evidence, and decisions here are synthetic.
+
+## Session 4 · Opportunity management
+
+**4.1 · Drafts.** In **My profile → My businesses**, open a fictional business and choose **New opportunity**. Pick a job, partnership or franchise. Enter a title and description, check the locality, language and closing date, then save. The private preview shows missing terms. Edit, save and reload to check that changes persist. A business can prepare drafts before verification. Business and category cannot change after creation. Public search excludes drafts.
 
 ### Run locally
 
@@ -56,7 +60,7 @@ npx playwright install chromium
 npm test
 ```
 
-The identity and owner tests use demo suffixes 88–91 by default. The reviewer always uses 98. For another immediate run, choose four unused consecutive suffixes excluding 98, for example `EB_TEST_SUFFIX=30 npm test`. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
+The identity and owner tests use demo suffixes 88–92 by default. The reviewer always uses 98. For another immediate run, choose five unused consecutive suffixes excluding 98, for example `EB_TEST_SUFFIX=30 npm test`. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
 
 With a compatible installed Chromium, skip the browser installation and set `CHROMIUM_PATH` to its executable. The GitHub Actions workflow runs these checks on a fresh database. Playwright uses six items per page and expects twelve live fixtures. Their deadlines are relative to first migration. After they expire, use a new Compose project name with `docker compose -p eb-fresh -f infra/compose.yml up -d --wait` and an unused `EB_DB_PORT` to get fresh fixtures without deleting old data.
 

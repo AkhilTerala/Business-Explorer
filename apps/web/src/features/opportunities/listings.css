@@ -1,0 +1,15 @@
+.listingEditor fieldset { border: 0; padding: 0; min-width: 0; margin: 20px 0 0 }
+.listingEditor legend { padding: 0; font-weight: 700 }
+.listingEditor fieldset .field { margin-top: 6px }
+.listingEditor .typeChoice label { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; margin-right: 12px; cursor: pointer }
+.typeChoice input { accent-color: var(--green); width: 18px; height: 18px; margin: 0 }
+.listingEditor > .badge { margin-top: 16px }
+.listingPreview p { white-space: pre-line }
+.listingPreview .row { margin-top: 0 }
+.listingPreview strong { color: var(--green) }
+.listingPreview dl { margin-bottom: 0 }
+.standing.PUBLISHED { background: var(--mint); color: #005747 }
+.standing.CLOSED, .standing.EXPIRED { background: #edf1f0; color: var(--muted) }
+@media(max-width: 620px) {
+  .businessSpace .listingPreview .row > * { width: auto; min-height: 28px }
+}

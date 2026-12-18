@@ -1,13 +1,11 @@
 package in.eb.discovery;
 
+import in.eb.ListingTypes.*;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 final class Views {
-    enum Type { JOB, PARTNERSHIP, FRANCHISE }
-    enum Period { HOUR, DAY, WEEK, MONTH }
-    enum Employment { FULL_TIME, PART_TIME, DAILY_WAGE }
 
     record Page<T>(List<T> items, String nextCursor) {}
     record Locality(UUID id, String nameEn, String nameTe) {}

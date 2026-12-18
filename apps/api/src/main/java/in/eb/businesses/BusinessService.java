@@ -21,6 +21,8 @@ public class BusinessService {
         local = environment.matchesProfiles("local");
     }
 
+    public void checkLocality(UUID locality) { businesses.checkLocality(locality); }
+
     Business register(UUID actor, BusinessFields fields) {
         var profile = fields.merge(null);
         businesses.checkLocality(profile.localityId());

@@ -1,5 +1,6 @@
 package in.eb.discovery;
 
+import in.eb.ListingTypes.*;
 import static in.eb.discovery.Views.*;
 import jakarta.persistence.*;
 import java.time.Instant;
