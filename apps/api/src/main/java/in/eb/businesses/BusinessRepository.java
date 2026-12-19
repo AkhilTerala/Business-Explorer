@@ -21,7 +21,7 @@ class BusinessRepository {
             new BusinessProfile(r.getString("name"), r.getString("sector"),
                     r.getObject("locality_id", UUID.class), r.getString("description")),
             r.getString("status"), r.getBoolean("sample"), r.getTimestamp("created_at").toInstant(),
-            r.getLong("version"), r.getObject("pending", UUID.class));
+            r.getLong("version"), r.getObject("pending", UUID.class),r.getString("suspension_reason"));
 
     List<Business> list(UUID actor, Window w) {
         return db.query(SELECT + """
@@ -80,5 +80,18 @@ class BusinessRepository {
                 SELECT 1 FROM business_owner WHERE business_id=? AND account_id=?
             ) FROM business WHERE id=?
             """, Boolean.class, id, actor, id));
+    }
+
+    Business independent(UUID id, UUID actor) {
+        return db.query(SELECT + """
+            WHERE b.id=? AND NOT EXISTS (SELECT 1 FROM business_owner WHERE business_id=b.id AND account_id=?)
+            """,MAP,id,actor).stream().findFirst().orElseThrow(()->new ApiProblem(404,"UNAVAILABLE"));
+    }
+
+    void suspend(UUID id, String reason) {
+        db.update("""
+            UPDATE business SET status='SUSPENDED', suspension_reason=?, version=version+1, updated_at=clock_timestamp()
+            WHERE id=?
+            """,reason,id);
     }
 }

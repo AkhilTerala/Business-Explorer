@@ -150,7 +150,7 @@ function OwnerProfile({ record, saved, reload }: {
         {status === 'VERIFIED' ? <>
           <h2><BadgeCheck/>{b.published}</h2><p>{b.sample}</p>
           <Link className="primary" to={'/businesses/' + business.id}>{b.public}<ArrowRight size={18}/></Link>
-        </> : status === 'SUSPENDED' ? <p>{b.locked}</p> : pendingRequestId ? <>
+        </> : status === 'SUSPENDED' ? <><p>{b.locked}</p><p>{business.suspensionReason}</p></> : pendingRequestId ? <>
           <h2><History/>{b.pending}</h2><p role="status">{b.submitted}</p><small>{pendingRequestId}</small>
         </> : <>
           <h2><LockKeyhole size={21}/>{b.evidence}</h2>

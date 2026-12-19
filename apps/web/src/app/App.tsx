@@ -1,3 +1,5 @@
+import { ReportCase } from '../features/admin/ReportCase'
+import { Reports } from '../features/admin/Reports'
 import { Dashboard } from '../features/admin/Dashboard'
 import { useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
@@ -64,6 +66,7 @@ export default function App() {
             <Route path="/applications/:id" element={<Receipt/>}/>
             <Route path="/updates" element={<Updates/>}/>
             <Route path="/owner/listings/:id/applicants" element={<Pipeline/>}/>
+            <Route path="/reports" element={<Reports/>}/>
             <Route path="/saved" element={<Saved/>}/>
           </Route>
           <Route element={<Workspace/>}>
@@ -74,7 +77,9 @@ export default function App() {
             <Route path="/owner/:id" element={<OwnerDetail/>}/>
             <Route path="/review/listings" element={<ModerationQueue/>}/>
             <Route path="/review/listings/:id" element={<Moderation/>}/>
-            <Route path='/review/dashboard' element={<Dashboard/>}/>
+            <Route path="/review/reports" element={<Reports staff/>}/>
+            <Route path="/review/reports/:id" element={<ReportCase/>}/>
+            <Route path="/review/dashboard" element={<Dashboard/>}/>
             <Route path="/review" element={<ReviewQueue/>}/>
             <Route path="/review/:id" element={<ReviewPage/>}/>
           </Route>

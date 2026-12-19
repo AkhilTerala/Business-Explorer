@@ -28,3 +28,11 @@
   .opsFilters, .opsStats.supply { grid-template-columns: repeat(2,minmax(0,1fr)) }
   .opsFilters label:first-child { grid-column: 1 / -1 }
 }
+.caseGrid { margin-top: 20px }
+.caseGrid .panel + .panel { margin-top: 18px }
+.caseGrid .privateNote { white-space: pre-wrap; padding: 12px; background: #f5f8f7; border-radius: 8px }
+.reviewCheck { display: flex; gap: 12px; align-items: center; margin: 20px 0; cursor: pointer }
+.reviewCheck input { flex-shrink: 0; width: 18px; height: 18px; accent-color: var(--green) }
+.reportForm { padding: 16px; margin-top: 12px; border: 1px solid var(--border); border-radius: 14px }
+.profileGrid aside .outline { display: flex; justify-content: flex-start; width: 100%; margin-top: 9px; padding: 10px 14px }
+@media (max-width: 850px) { .profileGrid aside .outline { grid-column: 1 / -1 } }

@@ -1,5 +1,7 @@
 # Mobile experience plan
 
+**Session 6.2.** Report a concern is available on public details and applicant receipts. Guests return to the form after sign-in. My reports shows the reference and finding without private review notes. An independent reviewer opens Reports from the dashboard, reads the case and earlier decisions, inspects the target and confirms the effect of any action. The owner explanation is separate from the private decision.
+
 **Session 6.1.** An administrator opens My profile → Admin dashboard, selects a month, locality and category, and follows the outstanding counts into either review queue. The month controls activity only. Empty cohorts and incomplete observation windows are labelled separately.
 
 **Session 5.4.** Accepted application details offer an unchecked confirmation appropriate to the category. The first participant sees a pending state. The second confirmation makes the dated result visible to both on refresh. Participants can leave the confirmation blank.

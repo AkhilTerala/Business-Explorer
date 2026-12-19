@@ -6,12 +6,13 @@ import { Resource, useWorkspace } from '../businesses/Workspace'
 import { useBusinessCopy } from '../businesses/copy'
 import { useListingCopy } from '../opportunities/copy'
 import { useAdminCopy } from './copy'
+import { useReportCopy } from './reportCopy'
 import './admin.css'
 
 type Snapshot = {
-  overview: { verifications: number; reviews: number; verified: number; seekers: number }
+  overview: { verifications: number; reviews: number; verified: number; seekers: number; openReports: number; oldestHours: number | null }
   activity: {
-    live: number; businesses: number; applications: number; unanswered: number; medianMinutes: number | null
+    reports: number; substantiated: number; live: number; businesses: number; applications: number; unanswered: number; medianMinutes: number | null
     jobs: number; partnerships: number; franchises: number; matchedIn30Days: number | null
   }
 }
@@ -29,6 +30,7 @@ export function Dashboard() {
   const { t, lang, area } = useLabels()
   const c = useAdminCopy()
   const b = useBusinessCopy()
+  const r = useReportCopy()
   const listings = useListingCopy()
   const [month, setMonth] = useState(currentMonth)
   const [locality, setLocality] = useState('')
@@ -93,8 +95,17 @@ export function Dashboard() {
         </section>
         <section className="panel">
           <h2>{c.pending}</h2><small>{c.global}</small>
+          <Link className="opsLink" to="/review/reports">{r.queue}<b>{o.openReports}</b><ArrowUpRight size={20}/></Link>
+          {o.oldestHours !== null && <small>{r.age} · {o.oldestHours}</small>}
           <Link className="opsLink" to="/review">{b.queue}<b>{o.verifications}</b><ArrowUpRight size={20}/></Link>
           <Link className="opsLink" to="/review/listings">{listings.queue}<b>{o.reviews}</b><ArrowUpRight size={20}/></Link>
+        </section>
+        <section className="panel">
+          <h2>{r.trust}</h2>
+          <dl className="opsStats supply">
+            <Stat label={r.filed} value={a.reports}/><Stat label={r.upheld} value={a.substantiated}/>
+            <Stat label={r.rate} value={a.live ? (100 * a.reports / a.live).toFixed(1) : '—'}/>
+          </dl>
         </section>
         <button className="outline" onClick={reload}><RefreshCw size={16}/>{c.refresh}</button>
       </>

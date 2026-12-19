@@ -1,5 +1,7 @@
 # EB engineering design
 
+**Session 6.2.** One transaction locks the report and, for enforcement, calls the existing listing or business service. The service locks the business before any listing, checks the target version and records the action before resolution. A stale target rolls back the entire operation. Suspension changes business standing while preserving listing statuses and application history. Existing access predicates immediately block discovery, applications and contact reveals.
+
 **Session 6.1.** The admin module reads aggregate projections from PostgreSQL in a read-only repeatable-read transaction. The dashboard uses the same session, role gate and public eligibility view as existing flows. No analytics service, exports, contact data or evidence are involved.
 
 ## Session 5 · Applications and candidate tracking

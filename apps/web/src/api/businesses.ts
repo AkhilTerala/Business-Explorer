@@ -5,6 +5,7 @@ export type ManagedBusiness = {
   id: string
   profile: Fields
   status: 'PENDING' | 'REJECTED' | 'VERIFIED' | 'SUSPENDED'
+  suspensionReason: string | null
   pendingRequestId: string | null
   version: number
   sample: boolean

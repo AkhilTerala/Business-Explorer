@@ -8,9 +8,9 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 class MetricsRepository {
-    record Overview(long verifications, long reviews, long verified, long seekers) {}
+    record Overview(long verifications, long reviews, long verified, long seekers, long openReports, Long oldestHours) {}
     record Activity(long live, long businesses, long applications, long unanswered, Double medianMinutes,
-                    long jobs, long partnerships, long franchises, Long matchedIn30Days) {}
+                    long jobs, long partnerships, long franchises, Long matchedIn30Days, long reports, long substantiated) {}
 
     private final JdbcClient db;
     MetricsRepository(JdbcClient db) { this.db = db; }
@@ -22,13 +22,18 @@ class MetricsRepository {
 
     Overview overview(UUID actor) {
         return db.sql("""
-            WITH mine AS (SELECT business_id FROM business_owner WHERE account_id=:actor)
+            WITH mine AS (SELECT business_id FROM business_owner WHERE account_id=:actor),
+                 inbox AS (SELECT r.created_at FROM report r LEFT JOIN opportunity o ON o.id=r.opportunity_id
+                    WHERE r.reporter_id<>:actor AND r.status='OPEN'
+                    AND coalesce(o.business_id,r.business_id) NOT IN (SELECT business_id FROM mine))
             SELECT (SELECT count(*) FROM verification_case WHERE status='PENDING'
                        AND business_id NOT IN (SELECT business_id FROM mine)) verifications,
                    (SELECT count(*) FROM opportunity WHERE status='PENDING'
                        AND business_id NOT IN (SELECT business_id FROM mine)) reviews,
                    (SELECT count(*) FROM business WHERE status='VERIFIED') verified,
-                   (SELECT count(*) FROM account_role WHERE role='SEEKER') seekers
+                   (SELECT count(*) FROM account_role WHERE role='SEEKER') seekers,
+                   (SELECT count(*) FROM inbox) open_reports,
+                   (SELECT floor(extract(epoch FROM statement_timestamp()-min(created_at))/3600)::bigint FROM inbox) oldest_hours
             """).param("actor",actor).query(Overview.class).single();
     }
 
@@ -51,6 +56,12 @@ class MetricsRepository {
                 FROM application a JOIN scope s ON s.id=a.opportunity_id
                 LEFT JOIN confirmed_outcome c ON a.id=c.application_id
                 WHERE a.submitted_at>=:startAt AND a.submitted_at<:endAt
+            ), complaints AS (
+                SELECT count(*) reports,count(*) FILTER (WHERE disposition='SUBSTANTIATED') substantiated
+                FROM report r LEFT JOIN business b ON b.id=r.business_id
+                WHERE r.created_at>=:startAt AND r.created_at<:endAt AND (
+                    EXISTS(SELECT 1 FROM scope WHERE id=r.opportunity_id)
+                    OR (b.id IS NOT NULL AND :type::text IS NULL AND (:area::uuid IS NULL OR b.locality_id=:area)))
             ), outcomes AS (
                 SELECT count(*) FILTER (WHERE type='JOB') jobs,
                        count(*) FILTER (WHERE type='PARTNERSHIP') partnerships,
@@ -59,7 +70,7 @@ class MetricsRepository {
                 JOIN scope s ON s.id=a.opportunity_id
                 WHERE c.confirmed_at>=:startAt AND c.confirmed_at<:endAt
             )
-            SELECT * FROM supply CROSS JOIN cohort CROSS JOIN outcomes
+            SELECT * FROM supply CROSS JOIN cohort CROSS JOIN outcomes CROSS JOIN complaints
             """).param("area",area).param("type",type==null ? null : type.name())
                 .param("startAt",start).param("endAt",end).query(Activity.class).single();
     }

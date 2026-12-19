@@ -1,8 +1,10 @@
 # PostgreSQL schema proposal
 
+**Session 6.2.** V13 stores a report against exactly one target, with a short title snapshot and a private narrative. Partial uniqueness prevents duplicate open reports. Decisions are final and version-checked. The owner receives a separate reason for closure or suspension. The report and enforcement audit events share a request_id and contain no narratives. The cases shown in the queue count exclude conflicts of interest. Reports per 100 divide filings in the selected period by current live listings. Type-specific counts omit business-only reports.
+
 **Session 6.1.** V12 indexes applications by submission time and opportunity. Dashboard reads join the public_listing and confirmed_outcome views separately to preserve confirmed results after a listing closes. Distinct businesses with live listings are counted once.
 
-**Session 5.4.** [V11](../apps/api/src/main/resources/db/migration/V11__outcome_confirmations.sql) adds append-only outcome_attestation rows. Unique application/party and application/actor pairs prevent double counting. The confirmed_outcome view returns one row per two-party confirmation and uses the later timestamp. It is an input to pilot metrics. Administrative corrections and reporting are pending.
+**Session 5.4.** [V11](../apps/api/src/main/resources/db/migration/V11__outcome_confirmations.sql) adds append-only outcome_attestation rows. Unique application/party and application/actor pairs prevent double counting. The confirmed_outcome view returns one row per two-party confirmation and uses the later timestamp. It is an input to pilot metrics. Session 6 adds reporting. Administrative corrections are pending.
 
 **Session 5.3.** [V10](../apps/api/src/main/resources/db/migration/V10__contact_consent.sql) adds append-only per-application contact permission events. The composite foreign key enforces the actual applicant. Sequence zero is implicit and ungranted. The greatest sequence determines the current grant. Each change and authorized owner disclosure is audited without copying the number.
 

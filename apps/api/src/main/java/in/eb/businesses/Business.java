@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record Business(UUID id, BusinessProfile profile, String status, boolean sample, Instant createdAt,
-                       long version, UUID pendingRequestId) {
+                       long version, UUID pendingRequestId, String suspensionReason) {
     public String etag() { return Versions.tag(id, version); }
 
     void requireEditable() {

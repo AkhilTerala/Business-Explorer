@@ -4,7 +4,8 @@ import { validate } from './openapi'
 
 test.use({ trace: 'off', viewport: { width: 375, height: 820 } })
 
-test('reviewer sees current supply and can filter the monthly dashboard', async ({ page }) => {
+test('reviewer sees current supply and can filter the monthly dashboard', async ({ page, browser }) => {
+  test.setTimeout(120000)
   await page.goto('/profile')
   await signIn(page, '98')
   const snapshot = page.waitForResponse(r => r.url().includes('/admin/metrics?'))
@@ -21,4 +22,37 @@ test('reviewer sees current supply and can filter the monthly dashboard', async 
   await page.getByLabel('Language').selectOption('te')
   await expect(page.getByRole('heading', { name: 'అడ్మిన్ డాష్‌బోర్డ్' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+
+  await page.getByLabel('భాష').selectOption('en')
+  const reporter = await browser.newPage()
+  try {
+    const suffix = String((Number(process.env.EB_TEST_SUFFIX || '88') + 99) % 100).padStart(2, '0')
+    await reporter.goto('/opportunities/30000000-0000-4000-8000-000000000001')
+    await reporter.getByRole('link', { name: 'Sign in to report' }).click()
+    await signIn(reporter, suffix, /\/opportunities\//)
+    await reporter.getByRole('combobox', { name: 'Choose a reason' }).selectOption('DEPOSIT')
+    await reporter.getByLabel('What happened?').fill('Fictional request for an advance')
+    const sent = reporter.waitForResponse(r => r.url().endsWith('/api/v1/reports'))
+    await reporter.getByRole('button', { name: 'Send report' }).click()
+    const receipt = await validate(await sent, '/reports', 'post')
+    await reporter.getByRole('link', { name: 'My reports' }).click()
+    await expect(reporter.getByText('Open', { exact: true })).toBeVisible()
+    const reports = page.waitForResponse(r => r.url().includes('/admin/reports?status=OPEN'))
+    await page.getByRole('link', { name: /^Reports/ }).click()
+    await validate(await reports, '/admin/reports', 'get')
+    await page.getByRole('link', { name: new RegExp(receipt.id.slice(0,8)) }).click()
+    await expect(page.getByText('Fictional request for an advance')).toBeVisible()
+    await page.getByRole('combobox', { name: 'Finding' }).selectOption('DISMISSED')
+    await page.getByLabel('Private decision notes').fill('Internal sample only')
+    await page.getByRole('checkbox', { name: /I reviewed/ }).check()
+    const resolved = page.waitForResponse(r => r.url().endsWith('/resolve'))
+    await page.getByRole('button', { name: 'Resolve report' }).click()
+    await validate(await resolved, '/admin/reports/{id}/resolve', 'post')
+    await expect(page.getByText(/Audit reference/)).toBeVisible()
+    const mine = await validate(await reporter.request.get('/api/v1/me/reports'), '/me/reports', 'get')
+    expect(mine.items[0].status).toBe('RESOLVED')
+    expect(JSON.stringify(mine)).not.toContain('Internal sample only')
+    await reporter.reload()
+    await expect(reporter.getByText('Not substantiated')).toBeVisible()
+  } finally { await reporter.close() }
 })

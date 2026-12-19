@@ -1,10 +1,132 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.10.0
+  version: 1.11.0
 servers:
   - url: /api/v1
 paths:
+  /reports:
+    post:
+      operationId: reportConcern
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Complaint' }
+      responses:
+        '201':
+          description: ReportReceipt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportReceipt' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/reports:
+    get:
+      operationId: myReports
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200':
+          description: ReportPage
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportPage' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/reports:
+    get:
+      operationId: reportQueue
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+        - { name: status, in: query, schema: { type: string, enum: [OPEN, RESOLVED], default: OPEN } }
+        - { name: targetId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: ReportPage
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportPage' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/reports/{id}:
+    get:
+      operationId: inspectReport
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: ReportCase
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportCase' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/reports/{id}/resolve:
+    post:
+      operationId: resolveReport
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/csrf'
+        - $ref: '#/components/parameters/version'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReportDecision' }
+      responses:
+        '200':
+          description: ReportCase
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportCase' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/businesses/{id}:
+    get:
+      operationId: inspectBusiness
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: ManagedBusiness
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedBusiness' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/businesses/{id}/suspend:
+    post:
+      operationId: suspendBusiness
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/csrf'
+        - $ref: '#/components/parameters/version'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Suspension' }
+      responses:
+        '200':
+          description: ManagedBusiness
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedBusiness' }
+        default: { $ref: '#/components/responses/Problem' }
   /admin/metrics:
     get:
       operationId: dashboard
@@ -897,6 +1019,70 @@ components:
                     field: { type: string }
                     code: { type: string }
   schemas:
+    ReportReason: { type: string, enum: [DEPOSIT, MISLEADING, ABUSE, OTHER] }
+    Complaint:
+      type: object
+      additionalProperties: false
+      required: [targetType, targetId, reason, description]
+      properties:
+        targetType: { type: string, enum: [BUSINESS, OPPORTUNITY] }
+        targetId: { type: string, format: uuid }
+        reason: { $ref: '#/components/schemas/ReportReason' }
+        description: { type: string, maxLength: 1000 }
+    ReportReceipt:
+      type: object
+      additionalProperties: false
+      required: [id, targetType, targetId, targetName, reason, createdAt, status, disposition]
+      properties:
+        id: { type: string, format: uuid }
+        targetType: { type: string, enum: [BUSINESS, OPPORTUNITY] }
+        targetId: { type: string, format: uuid }
+        targetName: { type: string }
+        createdAt: { type: string, format: date-time }
+        reason: { $ref: '#/components/schemas/ReportReason' }
+        status: { type: string, enum: [OPEN, RESOLVED] }
+        disposition: { enum: [null, SUBSTANTIATED, DISMISSED] }
+    ReportPage:
+      type: object
+      required: [items, nextCursor]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ReportReceipt' } }
+        nextCursor: { type: [string, 'null'] }
+    ReportCase:
+      type: object
+      additionalProperties: false
+      required: [report, businessId, description, version, resolution, action, resolvedAt, auditReference]
+      properties:
+        report: { $ref: '#/components/schemas/ReportReceipt' }
+        businessId: { type: string, format: uuid }
+        description: { type: string }
+        version: { type: integer }
+        resolution: { type: [string, 'null'] }
+        action: { enum: [null, NONE, CLOSE_LISTING, SUSPEND_BUSINESS] }
+        resolvedAt: { type: [string, 'null'], format: date-time }
+        auditReference: { type: [string, 'null'], format: uuid }
+    ReportDecision:
+      type: object
+      additionalProperties: false
+      required: [disposition, action, reason]
+      properties:
+        disposition: { enum: [SUBSTANTIATED, DISMISSED] }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+        action: { enum: [NONE, CLOSE_LISTING, SUSPEND_BUSINESS] }
+        ownerReason: { type: string, minLength: 1, maxLength: 500 }
+        targetTag: { type: string, maxLength: 100 }
+      if: { properties: { action: { const: NONE } } }
+      then: { not: { anyOf: [{ required: [targetTag] }, { required: [ownerReason] }] } }
+      else:
+        required: [targetTag, ownerReason]
+        properties: { disposition: { const: SUBSTANTIATED } }
+    Suspension:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 500 }
     Count: { type: integer, minimum: 0 }
     Metrics:
       type: object
@@ -906,16 +1092,18 @@ components:
         overview:
           type: object
           additionalProperties: false
-          required: [verifications, reviews, verified, seekers]
+          required: [verifications, reviews, verified, seekers, openReports, oldestHours]
           properties:
             verifications: { $ref: '#/components/schemas/Count' }
             reviews: { $ref: '#/components/schemas/Count' }
             verified: { $ref: '#/components/schemas/Count' }
+            openReports: { $ref: '#/components/schemas/Count' }
+            oldestHours: { type: [integer, 'null'] }
             seekers: { $ref: '#/components/schemas/Count' }
         activity:
           type: object
           additionalProperties: false
-          required: [live, businesses, applications, unanswered, medianMinutes, jobs, partnerships, franchises, matchedIn30Days]
+          required: [live, businesses, applications, unanswered, medianMinutes, jobs, partnerships, franchises, matchedIn30Days, reports, substantiated]
           properties:
             live: { $ref: '#/components/schemas/Count' }
             businesses: { $ref: '#/components/schemas/Count' }
@@ -925,6 +1113,8 @@ components:
             jobs: { $ref: '#/components/schemas/Count' }
             partnerships: { $ref: '#/components/schemas/Count' }
             franchises: { $ref: '#/components/schemas/Count' }
+            reports: { $ref: '#/components/schemas/Count' }
+            substantiated: { $ref: '#/components/schemas/Count' }
             matchedIn30Days: { type: [integer, 'null'], minimum: 0 }
     Outcome:
       type: object
@@ -1129,6 +1319,7 @@ components:
         sample: { type: boolean }
         version: { type: integer, minimum: 0 }
         createdAt: { type: string, format: date-time }
+        suspensionReason: { type: [string, 'null'], maxLength: 500 }
         pendingRequestId: { type: [string, 'null'], format: uuid }
     ReviewStatus: { type: string, enum: [PENDING, APPROVED, REJECTED] }
     Review:

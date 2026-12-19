@@ -79,11 +79,17 @@ class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/api/v1/applications/*/contact-consent").hasRole("SEEKER")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/applications/*/contact-consent").hasRole("SEEKER")
                 .requestMatchers(HttpMethod.PUT, "/api/v1/applications/*/outcome-confirmations/me").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/v1/reports").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/v1/me/reports").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/v1/admin/reports", "/api/v1/admin/reports/*",
+                        "/api/v1/admin/businesses/*").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/v1/admin/reports/*/resolve",
+                        "/api/v1/admin/businesses/*/suspend").hasRole("ADMIN")
                 .anyRequest().denyAll();
             })
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint((req, res, ex) -> Problems.denied(res,
-                    req.getRequestURI().matches("/api/v1/(me(/.*)?|session|businesses(/.*)?|opportunities/.*|applications/.*|admin/(metrics|evidence|verification-requests|opportunities)(/.*)?)") ? 401 : 403))
+                    req.getRequestURI().matches("/api/v1/(me(/.*)?|session|businesses(/.*)?|opportunities/.*|applications/.*|reports|admin/(reports|businesses|metrics|evidence|verification-requests|opportunities)(/.*)?)") ? 401 : 403))
                 .accessDeniedHandler((req, res, ex) -> Problems.denied(res, 403)))
             .build();
     }

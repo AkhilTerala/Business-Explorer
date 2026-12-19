@@ -10,7 +10,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Service
 @Transactional
-class ListingService {
+public class ListingService {
     private final BusinessService businesses;
     private final ListingRepository listings;
     private final Audit audit;
@@ -119,6 +119,14 @@ class ListingService {
     }
 
     ManagedListing close(UUID actor, UUID id, String tag, String reason, boolean moderator) {
+        return close(actor,id,tag,reason,moderator,UUID.randomUUID());
+    }
+
+    public void closeReported(UUID actor, UUID id, String tag, String reason, UUID requestId) {
+        close(actor,id,tag,reason,true,requestId);
+    }
+
+    private ManagedListing close(UUID actor, UUID id, String tag, String reason, boolean moderator, UUID requestId) {
         var business = listings.businessFor(id);
         if (moderator) {
             businesses.lockForReview(business);
@@ -129,7 +137,7 @@ class ListingService {
         var item = listings.get(id, true);
         Versions.require(tag, item.tag());
         listings.close(id, reason.strip());
-        audit.record(actor, moderator ? "MODERATOR_CLOSED" : "OWNER_CLOSED", "OPPORTUNITY", id, "PUBLISHED", "CLOSED");
+        audit.record(actor, moderator ? "MODERATOR_CLOSED" : "OWNER_CLOSED", "OPPORTUNITY", id, "PUBLISHED", "CLOSED", requestId);
         return listings.get(id, false);
     }
 }

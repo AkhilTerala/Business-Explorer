@@ -1,3 +1,4 @@
+import { ReportButton } from '../admin/Reports'
 import { ArrowLeft, ArrowUpRight, MapPin, ShieldCheck } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { type Business, type Listing, type Profile, useRead } from '../../api/client'
@@ -57,6 +58,7 @@ export function Detail() {
           <dt>{t.closes}</dt><dd>{date(item.expiresAt)}</dd>
         </dl>
         <p className="note">{item.type === 'JOB' ? t.safety : t.intro}</p>
+        <ReportButton id={item.id} title={item.title}/>
       </article>
       <aside className="panel">
         <BrandIcon business={business}/>
@@ -83,6 +85,7 @@ export function BusinessPage() {
       <BrandIcon business={business}/><h1>{business.name}</h1>
       <div className="meta"><MapPin size={16}/>{area(locality)} · {business.category}</div>
       <p>{description}</p><Trust business={business}/>
+      <ReportButton business id={business.id} title={business.name}/>
     </section>
     <h2 className="results">{t.listings}</h2>
     <div className="grid"><Feed profile key={business.id} query={'businessId=' + business.id}/></div>

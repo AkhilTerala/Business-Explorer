@@ -1,3 +1,4 @@
+import { ReportButton } from '../admin/Reports'
 import { Outcome } from './Outcome'
 import { Contact } from './Contact'
 import { useState } from 'react'
@@ -132,6 +133,7 @@ function ReceiptBody({ data, reload }: { data: Versioned<Detail>; reload: () => 
             <>{action(status === 'SUBMITTED' ? 'SHORTLISTED' : 'ACCEPTED')}{action('REJECTED')}</>}</div>)}
         {data.value.outcome && <Outcome item={item} outcome={data.value.outcome} reload={reload}/>}
         <Contact detail={data.value} reload={reload}/>
+        {applicant && <ReportButton id={item.opportunityId} title={item.title}/>}
       </section>
       <section className="panel businessAction">
         <h2><Clock3 size={19}/>{c.history}</h2>

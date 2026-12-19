@@ -66,4 +66,17 @@ public class BusinessService {
         businesses.standing(id, next);
         audit.record(actor, "VERIFICATION_DECIDED", "BUSINESS", id, "PENDING", next);
     }
+
+    Business inspect(UUID id, UUID actor) { return businesses.independent(id,actor); }
+
+    public Business suspend(UUID id, UUID actor, String tag, String reason, UUID requestId) {
+        inspect(id,actor);
+        businesses.lock(id);
+        var business=inspect(id,actor);
+        Versions.require(tag,business.etag());
+        if (!"VERIFIED".equals(business.status())) throw new ApiProblem(409,"BUSINESS_LOCKED");
+        businesses.suspend(id,reason.strip());
+        audit.record(actor,"BUSINESS_SUSPENDED","BUSINESS",id,"VERIFIED","SUSPENDED",requestId);
+        return inspect(id,actor);
+    }
 }

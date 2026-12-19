@@ -7,6 +7,7 @@ import type { Fields, ManagedBusiness, Review } from '../../api/businesses'
 import { useLabels } from '../../locales/labels'
 import { useSession } from '../identity/SessionContext'
 import { useCopy } from '../identity/copy'
+import { useAdminCopy } from '../admin/copy'
 import { useBusinessCopy } from './copy'
 import './businesses.css'
 
@@ -21,14 +22,16 @@ export function Workspace() {
   const places = useRead<Page<Locality>>('/localities')
   const { pathname } = useLocation()
   const review = pathname.startsWith('/review')
-  const home = review ? '/review' : '/owner'
+  const admin = useAdminCopy()
+  const dashboard = review && pathname !== '/review/dashboard' && !/^\/review\/[a-f0-9-]{36}$/.test(pathname)
+  const home = dashboard ? '/review/dashboard' : review ? '/review' : '/owner'
   if (failed || places.error) return <div role="alert" className="state">{b.error}
     <button onClick={() => { refresh(); places.retry() }}>{t.retry}</button></div>
   if (!session || !places.data) return <div role="status" className="state">{t.loading}</div>
   if (!session.user) return <Navigate replace to="/sign-in" state={{ from: pathname }}/>
   const top = pathname === home || pathname === '/review/dashboard'
   return <div className="wrap account businessSpace" key={session.user.id + pathname}>
-    <Link className="back" to={top ? '/profile' : home}><ArrowLeft size={18}/>{top ? c.profile : review ? b.queue : b.mine}</Link>
+    <Link className="back" to={top ? '/profile' : home}><ArrowLeft size={18}/>{top ? c.profile : dashboard ? admin.title : review ? b.queue : b.mine}</Link>
     {review && !session.user.roles.includes('ADMIN') ? <p role="alert">{b.unavailable}</p> :
       <Outlet context={{ session, places: places.data.items } satisfies Context}/>}
   </div>
