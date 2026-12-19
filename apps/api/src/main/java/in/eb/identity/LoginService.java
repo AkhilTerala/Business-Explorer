@@ -60,6 +60,7 @@ class LoginService {
         }
         challenges.finish(id);
         UUID account = challenges.resolveAccount(challenge.phone(), challenge.encryptedPhone());
+        if (!challenges.maySignIn(account,id)) throw new Rejected(false);
         sessions.revoke(session);
         return sessions.create(account);
     }

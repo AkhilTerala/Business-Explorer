@@ -1,3 +1,4 @@
+import { Accounts, AccountPage, AuditPage } from '../features/admin/Accounts'
 import { ReportCase } from '../features/admin/ReportCase'
 import { Reports } from '../features/admin/Reports'
 import { Dashboard } from '../features/admin/Dashboard'
@@ -79,6 +80,9 @@ export default function App() {
             <Route path="/review/listings/:id" element={<Moderation/>}/>
             <Route path="/review/reports" element={<Reports staff/>}/>
             <Route path="/review/reports/:id" element={<ReportCase/>}/>
+            <Route path="/review/accounts" element={<Accounts/>}/>
+            <Route path="/review/accounts/:id" element={<AccountPage/>}/>
+            <Route path="/review/audit" element={<AuditPage/>}/>
             <Route path="/review/dashboard" element={<Dashboard/>}/>
             <Route path="/review" element={<ReviewQueue/>}/>
             <Route path="/review/:id" element={<ReviewPage/>}/>

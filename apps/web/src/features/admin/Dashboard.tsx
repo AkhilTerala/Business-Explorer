@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, RefreshCw, ShieldCheck } from 'lucide-react'
+import { ArrowUpRight, RefreshCw, ShieldCheck, History, Users } from 'lucide-react'
 import { useLabels } from '../../locales/labels'
 import { Resource, useWorkspace } from '../businesses/Workspace'
 import { useBusinessCopy } from '../businesses/copy'
 import { useListingCopy } from '../opportunities/copy'
 import { useAdminCopy } from './copy'
 import { useReportCopy } from './reportCopy'
+import { useAccessCopy } from './accessCopy'
 import './admin.css'
 
 type Snapshot = {
@@ -31,6 +32,7 @@ export function Dashboard() {
   const c = useAdminCopy()
   const b = useBusinessCopy()
   const r = useReportCopy()
+  const access = useAccessCopy()
   const listings = useListingCopy()
   const [month, setMonth] = useState(currentMonth)
   const [locality, setLocality] = useState('')
@@ -46,6 +48,10 @@ export function Dashboard() {
       <h1>{c.title}</h1>
       {session.deliveryMode === 'LOCAL' && <small><ShieldCheck size={16}/>{c.sample}</small>}
     </div>
+    <nav className="staffLinks" aria-label={c.title}>
+      <Link className="outline" to="/review/accounts"><Users size={18}/>{access.directory}</Link>
+      <Link className="outline" to="/review/audit"><History size={18}/>{access.audit}</Link>
+    </nav>
     <div className="opsFilters">
       <label className="field">{c.month}<input type="month" min="2000-01" max={currentMonth()} value={month}
         onChange={e => { if (e.target.value && e.target.validity.valid && /^\d{4}-(0[1-9]|1[0-2])$/.test(e.target.value)) setMonth(e.target.value) }}/></label>
@@ -91,7 +97,7 @@ export function Dashboard() {
             <Stat label={c.live} value={a.live}/><Stat label={c.active} value={a.businesses}/>
             <Stat label={c.verified} value={o.verified}/><Stat label={c.seekers} value={o.seekers}/>
           </dl>
-          <small>{c.global} · {c.verified}, {c.seekers}</small>
+          <small>{c.totals}</small>
         </section>
         <section className="panel">
           <h2>{c.pending}</h2><small>{c.global}</small>
@@ -102,7 +108,7 @@ export function Dashboard() {
         </section>
         <section className="panel">
           <h2>{r.trust}</h2>
-          <dl className="opsStats supply">
+          <dl className="opsStats trust">
             <Stat label={r.filed} value={a.reports}/><Stat label={r.upheld} value={a.substantiated}/>
             <Stat label={r.rate} value={a.live ? (100 * a.reports / a.live).toFixed(1) : '—'}/>
           </dl>

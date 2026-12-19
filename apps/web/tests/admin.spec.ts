@@ -4,7 +4,7 @@ import { validate } from './openapi'
 
 test.use({ trace: 'off', viewport: { width: 375, height: 820 } })
 
-test('reviewer sees current supply and can filter the monthly dashboard', async ({ page, browser }) => {
+test('reviewer filters the dashboard, handles a report, checks the audit and manages account access', async ({ page, browser }) => {
   test.setTimeout(120000)
   await page.goto('/profile')
   await signIn(page, '98')
@@ -54,5 +54,33 @@ test('reviewer sees current supply and can filter the monthly dashboard', async 
     expect(JSON.stringify(mine)).not.toContain('Internal sample only')
     await reporter.reload()
     await expect(reporter.getByText('Not substantiated')).toBeVisible()
+
+    await page.getByRole('link', { name: /Audit reference/ }).click()
+    await expect(page.getByText('Report dismissed')).toBeVisible()
+    await expect(page.getByText('Internal sample only')).toHaveCount(0)
+    await page.getByRole('link', { name: 'Admin dashboard' }).click()
+    await page.getByRole('link', { name: 'User accounts' }).click()
+    const { id } = await (await reporter.request.get('/api/v1/me')).json()
+    const found = page.waitForResponse(r => r.url().includes('accountId=' + id))
+    await page.getByLabel('Account ID').fill(id)
+    await page.getByRole('button', { name: 'Search' }).click()
+    await validate(await found, '/admin/accounts', 'get')
+    const detail = page.waitForResponse(r => r.url().endsWith('/admin/accounts/' + id))
+    await page.getByRole('link', { name: new RegExp(id) }).click()
+    await validate(await detail, '/admin/accounts/{id}', 'get')
+    for (const [reason, label, event] of [['SPAM','Suspend account','Account suspended'],
+        ['REVIEW_CLEARED','Restore access','Access restored']]) {
+      await page.getByRole('combobox', { name: 'Reason' }).selectOption(reason)
+      await page.getByRole('checkbox', { name: /I checked/ }).check()
+      const changed = page.waitForResponse(r => r.url().endsWith('/status-changes'))
+      await page.getByRole('button', { name: label }).click()
+      await validate(await changed, '/admin/accounts/{id}/status-changes', 'post')
+      await expect(page.getByText(event, { exact: true })).toBeVisible()
+      expect((await reporter.request.get('/api/v1/me')).status()).toBe(401)
+    }
+    const history = await validate(await page.request.get('/api/v1/admin/audit-events?subjectId=' + id),
+      '/admin/audit-events', 'get')
+    expect(history.items.map((item: { reasonCode: string }) => item.reasonCode)).toEqual(['REVIEW_CLEARED','SPAM'])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   } finally { await reporter.close() }
 })

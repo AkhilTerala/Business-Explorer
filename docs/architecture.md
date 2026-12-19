@@ -1,5 +1,7 @@
 # EB engineering design
 
+**Session 6.3.** The admin access service checks a versioned non-staff account before each decision. Session verification serializes with access changes on the account row. See the [identity decision](decisions/001-local-identity.md) for sign-in and restoration rules. The audit read model includes only selected staff actions, with no general access to the underlying log.
+
 **Session 6.2.** One transaction locks the report and, for enforcement, calls the existing listing or business service. The service locks the business before any listing, checks the target version and records the action before resolution. A stale target rolls back the entire operation. Suspension changes business standing while preserving listing statuses and application history. Existing access predicates immediately block discovery, applications and contact reveals.
 
 **Session 6.1.** The admin module reads aggregate projections from PostgreSQL in a read-only repeatable-read transaction. The dashboard uses the same session, role gate and public eligibility view as existing flows. No analytics service, exports, contact data or evidence are involved.

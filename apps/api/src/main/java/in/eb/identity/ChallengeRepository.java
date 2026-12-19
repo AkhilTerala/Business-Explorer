@@ -81,6 +81,14 @@ class ChallengeRepository {
         return account;
     }
 
+    // Hold the account lock through session creation. Restoring access requires a fresh challenge.
+    boolean maySignIn(UUID account, UUID challenge) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            SELECT a.status='ACTIVE' AND (a.access_changed_at IS NULL OR c.created_at>a.access_changed_at)
+            FROM account a CROSS JOIN otp_challenge c WHERE a.id=? AND c.id=? FOR SHARE OF a
+            """,Boolean.class,account,challenge));
+    }
+
     @Scheduled(fixedDelay = 60000)
     @Transactional
     public void purge() {

@@ -1,6 +1,7 @@
 import { useLabels } from '../../locales/labels'
 
 const en = {
+  totals: 'Verified business and registered seeker totals cover all localities and opportunity types.',
   title: 'Admin dashboard', now: 'Marketplace now', pending: 'Awaiting review', month: 'Month (IST)',
   seekers: 'Registered seekers', verified: 'Verified businesses', live: 'Live listings', active: 'Businesses with live listings',
   confirmed: 'Confirmed outcomes', hint: 'Counted when both parties confirm, using India time.',
@@ -11,6 +12,7 @@ const en = {
   breakdown: 'Outcomes by opportunity type', global: 'Across all localities and opportunity types',
 }
 const te: typeof en = {
+  totals: 'ధృవీకరించిన వ్యాపారాలు, నమోదైన అభ్యర్థుల సంఖ్యలో అన్ని ప్రాంతాలు, అన్ని రకాల అవకాశాలు ఉంటాయి.',
   title: 'అడ్మిన్ డాష్‌బోర్డ్', now: 'ప్రస్తుత మార్కెట్', pending: 'సమీక్ష కోసం', month: 'నెల (భారత కాలమానం)',
   seekers: 'నమోదైన అభ్యర్థులు', verified: 'ధృవీకరించిన వ్యాపారాలు', live: 'ప్రస్తుత అవకాశాలు', active: 'అవకాశాలున్న వ్యాపారాలు',
   confirmed: 'ధృవీకరించిన ఫలితాలు', hint: 'ఇద్దరూ నిర్ధారించిన తేదీని భారత కాలమానం ప్రకారం లెక్కిస్తాం.',

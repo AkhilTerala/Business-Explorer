@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 6 · 18 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 6 · 19 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -53,6 +53,10 @@ Rebuild and restart the API using the same two secrets after pulling each checkp
 
 **6.2 · Reports and enforcement.** V13 adds private reports and suspension reasons. Sign in with a fictional seeker, open a listing or business and choose **Report a concern**. Use **My profile → My reports** to check its status. In a separate browser session sign in as **98**, open **Admin dashboard → Reports** and review the case. To leave the sample supply intact, use a listing you created for enforcement tests. Closure is permanent and suspension hides every listing for that business. No reinstatement flow is enabled.
 
+**6.3 · Account access and decision history.** V14 adds access-change timestamps and audit reason codes. Open a separate session as a fictional user and copy the account ID from **My profile**. As **98**, select **Admin dashboard → User accounts**, search that ID, review the consequences and choose a reason. Suspending signs the account out on all devices. After **Restore access**, request a fresh test code. Account actions leave business verification and listings unchanged. Staff accounts cannot be changed here. Open **Decision history** to check a decision or follow a resolved report’s audit reference to see related actions.
+
+To update from a previous session, stop the API before rebuilding. Reuse the database password and identity key you already set. If your host port is 5433, set `export EB_DB_PORT=5433` in the Bash session for Compose, Maven and the API. Run the same build and startup steps below without regenerating secrets. Flyway applies V12–V14 in order.
+
 ### Run locally
 
 Use a full JDK 21, Maven 3.9, Docker Compose v2, Node 24 and npm. Run these commands in Bash from the repository root. Generate a password **once** for the local database and keep it in your local secret manager for later starts. The named volume retains the original password. Also generate a separate 32-byte Base64 identity key once per database. Restore the same two values on subsequent starts. Changing the key breaks phone lookup and decryption. Back it up separately from the database. For an existing Session 1 database, reuse its password and generate only the identity key.
@@ -86,7 +90,7 @@ npx playwright install chromium
 npm test
 ```
 
-The identity and owner tests use demo suffixes 87–96 by default. The applicant tests use 97 and the three reviewer tests use 98. Run the suite on a fresh database or wait ten minutes between full runs. Changing EB_TEST_SUFFIX rotates ordinary fixture identities only. The reviewer and owner suffixes stay fixed. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
+The identity and owner tests use demo suffixes 86–96 by default. The applicant tests use 97 and the three reviewer tests use 98. Run the suite on a fresh database or wait ten minutes between full runs. Changing EB_TEST_SUFFIX rotates ordinary fixture identities only. The reviewer and owner suffixes stay fixed. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
 
 With a compatible installed Chromium, skip the browser installation and set `CHROMIUM_PATH` to its executable. The GitHub Actions workflow runs these checks on a fresh database. Playwright uses six items per page and expects twelve live fixtures. Their deadlines are relative to first migration. After they expire, use a new Compose project name with `docker compose -p eb-fresh -f infra/compose.yml up -d --wait` and an unused `EB_DB_PORT` to get fresh fixtures without deleting old data.
 

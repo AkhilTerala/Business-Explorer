@@ -1,5 +1,7 @@
 # EB — Explore Business | Product requirements
 
+**Session 6.3.** The local reviewer can inspect non-staff account IDs, creation dates, access status and active ownership. A reason is required to suspend or restore access. Business standing is independent. Staff roles are outside the directory. The decision history includes administrative actions only. Real enforcement and appeals require an approved operations policy.
+
 **Session 6.2.** F11. Signed-in users can report a public opportunity or verified business. An applicant can report a former listing from a receipt. Each user may have one open case per target. Reviewers cannot adjudicate their own reports or reports concerning businesses they owned. The synthetic demo supports a reasoned dismissal or substantiation, permanent listing closure and suspension of a verified business. Restoration policy and appeals require operational review.
 
 **Session 6.1.** F12–F13. The reviewer dashboard measures confirmed outcomes by type, active supply, verification and moderation queues, unanswered share and median first decision. A full 30-day observation window after the cohort closes is required to display its match rate. No paid conversion tracking is enabled.

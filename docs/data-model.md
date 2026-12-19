@@ -1,5 +1,7 @@
 # PostgreSQL schema proposal
 
+**Session 6.3.** V14 adds the last access change time on account and a restricted reason_code on audit_event. One transaction locks the non-staff account, checks its version, changes standing, revokes sessions on suspension and appends a decision. Status and timeline indexes cover the two ordered feeds. A request ID joins a report resolution to its enforcement event.
+
 **Session 6.2.** V13 stores a report against exactly one target, with a short title snapshot and a private narrative. Partial uniqueness prevents duplicate open reports. Decisions are final and version-checked. The owner receives a separate reason for closure or suspension. The report and enforcement audit events share a request_id and contain no narratives. The cases shown in the queue count exclude conflicts of interest. Reports per 100 divide filings in the selected period by current live listings. Type-specific counts omit business-only reports.
 
 **Session 6.1.** V12 indexes applications by submission time and opportunity. Dashboard reads join the public_listing and confirmed_outcome views separately to preserve confirmed results after a listing closes. Distinct businesses with live listings are counted once.

@@ -21,7 +21,9 @@ export function SignIn() {
   const resume = (intent === 'report' && from !== '/') || (intent === 'save' || intent === 'apply') && from.startsWith('/opportunities/')
   const personal = /^\/(saved|reports|updates|applications(?:\/[a-f0-9-]{36})?|owner\/listings\/[a-f0-9-]{36}\/applicants)(?:\?status=[A-Z]+)?$/
   const workspace = /^\/(owner|review)(?:\/(new|[a-f0-9-]{36}(?:\/new)?|listings(?:\/[a-f0-9-]{36})?))?$/
-  const afterLogin = resume ? from : typeof destination === 'string' && (personal.test(destination) || workspace.test(destination) || /^\/review\/(dashboard|reports(?:\/[a-f0-9-]{36})?)$/.test(destination))
+  const administration = /^\/review\/(dashboard|audit|(?:reports|accounts)(?:\/[a-f0-9-]{36})?)$/
+  const afterLogin = resume ? from : typeof destination === 'string' &&
+    (personal.test(destination) || workspace.test(destination) || administration.test(destination))
     ? destination : '/profile'
   return <div className="wrap account">
     <Link className="back" to={from}><ArrowLeft size={18}/>{t.back}</Link>

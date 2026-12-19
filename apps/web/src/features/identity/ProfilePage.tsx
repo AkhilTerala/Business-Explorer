@@ -1,10 +1,10 @@
 import { useAdminCopy } from '../admin/copy'
 import { useReportCopy } from '../admin/reportCopy'
-import { Flag, LayoutDashboard } from 'lucide-react'
+import { useAccessCopy } from '../admin/accessCopy'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useApplications } from '../applications/copy'
-import { Bell, ClipboardList, Bookmark, ArrowLeft, ArrowRight, CheckCircle2, FlaskConical, LockKeyhole, LogOut, UserRound, Store, FileCheck2 } from 'lucide-react'
+import { Flag, LayoutDashboard, Bell, ClipboardList, Bookmark, ArrowLeft, ArrowRight, CheckCircle2, FlaskConical, LockKeyhole, LogOut, UserRound, Store, FileCheck2 } from 'lucide-react'
 import { useRead, type Language, type Locality, type Page } from '../../api/client'
 import { AccountError, accountRequest, type Profile, type Session, type User, type Versioned } from '../../api/identity'
 import { useLabels } from '../../locales/labels'
@@ -32,6 +32,7 @@ function AccountPanel({ session, user }: { session: Session; user: User }) {
   const applications = useApplications()
   const listings = useListingCopy()
   const admin = useAdminCopy()
+  const access = useAccessCopy()
   const reports = useReportCopy()
   const { refresh, signedOut } = useSession()
   const from = useReturnLink()
@@ -81,9 +82,10 @@ function AccountPanel({ session, user }: { session: Session; user: User }) {
         <Link className="outline" to="/updates"><Bell size={17}/>{applications.updates}</Link>
         <Link className="outline" to="/reports"><Flag size={17}/>{reports.mine}</Link>
         <Link className="outline" to="/owner"><Store size={17}/>{b.mine}</Link>
-        {user.roles.includes('ADMIN') && <Link className="outline" to='/review/dashboard'><LayoutDashboard size={17}/>{admin.title}</Link>}
+        {user.roles.includes('ADMIN') && <Link className="outline" to="/review/dashboard"><LayoutDashboard size={17}/>{admin.title}</Link>}
         {user.roles.includes('ADMIN') && <Link className="outline" to="/review"><FileCheck2 size={17}/>{b.queue}</Link>}
         {user.roles.includes('ADMIN') && <Link className="outline" to="/review/listings"><FileCheck2 size={17}/>{listings.queue}</Link>}
+        <small className="accountRef">{access.id} · {user.id}</small>
         <p className="privacy"><LockKeyhole size={17}/>{c.personal}</p>
         {session.deliveryMode === 'LOCAL' && <div className="demo"><b><FlaskConical size={16}/>{c.local}</b>{c.demo}</div>}
         <button className="outline" onClick={signOut} disabled={leaving}><LogOut size={17}/>{c.signOut}</button>

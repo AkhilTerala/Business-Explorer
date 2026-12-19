@@ -1,10 +1,79 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.11.0
+  version: 1.12.0
 servers:
   - url: /api/v1
 paths:
+  /admin/accounts:
+    get:
+      operationId: listAccounts
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+        - { name: status, in: query, schema: { type: string, enum: [ACTIVE, SUSPENDED], default: ACTIVE } }
+        - { name: accountId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: AccountPage
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountPage' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/accounts/{id}:
+    get:
+      operationId: readAccount
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: AccountEntry
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountEntry' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/accounts/{id}/status-changes:
+    post:
+      operationId: changeAccountAccess
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/csrf'
+        - $ref: '#/components/parameters/version'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountChange' }
+      responses:
+        '200':
+          description: AccountEntry
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountEntry' }
+        default: { $ref: '#/components/responses/Problem' }
+  /admin/audit-events:
+    get:
+      operationId: moderationHistory
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+        - { name: requestId, in: query, schema: { type: string, format: uuid } }
+        - { name: subjectId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: DecisionPage
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DecisionPage' }
+        default: { $ref: '#/components/responses/Problem' }
   /reports:
     post:
       operationId: reportConcern
@@ -1019,6 +1088,54 @@ components:
                     field: { type: string }
                     code: { type: string }
   schemas:
+    AccountEntry:
+      type: object
+      required: [id, status, createdAt, owner, version]
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [ACTIVE, SUSPENDED] }
+        createdAt: { type: string, format: date-time }
+        owner: { type: boolean }
+        version: { type: integer, minimum: 0 }
+    AccountPage:
+      type: object
+      required: [items, nextCursor]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AccountEntry' } }
+        nextCursor: { type: [string, 'null'] }
+    AccountChange:
+      type: object
+      required: [status, reason]
+      additionalProperties: false
+      properties:
+        status: { type: string, enum: [ACTIVE, SUSPENDED] }
+        reason: { type: string, enum: [FRAUD, HARASSMENT, SPAM, REVIEW_CLEARED] }
+      if: { properties: { status: { const: ACTIVE } } }
+      then: { properties: { reason: { const: REVIEW_CLEARED } } }
+      else: { properties: { reason: { enum: [FRAUD, HARASSMENT, SPAM] } } }
+    DecisionPage:
+      type: object
+      required: [items, nextCursor]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/StaffDecision' } }
+        nextCursor: { type: [string, 'null'] }
+    StaffDecision:
+      type: object
+      required: [id, requestId, actorId, occurredAt, action, subjectId, fromStatus, toStatus, reasonCode]
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        requestId: { type: string, format: uuid }
+        actorId: { type: string, format: uuid }
+        occurredAt: { type: string, format: date-time }
+        action: { enum: [REQUEST_DECIDED, LISTING_REVIEWED, MODERATOR_CLOSED, BUSINESS_SUSPENDED, REPORT_DISMISSED, REPORT_SUBSTANTIATED, ACCOUNT_SUSPENDED, ACCOUNT_RESTORED] }
+        subjectId: { type: string, format: uuid }
+        fromStatus: { type: string }
+        toStatus: { type: string }
+        reasonCode: { enum: [null, FRAUD, HARASSMENT, SPAM, REVIEW_CLEARED] }
     ReportReason: { type: string, enum: [DEPOSIT, MISLEADING, ABUSE, OTHER] }
     Complaint:
       type: object

@@ -36,7 +36,7 @@ export function ReportCase() {
                 {r.disposition ? <>
                   <h2 role="status">{c.RESOLVED} · {c[r.disposition]}</h2>
                   <p>{item.action && c[item.action]} · {item.resolvedAt && date(item.resolvedAt)}</p>
-                  <p>{item.resolution}</p><small>{c.audit} · {item.auditReference}</small>
+                  <p>{item.resolution}</p><Link to={'/review/audit?requestId=' + item.auditReference}>{c.audit} · {item.auditReference}</Link>
                 </> : <Decision record={record} business={business} listing={listing} reload={reload}/>}
               </section>
               {!r.disposition && <section className="panel directory">

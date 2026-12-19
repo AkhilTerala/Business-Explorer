@@ -1,15 +1,18 @@
 .operations { display: grid; gap: 18px; grid-template-columns: minmax(0,1fr); font-variant-numeric: tabular-nums }
 .opsHeading, .opsHeading small, .opsLink, .outcomes dl div { display: flex; align-items: center; gap: 10px }
+.staffLinks { display: flex; flex-wrap: wrap; gap: 12px }
+.staffLinks .outline { margin: 0 }
 .opsHeading { flex-wrap: wrap; justify-content: space-between }
 .opsHeading h1 { font-size: clamp(1.75rem,4vw,2.4rem) }
 .opsHeading small { display: flex; color: var(--green) }
 .opsGrid, .opsFilters, .opsStats { display: grid; gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr)) }
 .opsFilters { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px }
-.operations .field, .operations h2 { margin: 0 }
+.operations .opsFilters .field, .operations h2 { margin: 0 }
 .operations h2 { font-size: 1.2rem; letter-spacing: -.025em }
 .operations .panel, .outcomes { padding: clamp(18px,3vw,28px); border-radius: 18px }
 .outcomes { background: #103e36; color: white }
 .outcomes strong { font-size: 2.9rem }
+.outcomes dl { grid-template-columns: minmax(0,1fr); gap: 10px; margin: 18px 0 }
 .outcomes dd { color: white; margin-left: auto; font-weight: 700 }
 .outcomes dt::before { content: ''; display: inline-block; margin-right: 9px; width: 9px; height: 9px; border-radius: 50% }
 .outcomes p { color: #c3ded6; font-size: .9rem }
@@ -20,13 +23,19 @@
 .opsStats dt { color: var(--muted); font-size: .93rem }
 .opsStats dd { margin: 4px 0 0; color: var(--ink); font-weight: 700; font-size: 1.3rem }
 .opsStats.supply { grid-template-columns: repeat(4,minmax(0,1fr)) }
+.opsStats.trust { grid-template-columns: repeat(3,minmax(0,1fr)) }
 .opsLink { padding: 14px 0; border-bottom: 1px solid var(--border) }
 .opsLink b { margin-left: auto; background: var(--mint); border-radius: 16px; padding: 2px 12px }
 .operations > button { justify-self: start }
 @media (max-width: 720px) {
   .opsGrid { grid-template-columns: minmax(0,1fr) }
-  .opsFilters, .opsStats.supply { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .opsFilters, .opsStats.trust, .opsStats.supply { grid-template-columns: repeat(2,minmax(0,1fr)) }
   .opsFilters label:first-child { grid-column: 1 / -1 }
+}
+@media (max-width: 460px) {
+  .opsFilters { grid-template-columns: minmax(0,1fr) }
+  .staffLinks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .staffLinks .outline { text-align: center; padding: 8px; font-size: .89rem }
 }
 .caseGrid { margin-top: 20px }
 .caseGrid .panel + .panel { margin-top: 18px }
@@ -34,5 +43,8 @@
 .reviewCheck { display: flex; gap: 12px; align-items: center; margin: 20px 0; cursor: pointer }
 .reviewCheck input { flex-shrink: 0; width: 18px; height: 18px; accent-color: var(--green) }
 .reportForm { padding: 16px; margin-top: 12px; border: 1px solid var(--border); border-radius: 14px }
-.profileGrid aside .outline { display: flex; justify-content: flex-start; width: 100%; margin-top: 9px; padding: 10px 14px }
-@media (max-width: 850px) { .profileGrid aside .outline { grid-column: 1 / -1 } }
+.profileGrid aside a.outline { display: flex; justify-content: flex-start; width: 100%; margin-top: 9px; padding: 10px 14px }
+@media (max-width: 850px) { .profileGrid aside a.outline { grid-column: 1 / -1 } }
+.lookup { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 22px }
+.lookup .field { flex: 1 1 300px }
+.accountRef { display: block; margin-top: 18px; color: var(--muted); user-select: all; grid-column: 1 / -1 }
