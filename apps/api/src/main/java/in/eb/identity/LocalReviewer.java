@@ -23,13 +23,27 @@ class LocalReviewer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        var id = demoAccount("98");
+        // Reuse the original synthetic reviewer as a key check before seeding any accounts.
+        String reviewer = "+12025550198";
+        boolean mismatch = Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS (SELECT 1 FROM account_role WHERE role='ADMIN')
+               AND NOT EXISTS (
+                   SELECT 1 FROM account_role r JOIN account_contact c USING (account_id)
+                   WHERE r.role='ADMIN' AND c.phone_digest=?
+               )
+            """, Boolean.class, keys.phoneDigest(reviewer)));
+        if (mismatch) {
+            throw new IllegalStateException("EB_IDENTITY_KEY does not match the local reviewer. "
+                    + "Restore the original key for this database or use a separate fresh database.");
+        }
+
+        var id = demoAccount(reviewer);
         if (db.update("INSERT INTO account_role VALUES (?, 'ADMIN') ON CONFLICT DO NOTHING", id) == 1) {
             db.update("INSERT INTO audit_event(action,subject_type,subject_id) VALUES ('LOCAL_REVIEWER_GRANTED','ACCOUNT',?)", id);
         }
 
         // Only the original synthetic fixtures lack authors and publication records.
-        var owner = demoAccount("97");
+        var owner = demoAccount("+12025550197");
         db.update("INSERT INTO account_role VALUES (?, 'OWNER') ON CONFLICT DO NOTHING", owner);
         db.update("""
             INSERT INTO business_owner(business_id,account_id)
@@ -48,8 +62,7 @@ class LocalReviewer implements ApplicationRunner {
             """,owner,id);
     }
 
-    private java.util.UUID demoAccount(String suffix) {
-        String phone = "+120255501" + suffix;
+    private java.util.UUID demoAccount(String phone) {
         byte[] digest = keys.phoneDigest(phone);
         return accounts.resolveAccount(digest, keys.encrypt(phone, digest));
     }

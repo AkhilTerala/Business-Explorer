@@ -8,3 +8,5 @@ playwright-report/
 .idea/
 *.iml
 *.log
+!/.env.example
+/.eb-local.sock

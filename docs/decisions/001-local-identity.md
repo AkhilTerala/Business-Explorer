@@ -17,3 +17,7 @@ Before a real pilot, select and verify an SMS provider, design reliable delivery
 An independent administrative session can change access for a non-staff account with an explicit reason. The server revokes all current sessions on suspension. A new challenge must be issued after restoration. Successful code verification holds a shared account lock until the session is created. A concurrent suspension either blocks issuance or revokes the newly created session. A blocked verification consumes the challenge and returns the same failure as an invalid code.
 
 This keeps membership, businesses, listings and submitted applications intact. An operator must independently review any business or listing that needs enforcement. The demo does not delegate staff privileges or establish production redress policy.
+
+## 21 December 2026 · Local credentials
+
+A checkout can persist its database project, ports, password and identity key in a private, ignored `.env.local`. Fresh setup creates a distinct Compose project and generates new credentials. Importing the original local database requires the original credentials. A local database with an administrator must recognize the synthetic reviewer using the supplied identity key before the account seeder runs. This guards against accidentally creating a second demo identity after changing keys. It provides no key recovery or rotation capability.

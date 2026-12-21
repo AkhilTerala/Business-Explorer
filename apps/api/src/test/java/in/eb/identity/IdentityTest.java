@@ -3,8 +3,22 @@ package in.eb.identity;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 class IdentityTest extends AccountHttpTest {
+    @Test
+    void rejectsAChangedLocalKeyBeforeCreatingDuplicateDemoAccounts(
+            @Autowired ChallengeRepository accounts, @Autowired LocalReviewer reviewer) {
+        int count = jdbc.queryForObject("SELECT count(*) FROM account", Integer.class);
+        reviewer.run(null);
+        byte[] otherKey = new byte[32];
+        new java.security.SecureRandom().nextBytes(otherKey);
+        var wrong = new IdentityKeys(Base64.getEncoder().encodeToString(otherKey));
+        var error = assertThrows(IllegalStateException.class, () -> new LocalReviewer(wrong, accounts, jdbc).run(null));
+        assertTrue(error.getMessage().contains("EB_IDENTITY_KEY"));
+        assertEquals(count, jdbc.queryForObject("SELECT count(*) FROM account", Integer.class));
+    }
+
     @Test
     void rotatesTokensAndRevokesStaleSessions() throws Exception {
         var guest = start();

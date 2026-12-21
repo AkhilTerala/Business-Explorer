@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 7 · 21 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 7.3 · 21 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -61,9 +61,25 @@ Rebuild and restart the API using the same two secrets after pulling each checkp
 
 **7.2 · Compare localities.** Choose **Miyapur** in the search box and search **baris**. The area buttons show how many matches are in each locality. Select **KPHB** to include its two matches, or choose **All localities** to drop the area filter. Use the top selector for a single area. Multiple selections survive sharing, filtering and opening a listing. Remove a pay or investment filter with its × button.
 
-To update from a previous session, stop the API before rebuilding. Reuse the database password and identity key you already set. If your host port is 5433, set `export EB_DB_PORT=5433` in the Bash session for Compose, Maven and the API. Run the same build and startup steps below without regenerating secrets. Flyway applies V12–V15 in order.
-
 ### Run locally
+
+**7.3 · Persistent local configuration.** Use Bash on macOS or Linux, Node 24, npm, JDK 21, Maven 3.9 and a running Docker engine with Compose v2. Run commands from the repository root. Use fictional data only. Stop manually started EB web and API processes first.
+
+Choose **one** setup command for this checkout.
+
+| Situation | Command |
+| --- | --- |
+| First installation | `bash infra/setup-local.sh` |
+| Keep the original `eb-local` Compose database | `bash infra/setup-local.sh --existing` |
+| Lost the old key or want separate sample data | `bash infra/setup-local.sh --fresh` |
+
+Existing mode needs the original `EB_DB_PASSWORD` and `EB_IDENTITY_KEY`. It uses exported values or prompts privately for missing ones and detects the original container’s published port. Only use it with the original local demo database. If an existing reviewer’s key does not match, local startup stops before seeding demo accounts. Restore the original key to regain access.
+
+Fresh mode generates a password and 32-byte Base64 identity key for a distinct Compose project. It leaves all older volumes intact and cannot recover old accounts. Setup prefers ports 5433 (database), 8090 (API) and 3000 (web) and checks for free alternatives. Inspect [.env.example](.env.example) for the supported names. Keep values unquoted on separate lines.
+
+Back up the private, Git-ignored `.env.local` in a secure location. Never paste or commit it. Repeating setup preserves it. To switch databases, first stop EB and move that file to a secure backup outside the repository, then choose another setup mode. Restore the corresponding file to switch back.
+
+#### Manual startup without the launcher
 
 Use a full JDK 21, Maven 3.9, Docker Compose v2, Node 24 and npm. Run these commands in Bash from the repository root. Generate a password **once** for the local database and keep it in your local secret manager for later starts. The named volume retains the original password. Also generate a separate 32-byte Base64 identity key once per database. Restore the same two values on subsequent starts. Changing the key breaks phone lookup and decryption. Back it up separately from the database. For an existing Session 1 database, reuse its password and generate only the identity key.
 
