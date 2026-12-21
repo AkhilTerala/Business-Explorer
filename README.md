@@ -87,7 +87,25 @@ Open [Explore](http://localhost:3000/). Vite proxies `/api` to Spring on port 80
 
 ### Verify
 
-`clean verify` above includes the cursor unit test and real PostgreSQL HTTP integration tests. The latter create and remove only their own randomly named schema. With the local API running, run the browser and OpenAPI suites against fresh fixtures. Playwright starts Vite if needed.
+**Build the API in isolation.** From the repository root, use Bash, a full JDK 21, Maven 3.9, OpenSSL and a running local Docker engine. Stop the API before rebuilding its JAR.
+
+```bash
+bash infra/verify-api.sh
+```
+
+This is the same command CI uses for the API. It runs `mvn clean verify` with PostgreSQL 17 on a free loopback port. The script generates a password for this run and stops its temporary container on exit. It leaves the Compose database and your shell settings alone. The resulting JAR is in `apps/api/target`. To run the application afterwards, follow **Run locally** with the original database password, identity key and host port.
+
+**Diagnose startup failures.** If Maven reports `ApplicationContext failure threshold (1) exceeded` or a `JdbcTemplate` error during cleanup, read the first failure before running another clean build. For a discovery test failure, inspect the report from the repository root.
+
+```bash
+grep -m 8 'Caused by:' apps/api/target/surefire-reports/in.eb.discovery.DiscoveryTest.txt
+```
+
+For connection errors, compare `docker compose -f infra/compose.yml port db 5432` with `EB_DB_PORT` in the terminal running Maven. A supplied `EB_DB_URL` overrides that port. For authentication errors, restore the original `EB_DB_PASSWORD` for the existing volume. Generating a new value does not update the stored password.
+
+**Use an existing development database.** The direct Maven command in **Run locally** uses your configured PostgreSQL instance. Both build methods include the unit and HTTP integration tests. The integration tests create and remove only their own randomly named schema.
+
+**Run browser and API contract tests.** Start the local API with fresh fixtures. Playwright starts Vite if needed.
 
 ```bash
 curl -fsS 'http://localhost:8090/api/v1/opportunities?type=JOB&q=cafe&limit=1'
