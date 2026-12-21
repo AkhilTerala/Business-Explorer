@@ -72,6 +72,8 @@ h2 { font-size: 1.45rem; letter-spacing: -.035em; line-height: 1.3; font-weight:
 .sample { display: none; font-size: .77rem; color: #52615d; gap: 5px; padding: 4px 9px; border: 1px solid #dbe5e0; border-radius: 7px }
 .explore:has([data-sample=true]) .sample { display: inline-flex }
 .sort { font-size: .9rem; color: var(--muted); margin-left: auto; font-weight: 550 }
+label.sort { color: var(--ink); max-width: 100%; min-width: 0 }
+.sort select { min-height: 44px; font-weight: 650; padding-inline: 4px }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px; padding-bottom: 25px }
 .card, .panel, dialog {
   border: 1px solid var(--border); background: white; border-radius: 18px;
@@ -156,7 +158,7 @@ html:lang(te) .hero .wrap > :is(h1,p) { max-width: 60% }
   .who { font-size: .88rem }
   .badge { font-size: .72rem; padding: 4px 8px }
   .detail { grid-template-columns: 1fr }
-  .sort { display: none }
+  span.sort { display: none }
 }
 @media (max-width: 720px) {
   .bar { min-height: 64px; gap: 8px; justify-content: space-between }

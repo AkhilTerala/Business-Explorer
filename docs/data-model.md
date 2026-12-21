@@ -1,5 +1,7 @@
 # PostgreSQL schema proposal
 
+**Session 7.1.** [V15](../apps/api/src/main/resources/db/migration/V15__discovery_search.sql) builds an AND query from quoted, normalized lexemes. The discovery_listing view extends public_listing with title and metadata vectors computed on read. Business or locality changes do not require a backfill. Review snapshots and saved listing references stay unchanged.
+
 **Session 6.3.** V14 adds the last access change time on account and a restricted reason_code on audit_event. One transaction locks the non-staff account, checks its version, changes standing, revokes sessions on suspension and appends a decision. Status and timeline indexes cover the two ordered feeds. A request ID joins a report resolution to its enforcement event.
 
 **Session 6.2.** V13 stores a report against exactly one target, with a short title snapshot and a private narrative. Partial uniqueness prevents duplicate open reports. Decisions are final and version-checked. The owner receives a separate reason for closure or suspension. The report and enforcement audit events share a request_id and contain no narratives. The cases shown in the queue count exclude conflicts of interest. Reports per 100 divide filings in the selected period by current live listings. Type-specific counts omit business-only reports.

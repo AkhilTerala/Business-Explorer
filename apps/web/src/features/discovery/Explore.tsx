@@ -52,6 +52,7 @@ export function Explore() {
       if (value) next.set(key, value)
       else next.delete(key)
     }
+    if (!next.has('q')) next.delete('sort')
     setParams(next)
   }
   return <>
@@ -89,7 +90,18 @@ export function Explore() {
         <h2>{query ? t.results : t.latest}</h2>
         {query && <Link to="/">{t.reset}</Link>}
         <span className="sample"><FlaskConical size={14}/>{t.samples}</span>
-        <span className="sort"><ArrowDownWideNarrow size={17}/>{t.newest}</span>
+        {params.get('q')?.trim() ? <label className="sort">
+          <ArrowDownWideNarrow size={17}/>
+          <select aria-label={t.sortBy} value={params.get('sort') ?? 'NEWEST'} onChange={e => {
+            const next = new URLSearchParams(params)
+            if (e.currentTarget.value === 'NEWEST') next.delete('sort')
+            else next.set('sort', e.currentTarget.value)
+            setParams(next)
+          }}>
+            <option value="NEWEST">{t.newest}</option>
+            <option value="RELEVANCE">{t.bestMatch}</option>
+          </select>
+        </label> : <span className="sort"><ArrowDownWideNarrow size={17}/>{t.newest}</span>}
       </div>
       <div className="grid" aria-live="polite"><Feed key={query} query={query}/></div>
     </section>

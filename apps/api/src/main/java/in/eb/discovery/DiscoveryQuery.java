@@ -9,7 +9,7 @@ import java.text.Normalizer;
 import java.util.UUID;
 
 record DiscoveryQuery(UUID localityId, Type type, UUID businessId,
-                      @Size(max = 100) @Pattern(regexp = "[^\\p{Cc}]*") String q,
+                      @Size(max = 100) @Pattern(regexp = "[^\\p{Cc}]*") String q, Sort sort,
                       @Pattern(regexp = "en|te") String contentLanguage,
                       Employment employmentType, Period payPeriod,
                       @PositiveOrZero @Max(MAX_AMOUNT) Long minPayPaise,
@@ -19,12 +19,16 @@ record DiscoveryQuery(UUID localityId, Type type, UUID businessId,
                       @Min(1) @Max(50) Integer limit, String cursor) {
     static final long MAX_AMOUNT = 9007199254740991L;
 
+    enum Sort { NEWEST, RELEVANCE }
+
     DiscoveryQuery {
         q = q == null ? "" : Normalizer.normalize(q.strip(), Normalizer.Form.NFC);
+        if (sort == null) sort = Sort.NEWEST;
         if (limit == null) limit = 20;
     }
 
     void validateTerms() {
+        if (sort == Sort.RELEVANCE && q.isEmpty()) throw ApiProblem.invalid("sort");
         boolean hasPay = minPayPaise != null || maxPayPaise != null;
         boolean hasInvestment = minInvestmentPaise != null || maxInvestmentPaise != null;
         if (employmentType != null && type != Type.JOB) throw ApiProblem.invalid("employmentType");
@@ -39,8 +43,8 @@ record DiscoveryQuery(UUID localityId, Type type, UUID businessId,
     Long min() { return type == Type.JOB ? minPayPaise : minInvestmentPaise; }
     Long max() { return type == Type.JOB ? maxPayPaise : maxInvestmentPaise; }
 
-    String binding() {
-        return "newest-v1|" + localityId + "|" + type + "|" + businessId + "|" + contentLanguage
+    String binding(int priority) {
+        return "discovery-v2|" + sort + "|" + priority + "|" + localityId + "|" + type + "|" + businessId + "|" + contentLanguage
                 + "|" + employmentType + "|" + payPeriod + "|" + min() + "|" + max() + "|" + q;
     }
 }

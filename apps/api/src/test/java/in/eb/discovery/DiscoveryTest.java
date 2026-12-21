@@ -69,8 +69,39 @@ class DiscoveryTest {
     }
 
     @Test
+    void prefixesMatchAcrossPublicFieldsAndPreserveTelugu() throws Exception {
+        for (String query : List.of("copp%20train", "Caf%C3%A9%20plan%20KPH", "baris%20super")) {
+            assertEquals(JOB, get(FEED + "?q=" + query, 200).at("/items/0/id").asString());
+        }
+        assertEquals("Bakery Assistant", get(FEED + "?q=food%20hyg", 200).at("/items/0/title").asString());
+        assertEquals(3, get(FEED + "?q=కూకట్‌పల్లి", 200).get("items").size());
+        assertEquals(1, get(FEED + "?q=సహాయ", 200).get("items").size());
+        assertEquals(1, get(FEED + "?q=weekday%20work", 200).get("items").size());
+        assertEquals(0, get(FEED + "?q=%21%26%7C%2A", 200).get("items").size());
+        assertEquals(0, get(FEED + "?q=barista%7Cmechanic", 200).get("items").size());
+        assertEquals(0, get(FEED + "?q=copp%20Miyapur", 200).get("items").size());
+    }
+
+    @Test
+    void rankedSearchPagesAcrossTiersAndBindsCursorToQueryAndOrder() throws Exception {
+        String path = FEED + "?q=barista&limit=1";
+        var newest = get(path, 200);
+        assertEquals(JOB, newest.at("/items/0/id").asString());
+        var best = get(path + "&sort=RELEVANCE", 200);
+        assertEquals("Part-time Barista", best.at("/items/0/title").asString());
+        String token = best.get("nextCursor").asString();
+        var rest = get(path + "&sort=RELEVANCE&cursor=" + token, 200);
+        assertEquals(JOB, rest.at("/items/0/id").asString());
+        assertTrue(rest.get("nextCursor").isNull());
+        get(path + "&cursor=" + token, 400);
+        get(path + "&sort=RELEVANCE&cursor=1" + token.substring(1), 400);
+        get(FEED + "?q=bar&sort=RELEVANCE&cursor=" + token, 400);
+        get(path + "&sort=RELEVANCE&cursor=" + newest.get("nextCursor").asString(), 400);
+    }
+
+    @Test
     void validatesAndFiltersTypedTerms() throws Exception {
-        for (String query : List.of("type=JOB&minPayPaise=1", "type=JOB&minInvestmentPaise=0",
+        for (String query : List.of("sort=RELEVANCE", "sort=OTHER", "type=JOB&minPayPaise=1", "type=JOB&minInvestmentPaise=0",
                 "employmentType=FULL_TIME", "limit=51", "limit=0", "type=OTHER", "localityId=bad",
                 "type=FRANCHISE&maxInvestmentPaise=0&minInvestmentPaise=1", "q=" + "a".repeat(101))) {
             assertTrue(get(FEED + "?" + query, 422).has("fieldErrors"));
@@ -106,6 +137,7 @@ class DiscoveryTest {
                 get("/businesses/" + CAFE, 404);
                 get(FEED + "/" + JOB, 404);
                 assertEquals(0, get(FEED + "?businessId=" + CAFE, 200).get("items").size());
+                assertEquals(0, get(FEED + "?q=copp&sort=RELEVANCE", 200).get("items").size());
             }
             jdbc.update("UPDATE business SET status='VERIFIED' WHERE id=?::uuid", CAFE);
             for (String status : List.of("DRAFT", "PENDING", "CLOSED", "EXPIRED", "PUBLISHED")) {

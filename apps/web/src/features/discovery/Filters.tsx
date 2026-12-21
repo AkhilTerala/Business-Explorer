@@ -5,7 +5,7 @@ import { useLabels } from '../../locales/labels'
 
 export function baseParams(params: URLSearchParams) {
   const next = new URLSearchParams()
-  for (const key of ['q', 'localityId']) {
+  for (const key of ['q', 'localityId', 'sort']) {
     const value = params.get(key)
     if (value) next.set(key, value)
   }
@@ -20,7 +20,7 @@ export function Filters() {
   const { t } = useLabels()
   const job = type === 'JOB'
   const suffix = job ? 'PayPaise' : 'InvestmentPaise'
-  const count = [...params.keys()].filter(k => !['q','localityId','type'].includes(k)).length
+  const count = [...params.keys()].filter(k => !['q','localityId','type','sort'].includes(k)).length
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)

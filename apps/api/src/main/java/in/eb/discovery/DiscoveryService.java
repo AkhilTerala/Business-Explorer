@@ -1,11 +1,14 @@
 package in.eb.discovery;
 
 import in.eb.Cursor;
+import in.eb.discovery.SearchRepository.Hit;
 import in.eb.ApiProblem;
 
 import static in.eb.discovery.Views.*;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,26 +17,43 @@ import org.springframework.transaction.annotation.Transactional;
 class DiscoveryService {
     private final DiscoveryRepository repository;
     private final Cursor cursor;
+    private final SearchRepository searches;
 
-    DiscoveryService(DiscoveryRepository repository, Cursor cursor) {
+    DiscoveryService(DiscoveryRepository repository, Cursor cursor, SearchRepository searches) {
         this.repository = repository;
         this.cursor = cursor;
+        this.searches = searches;
     }
 
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     Page<Listing> search(DiscoveryQuery query) {
         query.validateTerms();
-        var after = cursor.decode(query.cursor(), query.binding());
-        var rows = repository.search(query.localityId(), query.businessId(),
-                Objects.toString(query.type(), null), query.contentLanguage(),
-                Objects.toString(query.employmentType(), null), Objects.toString(query.payPeriod(), null),
-                query.min(), query.max(), query.q(), after == null ? null : after.time(),
-                after == null ? null : after.id(), query.limit() + 1);
-        String next = null;
-        if (rows.size() > query.limit()) {
-            var last = rows.get(query.limit() - 1);
-            next = cursor.encode(new Cursor.Position(last.publishedAt, last.id), query.binding());
+        var hits = searches.search(query, decode(query));
+        String next = hits.size() > query.limit() ? encode(hits.get(query.limit() - 1), query) : null;
+        var ids = hits.stream().limit(query.limit()).map(Hit::id).toList();
+        // Load the public DTOs in one batch. A deadline can pass between statements.
+        var listings = repository.findAllById(ids).stream()
+                .collect(Collectors.toMap(row -> row.id, PublicListing::toListing));
+        return new Page<>(ids.stream().map(listings::get).filter(Objects::nonNull).toList(), next);
+    }
+
+    private String encode(Hit hit, DiscoveryQuery query) {
+        var position = new Cursor.Position(hit.publishedAt(), hit.id());
+        String prefix = hit.priority() == 0 ? "" : Integer.toString(hit.priority());
+        return prefix + cursor.encode(position, query.binding(hit.priority()));
+    }
+
+    private Hit decode(DiscoveryQuery query) {
+        String token = query.cursor();
+        if (token == null) return null;
+        int priority = 0;
+        if (query.sort() == DiscoveryQuery.Sort.RELEVANCE) {
+            if (!token.matches("[1-3][A-Za-z0-9_-]{80}")) throw new ApiProblem(400, "INVALID_CURSOR");
+            priority = token.charAt(0) - '0';
+            token = token.substring(1);
         }
-        return new Page<>(rows.stream().limit(query.limit()).map(PublicListing::toListing).toList(), next);
+        var position = cursor.decode(token, query.binding(priority));
+        return new Hit(position.id(), position.time(), priority);
     }
 
     Listing detail(UUID id) {

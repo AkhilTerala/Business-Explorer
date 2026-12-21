@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 6 · 19 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 7 · 21 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -55,7 +55,11 @@ Rebuild and restart the API using the same two secrets after pulling each checkp
 
 **6.3 · Account access and decision history.** V14 adds access-change timestamps and audit reason codes. Open a separate session as a fictional user and copy the account ID from **My profile**. As **98**, select **Admin dashboard → User accounts**, search that ID, review the consequences and choose a reason. Suspending signs the account out on all devices. After **Restore access**, request a fresh test code. Account actions leave business verification and listings unchanged. Staff accounts cannot be changed here. Open **Decision history** to check a decision or follow a resolved report’s audit reference to see related actions.
 
-To update from a previous session, stop the API before rebuilding. Reuse the database password and identity key you already set. If your host port is 5433, set `export EB_DB_PORT=5433` in the Bash session for Compose, Maven and the API. Run the same build and startup steps below without regenerating secrets. Flyway applies V12–V14 in order.
+## Session 7 · Search and locality discovery
+
+**7.1 · Keyword search.** With the local samples, search for **baris**. Newest first shows Café Shift Supervisor because the role calls for barista training. Choose **Best match** to see Part-time Barista first. Try **crust hyg** to combine a business with a skill, or **సహాయ** to find a Telugu title. The selected order travels with a shared search link.
+
+To update from a previous session, stop the API before rebuilding. Reuse the database password and identity key you already set. If your host port is 5433, set `export EB_DB_PORT=5433` in the Bash session for Compose, Maven and the API. Run the same build and startup steps below without regenerating secrets. Flyway applies V12–V15 in order.
 
 ### Run locally
 

@@ -6,6 +6,8 @@ test.use({ trace: 'off' })
 test('public HTTP responses match the versioned OpenAPI schemas', async ({ request }) => {
   const cases = [
     ['/opportunities', '?limit=50', 200],
+    ['/opportunities', '?q=baris&sort=RELEVANCE&limit=1', 200],
+    ['/opportunities', '?sort=RELEVANCE', 422],
     ['/opportunities', '?cursor=broken', 400],
     ['/opportunities', '?type=JOB&minPayPaise=10', 422],
     ['/localities', '', 200],

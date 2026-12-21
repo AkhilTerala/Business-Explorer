@@ -1,5 +1,7 @@
 # Mobile experience plan
 
+**Session 7.1.** A keyword search exposes Newest first and Best match in both languages. A category change or detail round trip keeps the committed order. Clearing the keywords restores newest order. Business profiles still show the newest listings first.
+
 **Session 6.3.** Admin dashboard → User accounts filters by status and exact account ID. The ID is available on the user’s own profile. A reviewer checks the full ID, chooses the reason, confirms the consequences and sees the new status and account history. Decision history supports an exact audit reference. A resolved report links directly to its related decisions.
 
 **Session 6.2.** Report a concern is available on public details and applicant receipts. Guests return to the form after sign-in. My reports shows the reference and finding without private review notes. An independent reviewer opens Reports from the dashboard, reads the case and earlier decisions, inspects the target and confirms the effect of any action. The owner explanation is separate from the private decision.
