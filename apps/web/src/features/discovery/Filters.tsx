@@ -6,8 +6,7 @@ import { useLabels } from '../../locales/labels'
 export function baseParams(params: URLSearchParams) {
   const next = new URLSearchParams()
   for (const key of ['q', 'localityId', 'sort']) {
-    const value = params.get(key)
-    if (value) next.set(key, value)
+    for (const value of params.getAll(key)) if (value) next.append(key, value)
   }
   return next
 }
@@ -85,4 +84,37 @@ export function Filters() {
       </form>
     </dialog>
   </>
+}
+
+export function ActiveFilters() {
+  const [params, setParams] = useSearchParams()
+  const { t, lang } = useLabels()
+  const filters: { label: string; fields: string[] }[] = []
+  const language = params.get('contentLanguage')
+  if (language) filters.push({ label: language === 'te' ? 'తెలుగు' : 'English', fields: ['contentLanguage'] })
+  for (const key of ['FULL_TIME', 'PART_TIME', 'DAILY_WAGE'] as const) {
+    if (params.get('employmentType') === key) filters.push({ label: t[key], fields: ['employmentType'] })
+  }
+  const period = (['MONTH', 'WEEK', 'DAY', 'HOUR'] as const).find(key => key === params.get('payPeriod'))
+  const job = params.get('type') === 'JOB'
+  const suffix = job ? 'PayPaise' : 'InvestmentPaise'
+  const amounts = ['min' + suffix, 'max' + suffix]
+  const format = new Intl.NumberFormat(lang + '-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 })
+  if (period || amounts.some(key => params.has(key))) {
+    const parts = [job ? t.pay : params.get('type') === 'PARTNERSHIP' ? t.capital : t.investment]
+    amounts.forEach((key, i) => {
+      if (params.has(key)) parts.push((i ? '≤ ' : '≥ ') + format.format(Number(params.get(key)) / 100))
+    })
+    if (period) parts.push('/ ' + t[period])
+    filters.push({ label: parts.join(' '), fields: ['payPeriod', ...amounts] })
+  }
+  if (!filters.length) return null
+  return <div className="activeFilters">
+    {filters.map(({ label, fields }) => <button key={fields[0]} aria-label={t.removeFilter + ' · ' + label}
+      onClick={() => {
+        const next = new URLSearchParams(params)
+        fields.forEach(key => next.delete(key))
+        setParams(next)
+      }}>{label}<X size={16} aria-hidden="true"/></button>)}
+  </div>
 }

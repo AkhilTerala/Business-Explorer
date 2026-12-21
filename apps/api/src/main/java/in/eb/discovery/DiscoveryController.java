@@ -15,7 +15,7 @@ class DiscoveryController {
     }
 
     @GetMapping("/opportunities")
-    Page<Listing> search(@Valid @ModelAttribute DiscoveryQuery query) {
+    SearchPage search(@Valid @ModelAttribute DiscoveryQuery query) {
         return service.search(query);
     }
 

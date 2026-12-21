@@ -8,6 +8,8 @@ export type Money = { minPaise: number; maxPaise: number }
 export type Employment = 'PART_TIME' | 'FULL_TIME' | 'DAILY_WAGE'
 export type Period = 'MONTH' | 'DAY' | 'WEEK' | 'HOUR'
 export type Page<T> = { items: T[]; nextCursor: string | null }
+export type LocalityCount = { localityId: string; count: number }
+export type SearchPage = Page<Listing> & { total: number; localityCounts: LocalityCount[] }
 export type Listing = {
   id: string
   title: string

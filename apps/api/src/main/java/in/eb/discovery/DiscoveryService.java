@@ -26,15 +26,22 @@ class DiscoveryService {
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    Page<Listing> search(DiscoveryQuery query) {
+    SearchPage search(DiscoveryQuery query) {
         query.validateTerms();
-        var hits = searches.search(query, decode(query));
+        var after = decode(query);
+        var counts = searches.counts(query);
+        var selected = counts.stream().filter(c -> query.localityId().isEmpty()
+                || query.localityId().contains(c.localityId())).toList();
+        if (selected.size() < query.localityId().size()) throw ApiProblem.invalid("localityId");
+        long total = selected.stream().mapToLong(LocalityCount::count).sum();
+        var hits = searches.search(query, after, selected.stream().map(LocalityCount::localityId).toList());
         String next = hits.size() > query.limit() ? encode(hits.get(query.limit() - 1), query) : null;
         var ids = hits.stream().limit(query.limit()).map(Hit::id).toList();
         // Load the public DTOs in one batch. A deadline can pass between statements.
         var listings = repository.findAllById(ids).stream()
                 .collect(Collectors.toMap(row -> row.id, PublicListing::toListing));
-        return new Page<>(ids.stream().map(listings::get).filter(Objects::nonNull).toList(), next);
+        var items = ids.stream().map(listings::get).filter(Objects::nonNull).toList();
+        return new SearchPage(items, next, total, counts);
     }
 
     private String encode(Hit hit, DiscoveryQuery query) {

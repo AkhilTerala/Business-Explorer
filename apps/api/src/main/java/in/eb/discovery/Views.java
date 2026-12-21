@@ -8,6 +8,8 @@ import java.util.UUID;
 final class Views {
 
     record Page<T>(List<T> items, String nextCursor) {}
+    record LocalityCount(UUID localityId, long count) {}
+    record SearchPage(List<Listing> items, String nextCursor, long total, List<LocalityCount> localityCounts) {}
     record Locality(UUID id, String nameEn, String nameTe) {}
     record Business(UUID id, String name, String category, boolean sample, boolean verified) {}
     record Profile(Business business, Locality locality, String description, String opportunitiesUrl) {}

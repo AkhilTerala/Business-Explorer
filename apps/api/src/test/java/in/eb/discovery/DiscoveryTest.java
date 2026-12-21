@@ -155,6 +155,52 @@ class DiscoveryTest {
     }
 
     @Test
+    void countsIgnoreAreaAndPageButRespectOtherFiltersAndVisibility() throws Exception {
+        var places = get("/localities", 200).get("items");
+        String kphb = places.get(0).get("id").asString();
+        String miyapur = places.get(2).get("id").asString();
+        var feed = get(FEED + "?limit=1", 200);
+        assertEquals(12, feed.get("total").asInt());
+        assertEquals(4, feed.at("/localityCounts/0/count").asInt());
+        assertEquals(3, feed.at("/localityCounts/1/count").asInt());
+        assertEquals(5, feed.at("/localityCounts/2/count").asInt());
+        var empty = get(FEED + "?q=baris&type=JOB&localityId=" + miyapur, 200);
+        assertEquals(0, empty.get("total").asInt());
+        assertEquals(2, empty.at("/localityCounts/0/count").asInt());
+        assertEquals(0, empty.at("/localityCounts/2/count").asInt());
+        var range = get(FEED + "?type=JOB&payPeriod=MONTH&minPayPaise=2200000", 200);
+        assertEquals(1, range.get("total").asInt());
+        assertEquals(1, range.at("/localityCounts/0/count").asInt());
+        assertEquals(kphb, range.at("/localityCounts/0/localityId").asString());
+        try {
+            jdbc.update("UPDATE business SET status='SUSPENDED' WHERE id=?::uuid", CAFE);
+            var hidden = get(FEED + "?q=baris", 200);
+            assertEquals(0, hidden.get("total").asInt());
+            assertEquals(0, hidden.at("/localityCounts/0/count").asInt());
+        } finally {
+            jdbc.update("UPDATE business SET status='VERIFIED' WHERE id=?::uuid", CAFE);
+        }
+    }
+
+    @Test
+    void multipleAreasAreAnOrderIndependentSetForPaging() throws Exception {
+        var places = get("/localities", 200).get("items");
+        String a = "?localityId=" + places.get(0).get("id").asString();
+        String b = "?localityId=" + places.get(1).get("id").asString();
+        var first = get(FEED + a + "&" + b.substring(1) + "&limit=2", 200);
+        assertEquals(7, first.get("total").asInt());
+        var cursor = "&cursor=" + first.get("nextCursor").asString();
+        var rest = get(FEED + b + "&" + a.substring(1) + cursor, 200);
+        assertEquals(5, rest.get("items").size());
+        assertEquals(first.get("localityCounts"), rest.get("localityCounts"));
+        assertEquals(7, rest.get("total").asInt());
+        get(FEED + b + cursor, 400);
+        get(FEED + a + "&" + a.substring(1), 422);
+        get(FEED + a + "&localityId=invalid", 422);
+        get(FEED + a + "&localityId=" + UUID.randomUUID(), 422);
+    }
+
+    @Test
     void databaseGuardsTypePresenceAndRange() {
         assertThrows(DataIntegrityViolationException.class, () ->
                 jdbc.update("INSERT INTO partnership_detail(opportunity_id) VALUES (?::uuid)", JOB));

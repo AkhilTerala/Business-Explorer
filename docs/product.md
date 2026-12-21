@@ -1,5 +1,7 @@
 # EB — Explore Business | Product requirements
 
+**Session 7.2.** F06. Guests can include multiple pilot localities, compare counts even with no matches in their selected area, and share the same search. Locality membership is exact. Distances and travel times remain unmeasured.
+
 **Session 7.1.** F05–F06. Guests can combine partial words from public listing fields and optionally prioritize title and skill matches. Locality names are searchable in both supported scripts. Listing text stays in its original language.
 
 **Session 6.3.** The local reviewer can inspect non-staff account IDs, creation dates, access status and active ownership. A reason is required to suspend or restore access. Business standing is independent. Staff roles are outside the directory. The decision history includes administrative actions only. Real enforcement and appeals require an approved operations policy.

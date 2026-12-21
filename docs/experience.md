@@ -1,5 +1,7 @@
 # Mobile experience plan
 
+**Session 7.2.** Use the main selector for one area or toggle areas in the results to combine them. Each area shows the number of opportunities matching the other filters. All localities resets only the area selection. The total covers every matching page. Language, employment and money filters can be removed individually. Clearing a wage range clears its period too.
+
 **Session 7.1.** A keyword search exposes Newest first and Best match in both languages. A category change or detail round trip keeps the committed order. Clearing the keywords restores newest order. Business profiles still show the newest listings first.
 
 **Session 6.3.** Admin dashboard → User accounts filters by status and exact account ID. The ID is available on the user’s own profile. A reviewer checks the full ID, chooses the reason, confirms the consequences and sees the new status and account history. Decision history supports an exact audit reference. A resolved report links directly to its related decisions.

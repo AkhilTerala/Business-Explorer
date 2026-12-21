@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowDownWideNarrow, BriefcaseBusiness, ChevronDown, FlaskConical, Handshake, LayoutGrid, MapPin, Search, SearchX, Store } from 'lucide-react'
-import { useRead, type Listing, type Locality, type Page } from '../../api/client'
+import { useRead, type Locality, type Page, type SearchPage } from '../../api/client'
 import { ListingCard } from '../../components/ListingCard'
 import { useLabels } from '../../locales/labels'
-import { baseParams, Filters } from './Filters'
+import { ActiveFilters, baseParams, Filters } from './Filters'
+import { AreaChoices } from './AreaChoices'
 
 const categories = [['all', LayoutGrid], ['JOB', BriefcaseBusiness], ['PARTNERSHIP', Handshake], ['FRANCHISE', Store]] as const
 
@@ -17,15 +18,23 @@ export function ReadState({ error, retry }: { error?: number; retry: () => void 
   </div>
 }
 
-export function Feed({ query, cursor, profile = false }: { query: string; cursor?: string; profile?: boolean }) {
-  const { t } = useLabels()
-  const [more, showMore] = useState(false)
+function useSearchPage(query: string, cursor?: string) {
   const params = new URLSearchParams(query)
   params.set('limit', '6')
   if (cursor) params.set('cursor', cursor)
-  const result = useRead<Page<Listing>>('/opportunities?' + params)
+  return useRead<SearchPage>('/opportunities?' + params)
+}
+
+export function Feed({ query, cursor, profile = false }: { query: string; cursor?: string; profile?: boolean }) {
+  const result = useSearchPage(query, cursor)
   if (!result.data) return <ReadState {...result}/>
-  const { items, nextCursor } = result.data
+  return <Cards query={query} data={result.data} profile={profile}/>
+}
+
+function Cards({ query, data, profile }: { query: string; data: SearchPage; profile?: boolean }) {
+  const { t } = useLabels()
+  const [more, showMore] = useState(false)
+  const { items, nextCursor } = data
   if (!items.length) return <div className="state" role="status">
     <SearchX size={35}/><h3>{profile ? t.noListings : t.empty}</h3>
     {!profile && <><p>{t.emptyHint}</p><Link to="/">{t.reset}</Link></>}
@@ -42,12 +51,16 @@ export function Explore() {
   const [params, setParams] = useSearchParams()
   const places = useRead<Page<Locality>>('/localities')
   const query = params.toString()
+  const result = useSearchPage(query)
+  const areas = params.getAll('localityId')
   const active = params.get('type') || 'all'
   function search(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     const next = new URLSearchParams(params)
     for (const key of ['q','localityId']) {
+      // The disabled multiple-area summary has no form value. Keep the selected IDs.
+      if (!form.has(key)) continue
       const value = String(form.get(key) ?? '').trim()
       if (value) next.set(key, value)
       else next.delete(key)
@@ -64,8 +77,11 @@ export function Explore() {
           <label><Search size={21}/><input type="search" name="q" maxLength={100} aria-label={t.placeholder}
             placeholder={t.placeholder} defaultValue={params.get('q') ?? ''}/></label>
           <label className="place"><MapPin size={20}/>
-            <select name="localityId" onChange={e => e.currentTarget.form?.requestSubmit()} key={places.data?.items.length} aria-label={t.location} defaultValue={params.get('localityId') ?? ''}>
+            <select name="localityId" onChange={e => e.currentTarget.form?.requestSubmit()}
+              key={places.data?.items.length} disabled={!places.data} aria-label={t.location}
+              defaultValue={areas.length > 1 ? 'multiple' : areas[0] ?? ''}>
               <option value="">{t.allAreas}</option>
+              {areas.length > 1 && <option value="multiple" disabled>{areas.length} {t.areas}</option>}
               {places.data?.items.map(l => <option key={l.id} value={l.id}>{area(l)}</option>)}
             </select><ChevronDown size={16}/>
           </label>
@@ -86,8 +102,10 @@ export function Explore() {
         </div>
         <Filters key={query}/>
       </div>
+      {places.data && <AreaChoices places={places.data.items} counts={result.data?.localityCounts}/>}
+      {result.data && <ActiveFilters/>}
       <div className="results">
-        <h2>{query ? t.results : t.latest}</h2>
+        <h2 aria-live="polite">{query ? t.results : t.latest}{result.data && <span className="total"> ({result.data.total})</span>}</h2>
         {query && <Link to="/">{t.reset}</Link>}
         <span className="sample"><FlaskConical size={14}/>{t.samples}</span>
         {params.get('q')?.trim() ? <label className="sort">
@@ -103,7 +121,9 @@ export function Explore() {
           </select>
         </label> : <span className="sort"><ArrowDownWideNarrow size={17}/>{t.newest}</span>}
       </div>
-      <div className="grid" aria-live="polite"><Feed key={query} query={query}/></div>
+      <div className="grid" aria-live="polite">
+        {result.data ? <Cards key={query} query={query} data={result.data}/> : <ReadState {...result}/>}
+      </div>
     </section>
   </>
 }

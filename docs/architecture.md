@@ -1,5 +1,7 @@
 # EB engineering design
 
+**Session 7.2.** Area counts and paging share one SQL filter definition over the public discovery view. A grouped left join retains enabled areas with zero matches. The service validates the requested set against this catalogue and sums selected counts. Counts are recalculated per request and can change as listings expire. This adds a grouped read per page and avoids an HTTP request for each locality. No device coordinates or spatial service are involved.
+
 **Session 7.1.** Discovery uses PostgreSQL’s simple parser and three relevance groups. The read-only service fetches a bounded ordered key page, then loads the same public projection as detail in one batch under repeatable read. The signed cursor binds the rank group, timestamp, UUID, filters and order. A page can continue if its last listing disappears. The sample corpus supports regression tests only. Validate relevance with pilot users before adopting language-specific analysis or distance sorting.
 
 **Session 6.3.** The admin access service checks a versioned non-staff account before each decision. Session verification serializes with access changes on the account row. See the [identity decision](decisions/001-local-identity.md) for sign-in and restoration rules. The audit read model includes only selected staff actions, with no general access to the underlying log.

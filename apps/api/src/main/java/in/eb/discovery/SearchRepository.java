@@ -1,5 +1,6 @@
 package in.eb.discovery;
 
+import in.eb.discovery.Views.LocalityCount;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -38,21 +39,34 @@ class SearchRepository {
         )
         """;
 
-    List<Hit> search(DiscoveryQuery query, Hit after) {
-        return db.sql(MATCHES + """
-            SELECT id, published_at, priority FROM matches
-            WHERE (cast(:locality AS uuid) IS NULL OR locality_id = :locality)
-              AND (cast(:time AS timestamptz) IS NULL OR
-                   (priority, published_at, id) < (:priority, :time, :id))
-            ORDER BY priority DESC, published_at DESC, id DESC LIMIT :pageSize
-            """)
+    private JdbcClient.StatementSpec matches(DiscoveryQuery query, String select) {
+        return db.sql(MATCHES + select)
             .param("ranked", query.sort() == DiscoveryQuery.Sort.RELEVANCE)
             .param("keywords", query.q()).param("business", query.businessId())
             .param("kind", Objects.toString(query.type(), null)).param("language", query.contentLanguage())
             .param("employment", Objects.toString(query.employmentType(), null))
             .param("period", Objects.toString(query.payPeriod(), null))
-            .param("minimum", query.min()).param("maximum", query.max())
-            .param("locality", query.localityId()).param("pageSize", query.limit() + 1)
+            .param("minimum", query.min()).param("maximum", query.max());
+    }
+
+    List<LocalityCount> counts(DiscoveryQuery query) {
+        return matches(query, """
+            SELECT l.id, count(m.id) AS hits FROM locality l
+            LEFT JOIN matches m ON m.locality_id = l.id
+            WHERE l.enabled GROUP BY l.id ORDER BY l.name_en, l.id
+            """).query((rs, i) -> new LocalityCount(rs.getObject("id", UUID.class), rs.getLong("hits"))).list();
+    }
+
+    List<Hit> search(DiscoveryQuery query, Hit after, List<UUID> areas) {
+        if (areas.isEmpty()) return List.of();
+        return matches(query, """
+            SELECT id, published_at, priority FROM matches
+            WHERE locality_id IN (:areas)
+              AND (cast(:time AS timestamptz) IS NULL OR
+                   (priority, published_at, id) < (:priority, :time, :id))
+            ORDER BY priority DESC, published_at DESC, id DESC LIMIT :pageSize
+            """)
+            .param("areas", areas).param("pageSize", query.limit() + 1)
             .param("priority", after == null ? 0 : after.priority())
             .param("time", after == null ? null : Timestamp.from(after.publishedAt()))
             .param("id", after == null ? null : after.id())

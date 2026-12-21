@@ -59,6 +59,8 @@ Rebuild and restart the API using the same two secrets after pulling each checkp
 
 **7.1 · Keyword search.** With the local samples, search for **baris**. Newest first shows Café Shift Supervisor because the role calls for barista training. Choose **Best match** to see Part-time Barista first. Try **crust hyg** to combine a business with a skill, or **సహాయ** to find a Telugu title. The selected order travels with a shared search link.
 
+**7.2 · Compare localities.** Choose **Miyapur** in the search box and search **baris**. The area buttons show how many matches are in each locality. Select **KPHB** to include its two matches, or choose **All localities** to drop the area filter. Use the top selector for a single area. Multiple selections survive sharing, filtering and opening a listing. Remove a pay or investment filter with its × button.
+
 To update from a previous session, stop the API before rebuilding. Reuse the database password and identity key you already set. If your host port is 5433, set `export EB_DB_PORT=5433` in the Bash session for Compose, Maven and the API. Run the same build and startup steps below without regenerating secrets. Flyway applies V12–V15 in order.
 
 ### Run locally

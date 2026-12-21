@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.13.0
+  version: 1.14.0
 servers:
   - url: /api/v1
 paths:
@@ -272,8 +272,20 @@ paths:
         Ties use newest order. Money filters use inclusive overlap.
         Job filters require JOB and pay bounds require a period. Investment bounds require
         PARTNERSHIP or FRANCHISE. Submit the same filters on every page.
+        Repeat localityId to include several enabled areas. Omit for all. Total counts
+        eligible results in the selection. Locality counts ignore the selection and page
+        but retain every other filter. Both include matches beyond the current page.
       parameters:
-        - { name: localityId, in: query, schema: { type: string, format: uuid } }
+        - name: localityId
+          in: query
+          style: form
+          explode: true
+          schema:
+            type: array
+            items: { type: string, format: uuid }
+            minItems: 1
+            maxItems: 12
+            uniqueItems: true
         - { name: businessId, in: query, schema: { type: string, format: uuid } }
         - { name: type, in: query, schema: { type: string, enum: [JOB, PARTNERSHIP, FRANCHISE] }, example: JOB }
         - { name: q, in: query, schema: { type: string, maxLength: 100 }, example: shift }
@@ -289,13 +301,23 @@ paths:
         - { name: cursor, in: query, schema: { type: string, pattern: '^[1-3]?[A-Za-z0-9_-]{80}$' } }
       responses:
         '200':
-          description: Public listings with terms
+          description: Public listings with terms and locality counts
           content:
             application/json:
               schema:
                 type: object
-                required: [items, nextCursor]
+                required: [items, nextCursor, total, localityCounts]
                 properties:
+                  total: { type: integer, minimum: 0 }
+                  localityCounts:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [localityId, count]
+                      properties:
+                        localityId: { type: string, format: uuid }
+                        count: { type: integer, minimum: 0 }
                   items: { type: array, items: { $ref: '#/components/schemas/Listing' } }
                   nextCursor: { type: [string, 'null'] }
         '400': { $ref: '#/components/responses/Problem' }

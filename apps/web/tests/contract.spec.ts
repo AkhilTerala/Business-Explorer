@@ -8,6 +8,7 @@ test('public HTTP responses match the versioned OpenAPI schemas', async ({ reque
     ['/opportunities', '?limit=50', 200],
     ['/opportunities', '?q=baris&sort=RELEVANCE&limit=1', 200],
     ['/opportunities', '?sort=RELEVANCE', 422],
+    ['/opportunities', '?localityId=10000000-0000-4000-8000-000000000001&localityId=10000000-0000-4000-8000-000000000002', 200],
     ['/opportunities', '?cursor=broken', 400],
     ['/opportunities', '?type=JOB&minPayPaise=10', 422],
     ['/localities', '', 200],
