@@ -28,13 +28,13 @@ class DiscoveryService {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     SearchPage search(DiscoveryQuery query) {
         query.validateTerms();
-        var after = decode(query);
-        var counts = searches.counts(query);
+        var result = searches.search(query, decode(query));
+        var counts = result.counts();
         var selected = counts.stream().filter(c -> query.localityId().isEmpty()
                 || query.localityId().contains(c.localityId())).toList();
         if (selected.size() < query.localityId().size()) throw ApiProblem.invalid("localityId");
         long total = selected.stream().mapToLong(LocalityCount::count).sum();
-        var hits = searches.search(query, after, selected.stream().map(LocalityCount::localityId).toList());
+        var hits = result.hits();
         String next = hits.size() > query.limit() ? encode(hits.get(query.limit() - 1), query) : null;
         var ids = hits.stream().limit(query.limit()).map(Hit::id).toList();
         // Load the public DTOs in one batch. A deadline can pass between statements.

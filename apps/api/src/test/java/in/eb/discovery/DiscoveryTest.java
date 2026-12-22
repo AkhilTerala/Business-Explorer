@@ -183,6 +183,26 @@ class DiscoveryTest {
     }
 
     @Test
+    void disabledAreasCannotContributeHitsOrCounts() throws Exception {
+        String area = get("/localities", 200).at("/items/0/id").asString();
+        try {
+            jdbc.update("UPDATE locality SET enabled=false WHERE id=?::uuid", area);
+            var remaining = get(FEED + "?q=baris&sort=RELEVANCE", 200);
+            assertEquals(0, remaining.get("items").size());
+            assertEquals(0, remaining.get("total").asInt());
+            assertEquals(2, remaining.get("localityCounts").size());
+            get(FEED + "?localityId=" + area, 422);
+            jdbc.update("UPDATE locality SET enabled=false");
+            var empty = get(FEED, 200);
+            assertEquals(0, empty.get("items").size());
+            assertEquals(0, empty.get("localityCounts").size());
+            assertTrue(empty.get("nextCursor").isNull());
+        } finally {
+            jdbc.update("UPDATE locality SET enabled=true");
+        }
+    }
+
+    @Test
     void multipleAreasAreAnOrderIndependentSetForPaging() throws Exception {
         var places = get("/localities", 200).get("items");
         String a = "?localityId=" + places.get(0).get("id").asString();
