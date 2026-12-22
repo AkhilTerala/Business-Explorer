@@ -1,0 +1,27 @@
+name: Pilot performance check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Record runner and build API
+        run: |
+          lscpu | grep -E '^Model name:|^CPU\(s\):'
+          free -h
+          java --version
+          node --version
+          mvn -B -ntp -f apps/api/pom.xml -DskipTests package
+      - name: Run ten minutes with twenty local clients
+        run: bash infra/benchmark.sh

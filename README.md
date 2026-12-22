@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 8.2 · 22 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 8.3 · 22 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -74,6 +74,18 @@ If a database mode check fails, verify your Spring profile, database URL and Doc
 **Interrupted changes.** If a response is lost while shortlisting, accepting, rejecting, withdrawing, changing phone sharing or confirming an outcome, EB looks up the application. Review the current details before acting again. If that lookup also fails, reconnect and choose **Try again**. This button only reads the receipt.
 
 To test conflicting decisions, use separate browser profiles for a seeker and the demo owner. Apply to a sample job and shortlist the application. Leave the owner's receipt open, withdraw as the seeker and then attempt to accept in the owner's old tab. The owner should see the withdrawal with no acceptance in the history.
+
+**8.3 · Measure discovery performance.** From the repository root, use the prerequisites below and run the following commands.
+
+```bash
+bash infra/verify-api.sh
+bash infra/benchmark.sh 30
+bash infra/benchmark.sh
+```
+
+The first command tests and packages the API. The second is a short check. The last starts a full ten-minute run with 20 signed-in clients. Each run starts its own local API and temporary PostgreSQL database on free loopback ports. The script generates a disposable password and identity key. It ignores your local settings and removes its own database on exit. Use fictional data only.
+
+For a comparable hosted run, open **Actions → Pilot performance check → Run workflow** on GitHub. The workflow runs on demand. It reports hardware, individual routes, combined read and write latencies, request counts, throughput and errors. Check `withinBudget` on the full run. A successful process means the workload completed without request errors. See the [measurement notes](docs/architecture.md) for scope and limits.
 
 ### Run locally
 
