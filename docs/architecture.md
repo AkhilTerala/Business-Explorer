@@ -8,6 +8,18 @@ The intermediate rows cost memory proportional to the number of matches. Check f
 
 The driver times HTTP through body parsing and checks, records errors including 12-second timeouts, and includes failed attempts in the nearest-rank percentiles. It stops starting requests after 600 seconds, then drains in-flight work. The full-run flag requires zero errors and the [Q03 latency budgets](product.md). The API, PostgreSQL on temporary memory-backed storage and the load generator share a machine. The workload excludes startup, sign-in, browser rendering, external services and mobile network latency. Repeated sample text limits what this can tell us about real search distributions.
 
+**Measurement on 22 December 2026.** The [ten-minute run](https://github.com/AkhilTerala/Business-Explorer/actions/runs/51081987553) on commit `87cdaa6` met both proposed budgets on a GitHub runner with four CPUs and 15 GiB RAM (AMD EPYC 7763, Ubuntu 26.04, Temurin 21, Node 24 and PostgreSQL 17). The run completed 207,065 reads and 51,767 writes. Ranked search had the highest individual read p95 at 121.05 ms. This synthetic run does not establish capacity on pilot hardware.
+
+The two short diagnostics used the same two-CPU, 8 GiB Linux workspace (AMD EPYC 7763, Corretto 21 with tiered compilation limited to level 1, Node 24 and PostgreSQL 17). Both missed the budgets. Throughput rose slightly while p95 and timeouts worsened. The short runs cannot establish an end-to-end speedup.
+
+| Run | Requests | Errors | Requests/s | Read p95 | Save/remove p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GitHub, 600 s after | 258,832 | 0 (0%) | 431.35 | 101.38 ms | 48.68 ms |
+| Workspace, 90 s before | 510 | 2 (0.39%) | 5.56 | 9,920 ms | 6,372 ms |
+| Workspace, 90 s after | 566 | 8 (1.41%) | 5.91 | 10,109 ms | 7,273 ms |
+
+For the ranked `baris` first page, `EXPLAIN (ANALYZE, BUFFERS)` on the same synthetic database showed two bitmap scans on `opportunity_due` before, each yielding 300 candidates. Each query rejected 250 rows during the join. Afterward, one bitmap scan and join produced 50 matching keys. Two CTE scans read those keys for grouping and the top seven rows. The warm plans touched 55 + 54 shared buffers before and 55 after, with zero temporary blocks written. SQL timing on the workspace varied widely. Check both plans and endpoint latency again as the catalogue grows.
+
 **Session 8.2 · Concurrent changes (Q02).** Publication and suspension both lock the business first. If suspension wins, the reviewer must wait for verification. If publication wins, suspension immediately hides the listing while retaining the decision. Publication captures approved terms by joining the review to the live public view. Losing eligibility at that statement rolls back the status change and leaves the review open. Submission also checks the live view after waiting for locks. An audit failure rolls back the application, event and notification together.
 
 A read-only application receipt uses PostgreSQL repeatable read to keep its version, status history, contact flags and outcome consistent across queries. Phone disclosure still checks permission in a separate locking transaction. The receipt conveys no enduring right to read a phone number.
