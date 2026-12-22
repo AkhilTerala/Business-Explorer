@@ -138,7 +138,7 @@ Run `npm --prefix apps/web ci` and `npm --prefix apps/web run dev` from the repo
 
 ### Verify
 
-**Build the API in isolation.** From the repository root, use Bash, a full JDK 21, Maven 3.9, OpenSSL and a running local Docker engine. Stop the API before rebuilding its JAR.
+**Build the API in isolation.** From the repository root, use Bash, a full JDK 21, Maven 3.9, OpenSSL and a running local Docker engine. The local launcher and benchmark each use a private copy of the JAR. You can rebuild while they run. Restart the launcher to pick up the new build. If you ran `java -jar` directly from `target`, stop that process before a clean build. Removing a JAR in use can break later requests with class loading errors.
 
 ```bash
 bash infra/verify-api.sh

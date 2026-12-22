@@ -1,7 +1,9 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { readdirSync, statSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { createConnection, createServer } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { available, readConfig, volumes } from './local-config.mjs'
 
@@ -71,6 +73,7 @@ async function start() {
   const children = []
   const waiters = new Set()
   let stopDb = false
+  let runtime
 
   // The launcher owns its children. Never signal a PID read from a file or a port.
   function launch(name, executable, args, env) {
@@ -121,7 +124,11 @@ async function start() {
     if (address !== '127.0.0.1:' + config.EB_DB_PORT) {
       throw new Error(`Docker published ${address}. Check EB_DB_PORT in .env.local.`)
     }
-    launch('API', 'java', ['-jar', jar, '--spring.profiles.active=local', '--server.address=127.0.0.1'], {
+    // Spring Boot reads classes on demand, even after Maven cleans target/.
+    runtime = mkdtempSync(join(tmpdir(), 'eb-api-'))
+    const runningJar = join(runtime, 'api.jar')
+    copyFileSync(jar, runningJar)
+    launch('API', 'java', ['-jar', runningJar, '--spring.profiles.active=local', '--server.address=127.0.0.1'], {
       ...baseEnv, EB_PORT: config.EB_PORT, EB_DB_USER: 'eb', EB_DB_URL: 'jdbc:postgresql://' + address + '/eb',
       EB_DB_PASSWORD: config.EB_DB_PASSWORD, EB_IDENTITY_KEY: config.EB_IDENTITY_KEY
     })
@@ -143,6 +150,7 @@ async function start() {
       clearTimeout(timeout)
     }
     try {
+      if (runtime) rmSync(runtime, { recursive: true, force: true })
       if (stopDb) compose(config, 'stop', 'db')
       for (const socket of waiters) socket.end('stopped')
     } finally {

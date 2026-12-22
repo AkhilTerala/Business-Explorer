@@ -24,17 +24,20 @@ unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS JDK_JAVA_OPTIONS
 EB_DB_PASSWORD=$(openssl rand -hex 24)
 EB_IDENTITY_KEY=$(openssl rand -base64 32)
 export EB_DB_PASSWORD EB_IDENTITY_KEY EB_DB_USER=eb
-log=$(mktemp)
+runtime=$(mktemp -d)
+log=$runtime/api.log
 cleanup() {
   if [[ -n ${api:-} ]]; then
     kill "$api" 2>/dev/null || true
     wait "$api" 2>/dev/null || true
   fi
   if [[ -n ${container:-} ]]; then docker stop "$container" >/dev/null; fi
-  rm -f "$log"
+  rm -f "$log" "$runtime/api.jar"
+  rmdir "$runtime"
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
+cp "${jars[0]}" "$runtime/api.jar"
 
 container=$(POSTGRES_PASSWORD="$EB_DB_PASSWORD" docker run --rm --detach \
   --publish 127.0.0.1::5432 --tmpfs /var/lib/postgresql/data \
@@ -53,7 +56,7 @@ until docker exec "$container" pg_isready -q -h 127.0.0.1 -U eb -d eb_benchmark;
 done
 
 echo 'Starting the isolated benchmark API'
-java -jar "${jars[0]}" --spring.config.location=classpath:/application.yml \
+java -jar "$runtime/api.jar" --spring.config.location=classpath:/application.yml \
   --spring.profiles.active=local --server.address=127.0.0.1 --server.port=0 >"$log" 2>&1 &
 api=$!
 deadline=$((SECONDS + 480))

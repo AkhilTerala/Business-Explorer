@@ -22,6 +22,8 @@ jobs:
         run: node --test infra/local-config.test.mjs
       - name: Check migrations, integration tests and server package
         run: bash infra/verify-api.sh
+      - name: Smoke test the isolated pilot workload
+        run: bash infra/benchmark.sh 3
       - name: Type check and build client
         working-directory: apps/web
         run: |
@@ -47,6 +49,9 @@ jobs:
           done
           curl -fsS "$web/api/v1/localities" >/dev/null
           if bash infra/start-local.sh; then exit 1; fi
+          # Simulate a clean build removing the original JAR while the launcher is running.
+          mv apps/api/target/eb-api-*.jar "$RUNNER_TEMP/eb-built-api.jar"
+          curl -fsS "$web/api/v1/opportunities/30000000-0000-4000-8000-000000000001" >/dev/null
           npm --prefix apps/web test
           bash infra/stop-local.sh
           wait "$launcher"
