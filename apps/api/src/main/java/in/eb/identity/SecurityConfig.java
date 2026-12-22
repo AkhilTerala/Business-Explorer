@@ -19,6 +19,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.*;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Configuration
@@ -29,6 +30,10 @@ class SecurityConfig {
         return http
             // PostgreSQL owns session state. Never create a parallel servlet session.
             .sessionManagement(policy -> policy.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .headers(headers -> headers
+                .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.NO_REFERRER))
+                .contentSecurityPolicy(policy -> policy.policyDirectives(
+                    "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox")))
             .requestCache(cache -> cache.disable())
             .logout(logout -> logout.disable())
             .addFilterBefore(new LoadSession(sessions), CsrfFilter.class)

@@ -67,6 +67,8 @@ Rebuild and restart the API using the same two secrets after pulling each checkp
 
 If a database mode check fails, verify your Spring profile, database URL and Docker project. Restore the matching settings or use a separate empty database. Keep the original volume and migration history intact. The [local setup](#run-locally) commands still work with an existing demo database.
 
+**Browser protections.** The production build limits resources and connections to the same origin. Vite and Spring send privacy and framing headers. The [deployment notes](docs/architecture.md) explain which headers the static host must supply. Remote hosting, TLS configuration and real providers still require separate verification.
+
 ### Run locally
 
 **7.3 · Persistent local configuration.** Use Bash on macOS or Linux, Node 24, npm, JDK 21, Maven 3.9 and a running Docker engine with Compose v2. Run commands from the repository root. Use fictional data only. Stop manually started EB web and API processes first.
@@ -141,9 +143,12 @@ For connection errors, compare `docker compose -f infra/compose.yml port db 5432
 ```bash
 export EB_TEST_WEB_PORT=3000
 cd apps/web
+npm run build
 npx playwright install chromium
 npm test
 ```
+
+The release test opens the built app on a temporary loopback port and checks first-party assets, listing navigation and browser policy violations. It requires a current build. CI builds before testing.
 
 The identity and owner tests use demo suffixes 86–96 by default. The applicant tests use 97 and the three reviewer tests use 98. Run the suite on a fresh database or wait ten minutes between full runs. Changing EB_TEST_SUFFIX rotates ordinary fixture identities only. The reviewer and owner suffixes stay fixed. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
 

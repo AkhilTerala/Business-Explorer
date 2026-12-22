@@ -1,5 +1,9 @@
 # EB engineering design
 
+**Session 8.1 · Browser privacy (Q01).** The React build includes a Content Security Policy before loading assets. Only same-origin scripts, styles, fonts, images and requests are allowed. Inline scripts and plugins are blocked. The development server keeps React refresh available. Both Vite modes send frame, referrer, MIME and permissions headers. API responses use a separate sandbox policy because Spring serves data and private downloads.
+
+For a deployment, serve the built files and `/api` over HTTPS on the same origin. The static host must send the headers in [the Vite configuration](../apps/web/vite.config.ts), including `Content-Security-Policy: frame-ancestors 'none'`. A meta tag cannot enforce framing rules. Preserve Spring's headers on API responses. Confirm these headers at the public edge before a pilot. Vite preview only exercises the build locally.
+
 **Session 8.1 · Database isolation (Q01, Q06).** A Spring Boot Flyway migration strategy checks the active profile and effective migration locations before calling migrate. An unused schema can start in either mode. The existing repeatable sample scripts identify a local schema in Flyway history. Once versioned migrations have run without samples, the schema is reserved for non-local use. This check assumes intact history and separate databases. A partial initialization needs investigation before retrying. No schema change or conversion is involved.
 
 **Session 7.3.** Bash entry points call the existing Node runtime to manage the local Spring JAR, Vite and Compose database. A private Unix socket in the checkout coordinates shutdown. Only the launcher owns its child processes. It stops PostgreSQL only if it started the service. Vite receives the API origin. Database credentials and the identity key stay out of the frontend environment. The local launcher's readiness check requests the locality catalogue directly and through Vite.

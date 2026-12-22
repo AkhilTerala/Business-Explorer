@@ -49,6 +49,11 @@ abstract class AccountHttpTest {
         if (version != null) request.header("If-Match", version);
         var response = http.send(request.build(), HttpResponse.BodyHandlers.ofString());
         assertTrue(response.headers().firstValue("Cache-Control").orElse("").contains("no-store"));
+        var policy = response.headers().firstValue("Content-Security-Policy").orElseThrow();
+        assertTrue(policy.contains("default-src 'none'") && policy.contains("frame-ancestors 'none'") && policy.contains("sandbox"));
+        assertEquals("no-referrer", response.headers().firstValue("Referrer-Policy").orElseThrow());
+        assertEquals("nosniff", response.headers().firstValue("X-Content-Type-Options").orElseThrow());
+        assertEquals("DENY", response.headers().firstValue("X-Frame-Options").orElseThrow());
         if (response.statusCode() >= 400) {
             assertTrue(json.readTree(response.body()).has("traceId"));
             assertFalse(response.body().contains("+1202"));

@@ -65,7 +65,6 @@ class VerificationController {
     ResponseEntity<byte[]> evidence(@AuthenticationPrincipal User actor, @PathVariable UUID id) {
         return ResponseEntity.ok().header("Content-Type", "text/plain; charset=us-ascii")
                 .header("Content-Disposition", "attachment; filename=\"sample.txt\"")
-                .header("Content-Security-Policy", "default-src 'none'; sandbox")
                 .body(service.content(actor.id(), id));
     }
 
