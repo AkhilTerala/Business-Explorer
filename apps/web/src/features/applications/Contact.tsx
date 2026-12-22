@@ -1,3 +1,4 @@
+import type { ReceiptActions } from './Tracking'
 import { useCallback, useEffect, useState } from 'react'
 import { LockKeyhole, Phone } from 'lucide-react'
 import type { Consent, Detail } from '../../api/applications'
@@ -32,7 +33,7 @@ const te: typeof en = {
 }
 function useContact() { return useLabels().lang === 'te' ? te : en }
 
-export function Contact({ detail, reload }: { detail: Detail; reload: () => void }) {
+export function Contact({ detail, reload, recover }: ReceiptActions & { detail: Detail }) {
   const c = useContact()
   const [open, setOpen] = useState(false)
   const path = 'applications/' + detail.application.id
@@ -54,7 +55,7 @@ export function Contact({ detail, reload }: { detail: Detail; reload: () => void
     <p>{detail.contactAvailable ? c.on : detail.contactGranted && detail.applicant ? c.blocked : c.off}</p>
     {detail.applicant ? (eligible || detail.contactGranted) && (
       open ? <Resource<Consent> path={consent}>{data =>
-        <Permission data={data} path={consent} reload={reload} close={dismiss}/>}
+        <Permission data={data} path={consent} reload={reload} recover={recover} close={dismiss}/>}
       </Resource> : <button className="outline" onClick={() => setOpen(true)}>{c.review}</button>
     ) : detail.contactAvailable &&
       (open ? <Disclosure path={path + '/contact'} close={dismiss} reload={reload}/> :
@@ -62,8 +63,8 @@ export function Contact({ detail, reload }: { detail: Detail; reload: () => void
   </section>
 }
 
-function Permission({ data, path, reload, close }: {
-  data: Versioned<Consent>; path: string; reload: () => void; close: () => void
+function Permission({ data, path, reload, recover, close }: ReceiptActions & {
+  data: Versioned<Consent>; path: string; close: () => void
 }) {
   const c = useContact()
   const { t } = useLabels()
@@ -81,7 +82,12 @@ function Permission({ data, path, reload, close }: {
       if (granted) await accountRequest(path,'DELETE',session,undefined,data.etag)
       else await accountRequest(path,'PUT',session,{ granted: true, noticeVersion },data.etag)
       reload()
-    } catch { setFailed(true); setBusy(false) }
+    } catch (err) {
+      if (!recover(err)) {
+        setFailed(true)
+        setBusy(false)
+      }
+    }
   }
   if (failed || (!supported && !granted)) return <div role="alert">{c.failed}
     <button className="outline" onClick={reload}>{c.refresh}</button></div>

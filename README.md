@@ -71,6 +71,10 @@ If a database mode check fails, verify your Spring profile, database URL and Doc
 
 **8.2 · Concurrent decisions and deadlines.** A moderator who reaches the deadline while publishing gets a conflict. The listing remains pending for correction. Opening an application receipt shows the status, history, sharing permission and outcome from one database snapshot. The application and listing tests use temporary PostgreSQL schemas to check simultaneous decisions, delayed submissions and failed writes. No migration or configuration change is needed.
 
+**Interrupted changes.** If a response is lost while shortlisting, accepting, rejecting, withdrawing, changing phone sharing or confirming an outcome, EB looks up the application. Review the current details before acting again. If that lookup also fails, reconnect and choose **Try again**. This button only reads the receipt.
+
+To test conflicting decisions, use separate browser profiles for a seeker and the demo owner. Apply to a sample job and shortlist the application. Leave the owner's receipt open, withdraw as the seeker and then attempt to accept in the owner's old tab. The owner should see the withdrawal with no acceptance in the history.
+
 ### Run locally
 
 **7.3 · Persistent local configuration.** Use Bash on macOS or Linux, Node 24, npm, JDK 21, Maven 3.9 and a running Docker engine with Compose v2. Run commands from the repository root. Use fictional data only. Stop manually started EB web and API processes first.
@@ -152,7 +156,7 @@ npm test
 
 The release test opens the built app on a temporary loopback port and checks first-party assets, listing navigation and browser policy violations. It requires a current build. CI builds before testing.
 
-The identity and owner tests use demo suffixes 86–96 by default. The applicant tests use 97 and the three reviewer tests use 98. Run the suite on a fresh database or wait ten minutes between full runs. Changing EB_TEST_SUFFIX rotates ordinary fixture identities only. The reviewer and owner suffixes stay fixed. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
+The identity and owner tests use demo suffixes 85–96 by default. The applicant tests use 97 and the three reviewer tests use 98. Run the suite on a fresh database or wait ten minutes between full runs. Changing EB_TEST_SUFFIX rotates ordinary fixture identities only. The reviewer and owner suffixes stay fixed. Each identity permits three code requests per ten minutes, including reviewer 98. Wait for the limit to reset if needed. Keep the test database separate from any personal workspace.
 
 With a compatible installed Chromium, skip the browser installation and set `CHROMIUM_PATH` to its executable. The GitHub Actions workflow runs these checks on a fresh database. Playwright uses six items per page and expects twelve live fixtures. Their deadlines are relative to first migration. After they expire, use a new Compose project name with `docker compose -p eb-fresh -f infra/compose.yml up -d --wait` and an unused `EB_DB_PORT` to get fresh fixtures without deleting old data.
 

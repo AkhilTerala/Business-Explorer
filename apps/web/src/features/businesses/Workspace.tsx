@@ -37,7 +37,8 @@ export function Workspace() {
   </div>
 }
 
-export function Resource<T>({ path, children }: {
+export function Resource<T>({ path, children, retryMessage }: {
+  retryMessage?: string
   path: string; children: (result: Versioned<T>, reload: () => void) => ReactNode
 }) {
   const { refresh } = useSession()
@@ -60,7 +61,7 @@ export function Resource<T>({ path, children }: {
     })
     return () => { active = false }
   }, [path, attempt, refresh])
-  if (error) return <p role="alert">{[403,404].includes(error) ? b.unavailable : b.error}
+  if (error) return <p role="alert">{[403,404].includes(error) ? b.unavailable : retryMessage ?? b.error}
     <button onClick={reload}>{t.retry}</button></p>
   return result ? children(result, reload) : <p role="status">{t.loading}</p>
 }

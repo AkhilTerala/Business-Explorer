@@ -4,7 +4,7 @@ import { Contact } from './Contact'
 import { useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Bell, ChevronRight, Clock3, RefreshCw } from 'lucide-react'
-import { accountRequest, type Versioned } from '../../api/identity'
+import { AccountError, accountRequest, type Versioned } from '../../api/identity'
 import { states, type Application, type Detail, type Status, type Update } from '../../api/applications'
 import type { Managed } from '../../api/management'
 import { useLabels } from '../../locales/labels'
@@ -75,14 +75,34 @@ function Entries({ listing }: { listing?: string }) {
   </>
 }
 
+export type ReceiptActions = {
+  reload: () => void
+  recover: (error: unknown) => boolean
+}
+
 export function Receipt() {
   const { id } = useParams()
-  return <Resource<Detail> path={'applications/' + id}>
-    {(data, reload) => <ReceiptBody data={data} reload={reload}/>}
+  const c = useApplications()
+  const [notice, setNotice] = useState<'interrupted' | 'stale'>()
+  return <Resource<Detail> path={'applications/' + id} retryMessage={notice && c.unknown}>
+    {(data, reload) => {
+      // Replace stale controls with a fresh read. Never replay an uncertain write.
+      function recover(error: unknown) {
+        const status = error instanceof AccountError ? error.status : 0
+        if (status && status < 500 && status !== 408 && status !== 412) return false
+        setNotice(status === 412 ? 'stale' : 'interrupted')
+        reload()
+        return true
+      }
+      return <ReceiptBody data={data} notice={notice && c[notice]} recover={recover}
+        reload={() => { setNotice(undefined); reload() }}/>
+    }}
   </Resource>
 }
 
-function ReceiptBody({ data, reload }: { data: Versioned<Detail>; reload: () => void }) {
+function ReceiptBody({ data, reload, recover, notice }: ReceiptActions & {
+  data: Versioned<Detail>; notice?: string
+}) {
   const { session } = useSession()
   const { state } = useLocation()
   const { application: item, applicant, verified, history } = data.value
@@ -105,7 +125,12 @@ function ReceiptBody({ data, reload }: { data: Versioned<Detail>; reload: () => 
     try {
       await accountRequest('applications/' + item.id + '/status-changes','POST',session,{ to: pending },data.etag)
       reload()
-    } catch (err) { setError(err); setBusy(false) }
+    } catch (err) {
+      if (!recover(err)) {
+        setError(err)
+        setBusy(false)
+      }
+    }
   }
 
   function action(next: Status) {
@@ -115,7 +140,8 @@ function ReceiptBody({ data, reload }: { data: Versioned<Detail>; reload: () => 
 
   return <div className="account businessSpace tracking">
     <Back to={back + (filter ? '?status=' + filter : '')} label={applicant ? c.mine : c.inbox}/>
-    {state?.sent && applicant && status === 'SUBMITTED' &&
+    {notice && <p className="note" role="status">{notice}</p>}
+    {!notice && state?.sent && applicant && status === 'SUBMITTED' &&
       <p className="received" role="status">{item.type === 'JOB' ? c.sent : c.received}</p>}
     <div className="businessGrid">
       <section className="panel">
@@ -131,8 +157,8 @@ function ReceiptBody({ data, reload }: { data: Versioned<Detail>; reload: () => 
               <button disabled={busy} onClick={() => setPending(undefined)}>{c.cancel}</button></div>
           </section> : <div className="row">{applicant ? action('WITHDRAWN') :
             <>{action(status === 'SUBMITTED' ? 'SHORTLISTED' : 'ACCEPTED')}{action('REJECTED')}</>}</div>)}
-        {data.value.outcome && <Outcome item={item} outcome={data.value.outcome} reload={reload}/>}
-        <Contact detail={data.value} reload={reload}/>
+        {data.value.outcome && <Outcome item={item} outcome={data.value.outcome} reload={reload} recover={recover}/>}
+        <Contact detail={data.value} reload={reload} recover={recover}/>
         {applicant && <ReportButton id={item.opportunityId} title={item.title}/>}
       </section>
       <section className="panel businessAction">

@@ -4,6 +4,8 @@
 
 A read-only application receipt uses PostgreSQL repeatable read to keep its version, status history, contact flags and outcome consistent across queries. Phone disclosure still checks permission in a separate locking transaction. The receipt conveys no enduring right to read a phone number.
 
+**Interrupted application changes (Q08).** On a network failure, unreadable success response, HTTP 408, 5xx or 412, the receipt discards its displayed state and makes a single authenticated GET. A failed lookup can be retried manually. The browser never replays the write or infers which actor made a change. The receipt contains permission flags only. Viewing a phone number still takes a separate explicit action.
+
 **Session 8.1 · Browser privacy (Q01).** The React build includes a Content Security Policy before loading assets. Only same-origin scripts, styles, fonts, images and requests are allowed. Inline scripts and plugins are blocked. The development server keeps React refresh available. Both Vite modes send frame, referrer, MIME and permissions headers. API responses use a separate sandbox policy because Spring serves data and private downloads.
 
 For a deployment, serve the built files and `/api` over HTTPS on the same origin. The static host must send the headers in [the Vite configuration](../apps/web/vite.config.ts), including `Content-Security-Policy: frame-ancestors 'none'`. A meta tag cannot enforce framing rules. Preserve Spring's headers on API responses. Confirm these headers at the public edge before a pilot. Vite preview only exercises the build locally.

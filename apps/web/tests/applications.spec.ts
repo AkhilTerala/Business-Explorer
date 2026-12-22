@@ -54,7 +54,13 @@ test('job receipt, private owner queue, updates and withdrawal across two mobile
     await expect(page.getByText('New', { exact: true })).toHaveCount(0)
     await page.getByRole('link', { name: /Café Shift Supervisor/ }).click()
     await decide(page, 'Withdraw application', 'Withdrawn')
-    await owner.getByRole('button', { name: 'Refresh status' }).click()
+    // The owner still sees the shortlist from before the withdrawal.
+    await owner.getByRole('button', { name: 'Accept', exact: true }).click()
+    const stale = owner.waitForResponse(r => r.url().endsWith('/status-changes'))
+    await owner.getByRole('button', { name: 'Confirm decision' }).click()
+    expect((await stale).status()).toBe(412)
+    await expect(owner.getByText(/changed elsewhere/)).toBeVisible()
+    await expect(owner.locator('ol li')).toHaveCount(3)
     await expect(owner.locator('ol li').last()).toContainText('Withdrawn')
     await expect(owner.getByRole('button', { name: 'Accept' })).toHaveCount(0)
     await page.goto(job)
@@ -136,7 +142,12 @@ test('franchise interest, optional contact permission and a stale owner after re
     expect(result).toEqual({ ownConfirmed: true, bothConfirmed: false, confirmedAt: null })
     await expect(page.getByText(/Awaiting confirmation from the other party/)).toBeVisible()
     await owner.getByRole('checkbox', { name: /franchise arrangement began/ }).check()
+    await owner.route('**/api/v1' + path + '/outcome-confirmations/me', async route => {
+      expect((await route.fetch()).status()).toBe(200)
+      await route.abort()
+    }, { times: 1 })
     await owner.getByRole('button', { name: 'Confirm outcome' }).click()
+    await expect(owner.getByText(/response was interrupted/)).toBeVisible()
     await expect(owner.getByText(/Both parties confirmed/)).toBeVisible()
     await page.getByRole('button', { name: 'Refresh status' }).click()
     await expect(page.getByText(/Both parties confirmed/)).toBeVisible()
@@ -144,4 +155,57 @@ test('franchise interest, optional contact permission and a stale owner after re
     await expect(page.getByText(/ఇరుపక్షాలూ నిర్ధారించాయి/)).toBeVisible()
     expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320)
   } finally { await owner.close() }
+})
+
+test('interrupted permission and withdrawal reload the receipt without resending a write', async ({ page }) => {
+  test.setTimeout(120000)
+  await page.setViewportSize({ width: 320, height: 780 })
+  await page.goto('/opportunities/30000000-0000-4000-8000-000000000006')
+  await page.getByRole('link', { name: 'Sign in to apply' }).click()
+  await signIn(page, digits(97), /\/opportunities\//)
+  await page.getByRole('button', { name: 'Confirm and send' }).click()
+  await expect(page.getByText('Application received')).toBeVisible()
+  const receipt = '/api/v1' + new URL(page.url()).pathname
+  await page.getByRole('button', { name: 'Review phone sharing' }).click()
+  await page.getByRole('checkbox').check()
+  let permissions = 0
+  await page.route('**' + receipt + '/contact-consent', async route => {
+    expect(route.request().method()).toBe('PUT')
+    permissions++
+    expect((await route.fetch()).ok()).toBeTruthy()
+    await route.abort()
+  })
+  await page.getByRole('button', { name: 'Share my phone number' }).click()
+  await expect(page.getByText('Sharing is on for this application.')).toBeVisible()
+  await expect(page.getByText(/response was interrupted/)).toBeVisible()
+  await expect(page.getByText('Application received')).toHaveCount(0)
+  expect(permissions).toBe(1)
+
+  const withdraw = page.getByRole('button', { name: 'Withdraw application' })
+  const confirm = page.getByRole('button', { name: 'Confirm decision' })
+  let writes = 0
+  await page.route('**' + receipt + '/status-changes', async route => {
+    // The first request never reaches Spring. The second commits but loses the reply.
+    if (++writes === 2) expect((await route.fetch()).status()).toBe(200)
+    await route.abort()
+  })
+  await withdraw.click()
+  await confirm.click()
+  await expect(withdraw).toBeVisible()
+  await expect(page.locator('ol li')).toHaveCount(1)
+  await expect(page.locator('ol li')).toContainText('Submitted')
+  expect(writes).toBe(1)
+
+  await page.route('**' + receipt, route => route.abort(), { times: 1 })
+  await withdraw.click()
+  await confirm.click()
+  await expect(page.getByRole('alert')).toContainText('We couldn’t check the result')
+  await expect(withdraw).toHaveCount(0)
+  await expect(confirm).toHaveCount(0)
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.locator('ol li')).toHaveCount(2)
+  await expect(page.locator('ol li').last()).toContainText('Withdrawn')
+  await expect(withdraw).toHaveCount(0)
+  expect(writes).toBe(2)
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320)
 })

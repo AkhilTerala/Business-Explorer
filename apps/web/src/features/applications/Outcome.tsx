@@ -1,3 +1,4 @@
+import type { ReceiptActions } from './Tracking'
 import { useState } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import type { Application, OutcomeState } from '../../api/applications'
@@ -19,8 +20,8 @@ const te: typeof en = {
   FRANCHISE: 'ఫ్రాంచైజీ ఒప్పందం అమలులోకి వచ్చిందని నిర్ధారిస్తున్నాను.', sample: 'డెమో కోసం కల్పిత ఫలితాలనే వాడండి.',
 }
 
-export function Outcome({ item, outcome, reload }: {
-  item: Application; outcome: OutcomeState; reload: () => void
+export function Outcome({ item, outcome, reload, recover }: ReceiptActions & {
+  item: Application; outcome: OutcomeState
 }) {
   const { lang, t, date } = useLabels()
   const c = lang === 'te' ? te : en
@@ -35,7 +36,12 @@ export function Outcome({ item, outcome, reload }: {
     try {
       await accountRequest('applications/' + item.id + '/outcome-confirmations/me', 'PUT', session, { confirmed: true })
       reload()
-    } catch (err) { setError(err); setBusy(false) }
+    } catch (err) {
+      if (!recover(err)) {
+        setError(err)
+        setBusy(false)
+      }
+    }
   }
 
   return <section className="contact">

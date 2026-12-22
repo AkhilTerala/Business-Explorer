@@ -1,5 +1,7 @@
 # Mobile experience plan
 
+**Session 8.2 · Application recovery (Q08).** If an application decision, phone permission or outcome confirmation loses its response, replace the old controls with a fresh read of the private receipt. Explain the interruption in the selected language. A stale version gets a separate message about the concurrent change. Show the returned status, history, sharing state and confirmation only. If the lookup fails, offer a read-only retry after reconnection. Require explicit confirmation for any subsequent write.
+
 **Session 7.2.** Use the main selector for one area or toggle areas in the results to combine them. Each area shows the number of opportunities matching the other filters. All localities resets only the area selection. The total covers every matching page. Language, employment and money filters can be removed individually. Clearing a wage range clears its period too.
 
 **Session 7.1.** A keyword search exposes Newest first and Best match in both languages. A category change or detail round trip keeps the committed order. Clearing the keywords restores newest order. Business profiles still show the newest listings first.
