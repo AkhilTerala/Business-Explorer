@@ -1,5 +1,9 @@
 # Mobile experience plan
 
+**Session 8.3 · First visit.** The initial page loads discovery, language and session controls. The first visit to a listing or business loads detail actions, while sign-in and private screens load their own route group. That saves initial bytes at the cost of a download on first navigation. The header stays available. If the new code cannot load, show a localized alert and let the visitor reload the same URL. Never repeat a form submission.
+
+With the locked dependencies, the entry script changed from 414,992 to 301,801 bytes (124,156 to 96,079 with Node 24 default gzip). These figures exclude fonts, styles and later route downloads. Q04 still needs on-device testing.
+
 **Session 8.2 · Application recovery (Q08).** If an application decision, phone permission or outcome confirmation loses its response, replace the old controls with a fresh read of the private receipt. Explain the interruption in the selected language. A stale version gets a separate message about the concurrent change. Show the returned status, history, sharing state and confirmation only. If the lookup fails, offer a read-only retry after reconnection. Require explicit confirmation for any subsequent write.
 
 **Session 7.2.** Use the main selector for one area or toggle areas in the results to combine them. Each area shows the number of opportunities matching the other filters. All localities resets only the area selection. The total covers every matching page. Language, employment and money filters can be removed individually. Clearing a wage range clears its period too.

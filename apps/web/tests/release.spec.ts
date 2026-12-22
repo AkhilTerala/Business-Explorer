@@ -12,7 +12,9 @@ test('built marketplace loads first-party assets and listings under its browser 
     if (!address || typeof address === 'string') throw new Error('Expected a TCP preview server')
     const origin = 'http://127.0.0.1:' + address.port
     const thirdParty: string[] = []
+    const scripts = new Set<string>()
     page.on('request', req => {
+      if (req.resourceType() === 'script') scripts.add(req.url())
       if (new URL(req.url()).origin !== origin) thirdParty.push(req.resourceType())
     })
     await page.addInitScript(() => {
@@ -32,9 +34,22 @@ test('built marketplace loads first-party assets and listings under its browser 
       expect(policy?.split('; ')).toContain(directive)
     }
     await expect(page.getByRole('article')).toHaveCount(6)
+    const initialScripts = scripts.size
     await page.getByRole('article').first().getByRole('link').click()
     await expect(page).toHaveURL(/\/opportunities\//)
+    await expect(page.getByRole('article').getByRole('heading', { level: 1 })).toBeVisible()
+    expect(scripts.size).toBeGreaterThan(initialScripts)
     await page.evaluate(async () => { await document.fonts.ready })
+    expect(await page.locator('html').getAttribute('data-violation')).toBeNull()
+    // Interrupt the first account module download, then retry on the same URL.
+    await page.route('**/assets/*.js', route => route.abort())
+    await page.getByRole('link', { name: 'Sign in', exact: true }).click()
+    await expect(page).toHaveURL(/\/sign-in$/)
+    const retry = page.getByRole('alert').getByRole('button', { name: 'Try again' })
+    await expect(retry).toBeVisible()
+    await page.unroute('**/assets/*.js')
+    await retry.click()
+    await expect(page.getByLabel('Last two digits')).toBeVisible()
     expect(await page.locator('html').getAttribute('data-violation')).toBeNull()
     expect(thirdParty).toEqual([])
   } finally {

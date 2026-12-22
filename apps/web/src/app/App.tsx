@@ -1,27 +1,39 @@
-import { Accounts, AccountPage, AuditPage } from '../features/admin/Accounts'
-import { ReportCase } from '../features/admin/ReportCase'
-import { Reports } from '../features/admin/Reports'
-import { Dashboard } from '../features/admin/Dashboard'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { ChevronDown, Globe2, MapPin, UserRound } from 'lucide-react'
 import type { Language } from '../api/client'
 import { Locale, useLabels } from '../locales/labels'
-import { Pipeline, Receipt, Updates } from '../features/applications/Tracking'
-import { PersonalPages, Saved } from '../features/discovery/Saved'
 import { Explore } from '../features/discovery/Explore'
-import { Detail, BusinessPage } from '../features/discovery/Detail'
 import { SessionProvider, useSession } from '../features/identity/SessionContext'
-import { SignIn } from '../features/identity/SignIn'
-import { ProfilePage } from '../features/identity/ProfilePage'
 import { useCopy } from '../features/identity/copy'
 import '../features/identity/identity.css'
-import { Moderation, ModerationQueue } from '../features/opportunities/Moderation'
-import { NewListing } from '../features/opportunities/Editor'
-import { ManageListing } from '../features/opportunities/Listings'
-import { Workspace } from '../features/businesses/Workspace'
-import { Businesses, BusinessForm, OwnerDetail } from '../features/businesses/Owner'
-import { ReviewQueue, ReviewPage } from '../features/businesses/Reviewer'
+
+function LoadingPage() {
+  const { t } = useLabels()
+  return <div className="state" role="status">{t.loading}</div>
+}
+
+function ReloadPage() {
+  const { t } = useLabels()
+  return <div className="state" role="alert">
+    <p>{t.failed}</p>
+    <button className="outline" onClick={() => window.location.reload()}>{t.retry}</button>
+  </div>
+}
+
+function deferred(load: () => Promise<ComponentType>) {
+  return lazy(async () => {
+    try {
+      return { default: await load() }
+    } catch {
+      return { default: ReloadPage }
+    }
+  })
+}
+
+const Detail = deferred(async () => (await import('../features/discovery/Detail')).Detail)
+const BusinessPage = deferred(async () => (await import('../features/discovery/Detail')).BusinessPage)
+const AccountRoutes = deferred(async () => (await import('./AccountRoutes')).default)
 
 function Header({ change }: { change: (language: Language) => void }) {
   const { lang, t } = useLabels()
@@ -59,39 +71,14 @@ export default function App() {
     <SessionProvider change={change}>
       <Header change={change}/>
       <main>
-        <Routes>
-          <Route path="/sign-in" element={<SignIn/>}/>
-          <Route path="/profile" element={<ProfilePage/>}/>
-          <Route element={<PersonalPages/>}>
-            <Route path="/applications" element={<Pipeline/>}/>
-            <Route path="/applications/:id" element={<Receipt/>}/>
-            <Route path="/updates" element={<Updates/>}/>
-            <Route path="/owner/listings/:id/applicants" element={<Pipeline/>}/>
-            <Route path="/reports" element={<Reports/>}/>
-            <Route path="/saved" element={<Saved/>}/>
-          </Route>
-          <Route element={<Workspace/>}>
-            <Route path="/owner" element={<Businesses/>}/>
-            <Route path="/owner/new" element={<BusinessForm/>}/>
-            <Route path="/owner/:id/new" element={<NewListing/>}/>
-            <Route path="/owner/listings/:id" element={<ManageListing/>}/>
-            <Route path="/owner/:id" element={<OwnerDetail/>}/>
-            <Route path="/review/listings" element={<ModerationQueue/>}/>
-            <Route path="/review/listings/:id" element={<Moderation/>}/>
-            <Route path="/review/reports" element={<Reports staff/>}/>
-            <Route path="/review/reports/:id" element={<ReportCase/>}/>
-            <Route path="/review/accounts" element={<Accounts/>}/>
-            <Route path="/review/accounts/:id" element={<AccountPage/>}/>
-            <Route path="/review/audit" element={<AuditPage/>}/>
-            <Route path="/review/dashboard" element={<Dashboard/>}/>
-            <Route path="/review" element={<ReviewQueue/>}/>
-            <Route path="/review/:id" element={<ReviewPage/>}/>
-          </Route>
-          <Route path="/" element={<Explore/>}/>
-          <Route path="/opportunities/:id" element={<Detail/>}/>
-          <Route path="/businesses/:id" element={<BusinessPage/>}/>
-          <Route path="*" element={<Link className="wrap back" to="/">← Explore Business</Link>}/>
-        </Routes>
+        <Suspense fallback={<LoadingPage/>}>
+          <Routes>
+            <Route path="/" element={<Explore/>}/>
+            <Route path="/opportunities/:id" element={<Detail/>}/>
+            <Route path="/businesses/:id" element={<BusinessPage/>}/>
+            <Route path="*" element={<AccountRoutes/>}/>
+          </Routes>
+        </Suspense>
       </main>
     </SessionProvider>
   </Locale.Provider>
