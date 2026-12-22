@@ -1,6 +1,9 @@
 package in.eb.identity;
 
 import static org.junit.jupiter.api.Assertions.*;
+import in.eb.DatabaseMode;
+import org.flywaydb.core.Flyway;
+import org.springframework.mock.env.MockEnvironment;
 import in.eb.TestDatabase;
 import java.net.URI;
 import java.net.http.*;
@@ -24,6 +27,23 @@ class DefaultSecurityTest {
     @DynamicPropertySource static void isolate(DynamicPropertyRegistry properties) { database.configure(properties); }
     @AfterAll static void cleanup(@Autowired JdbcTemplate jdbc) { database.cleanup(jdbc); }
     @LocalServerPort int port;
+
+    @Test
+    void rejectsLocalScriptsAndLocalStartupOnANonLocalSchema(
+            @Autowired Flyway flyway, @Autowired DatabaseMode mode, @Autowired JdbcTemplate jdbc) {
+        var local = Flyway.configure().configuration(flyway.getConfiguration())
+                .locations("classpath:db/migration", "classpath:db/local").load();
+        var locations = assertThrows(IllegalStateException.class, () -> mode.migrate(local));
+        assertTrue(locations.getMessage().contains("locations"));
+
+        var environment = new MockEnvironment();
+        environment.setActiveProfiles("local");
+        var demo = new DatabaseMode(environment);
+        var history = assertThrows(IllegalStateException.class, () -> demo.migrate(local));
+        assertTrue(history.getMessage().contains("Database history"));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM business", Integer.class));
+        assertNull(jdbc.queryForObject("SELECT to_regclass(current_schema()||'.local_sample_object')", String.class));
+    }
 
     @Test
     void nonLocalConfigurationHasNoTestInboxDeliveryOrSamples(@Autowired JdbcTemplate jdbc) throws Exception {

@@ -1,11 +1,23 @@
 package in.eb.identity;
 
 import static org.junit.jupiter.api.Assertions.*;
+import in.eb.DatabaseMode;
+import org.flywaydb.core.Flyway;
+import org.springframework.mock.env.MockEnvironment;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 class IdentityTest extends AccountHttpTest {
+    @Test
+    void nonLocalStartupRejectsLocalHistory(@Autowired Flyway flyway) {
+        var nonLocal = Flyway.configure().configuration(flyway.getConfiguration())
+                .locations("classpath:db/migration").load();
+        var mode = new DatabaseMode(new MockEnvironment());
+        var failure = assertThrows(IllegalStateException.class, () -> mode.migrate(nonLocal));
+        assertTrue(failure.getMessage().contains("Database history"));
+    }
+
     @Test
     void rejectsAChangedLocalKeyBeforeCreatingDuplicateDemoAccounts(
             @Autowired ChallengeRepository accounts, @Autowired LocalReviewer reviewer) {

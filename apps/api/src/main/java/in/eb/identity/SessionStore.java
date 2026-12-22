@@ -31,8 +31,6 @@ public class SessionStore {
     SessionStore(JdbcTemplate jdbc, Environment environment) {
         this.jdbc = jdbc;
         this.local = environment.matchesProfiles("local");
-        if (local && environment.getActiveProfiles().length != 1)
-            throw new IllegalStateException("The synthetic local profile must run alone");
     }
 
     private String token() {

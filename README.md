@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 7.3 · 22 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 8.1 · 22 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -60,6 +60,12 @@ Rebuild and restart the API using the same two secrets after pulling each checkp
 **7.1 · Keyword search.** With the local samples, search for **baris**. Newest first shows Café Shift Supervisor because the role calls for barista training. Choose **Best match** to see Part-time Barista first. Try **crust hyg** to combine a business with a skill, or **సహాయ** to find a Telugu title. The selected order travels with a shared search link.
 
 **7.2 · Compare localities.** Choose **Miyapur** in the search box and search **baris**. The area buttons show how many matches are in each locality. Select **KPHB** to include its two matches, or choose **All localities** to drop the area filter. Use the top selector for a single area. Multiple selections survive sharing, filtering and opening a listing. Remove a pay or investment filter with its × button.
+
+## Session 8 · Release checks
+
+**8.1 · Separate demo data from other environments.** Only the standalone `local` profile can install sample listings, the fictional reviewer and demo evidence. Startup checks the migration locations and existing Flyway history before applying migrations. Disabled Flyway, mixed local profiles and switching an initialized schema between modes stop startup.
+
+If a database mode check fails, verify your Spring profile, database URL and Docker project. Restore the matching settings or use a separate empty database. Keep the original volume and migration history intact. The [local setup](#run-locally) commands still work with an existing demo database.
 
 ### Run locally
 

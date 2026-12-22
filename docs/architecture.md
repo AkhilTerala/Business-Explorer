@@ -1,5 +1,7 @@
 # EB engineering design
 
+**Session 8.1 · Database isolation (Q01, Q06).** A Spring Boot Flyway migration strategy checks the active profile and effective migration locations before calling migrate. An unused schema can start in either mode. The existing repeatable sample scripts identify a local schema in Flyway history. Once versioned migrations have run without samples, the schema is reserved for non-local use. This check assumes intact history and separate databases. A partial initialization needs investigation before retrying. No schema change or conversion is involved.
+
 **Session 7.3.** Bash entry points call the existing Node runtime to manage the local Spring JAR, Vite and Compose database. A private Unix socket in the checkout coordinates shutdown. Only the launcher owns its child processes. It stops PostgreSQL only if it started the service. Vite receives the API origin. Database credentials and the identity key stay out of the frontend environment. The local launcher's readiness check requests the locality catalogue directly and through Vite.
 
 **Session 7.2.** Area counts and paging share one SQL filter definition over the public discovery view. A grouped left join retains enabled areas with zero matches. The service validates the requested set against this catalogue and sums selected counts. Counts are recalculated per request and can change as listings expire. This adds a grouped read per page and avoids an HTTP request for each locality. No device coordinates or spatial service are involved.
