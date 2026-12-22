@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 7.3 · 21 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 7.3 · 22 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -79,27 +79,36 @@ Fresh mode generates a password and 32-byte Base64 identity key for a distinct C
 
 Back up the private, Git-ignored `.env.local` in a secure location. Never paste or commit it. Repeating setup preserves it. To switch databases, first stop EB and move that file to a secure backup outside the repository, then choose another setup mode. Restore the corresponding file to switch back.
 
-#### Manual startup without the launcher
+#### Start and stop EB
 
-Use a full JDK 21, Maven 3.9, Docker Compose v2, Node 24 and npm. Run these commands in Bash from the repository root. Generate a password **once** for the local database and keep it in your local secret manager for later starts. The named volume retains the original password. Also generate a separate 32-byte Base64 identity key once per database. Restore the same two values on subsequent starts. Changing the key breaks phone lookup and decryption. Back it up separately from the database. For an existing Session 1 database, reuse its password and generate only the identity key.
+After setup, run this from the repository root, including after a restart or a Git pull.
 
 ```bash
-export EB_DB_PASSWORD="$(openssl rand -hex 24)"
-export EB_IDENTITY_KEY="$(openssl rand -base64 32)"
+bash infra/start-local.sh
+```
+
+Keep this terminal open. Follow the **EB is ready** URL printed after Spring and the Vite proxy both return locality data. The default is [http://127.0.0.1:3000](http://127.0.0.1:3000). The launcher binds the API and web server to loopback, starts the selected database, packages a missing or outdated API JAR and installs missing or outdated web dependencies. Startup packaging skips tests. Use **Verify** below for full checks.
+
+Press **Ctrl+C** in the launcher terminal or run this in a second terminal from the same checkout.
+
+```bash
+bash infra/stop-local.sh
+```
+
+Shutdown leaves the database volume and configuration in place. A database already running before launch stays running. A second start cannot take over the first launcher. If a crash leaves a stale `.eb-local.sock`, first confirm the launcher and its services have exited, then move the stale socket aside. If a port becomes busy, stop the conflicting service or change the API or web port in `.env.local`. Keep the database port consistent with Docker’s published port.
+
+#### Manual startup without the launcher
+
+The following alternative uses the original `eb-local` Compose project. Run it only with its own credentials. The manual commands do not load `.env.local`. For an existing database, restore the original `EB_DB_PASSWORD`, `EB_IDENTITY_KEY` and `EB_DB_PORT` in the shell. For a **new** manual database, generate both secrets once using `openssl rand -hex 24` and `openssl rand -base64 32`, respectively, and store them securely.
+
+```bash
+# If the default 5432 is busy, run export EB_DB_PORT=5433 first.
 docker compose -f infra/compose.yml up -d --wait
 mvn -B -ntp -f apps/api/pom.xml clean verify
 SPRING_PROFILES_ACTIVE=local java -jar apps/api/target/eb-api-0.1.0-SNAPSHOT.jar
 ```
 
-In a second terminal from the repository root, run the following.
-
-```bash
-npm --prefix apps/web ci
-npm --prefix apps/web run build
-npm --prefix apps/web run dev
-```
-
-Open [Explore](http://localhost:3000/). Vite proxies `/api` to Spring on port 8090. To change ports, set `EB_DB_PORT` for Compose and Spring or set `EB_PORT` for Spring and the matching `EB_API_ORIGIN` for Vite. For an existing **development** database, supply `EB_DB_URL`, `EB_DB_USER` and `EB_DB_PASSWORD`. Use UTF-8 PostgreSQL 17 with schema creation privileges for integration tests. Never use a production database for development or tests.
+Run `npm --prefix apps/web ci` and `npm --prefix apps/web run dev` from the repository root in another terminal. Vite proxies `/api` to Spring on port 8090. To change ports, set `EB_PORT` for Spring and the matching `EB_API_ORIGIN` for Vite. For an external development database, supply `EB_DB_URL`, `EB_DB_USER` and `EB_DB_PASSWORD`. Use UTF-8 PostgreSQL 17 with schema creation privileges for integration tests. Never use a production database for development or tests.
 
 ### Verify
 
@@ -109,7 +118,7 @@ Open [Explore](http://localhost:3000/). Vite proxies `/api` to Spring on port 80
 bash infra/verify-api.sh
 ```
 
-This is the same command CI uses for the API. It runs `mvn clean verify` with PostgreSQL 17 on a free loopback port. The script generates a password for this run and stops its temporary container on exit. It leaves the Compose database and your shell settings alone. The resulting JAR is in `apps/api/target`. To run the application afterwards, follow **Run locally** with the original database password, identity key and host port.
+This is the same command CI uses for the API. It runs `mvn clean verify` with PostgreSQL 17 on a free loopback port. The script generates a password for this run and stops its temporary container on exit. It leaves the Compose database and your shell settings alone. The resulting JAR is in `apps/api/target`. After verification, follow **Run locally** to use your saved settings.
 
 **Diagnose startup failures.** If Maven reports `ApplicationContext failure threshold (1) exceeded` or a `JdbcTemplate` error during cleanup, read the first failure before running another clean build. For a discovery test failure, inspect the report from the repository root.
 
@@ -121,10 +130,10 @@ For connection errors, compare `docker compose -f infra/compose.yml port db 5432
 
 **Use an existing development database.** The direct Maven command in **Run locally** uses your configured PostgreSQL instance. Both build methods include the unit and HTTP integration tests. The integration tests create and remove only their own randomly named schema.
 
-**Run browser and API contract tests.** Start the local API with fresh fixtures. Playwright starts Vite if needed.
+**Run browser and API contract tests.** Start the launcher with fresh fixtures. In a second terminal, set `EB_TEST_WEB_PORT` to the printed web port. For manual API-only startup, omit that variable so Playwright starts Vite itself.
 
 ```bash
-curl -fsS 'http://localhost:8090/api/v1/opportunities?type=JOB&q=cafe&limit=1'
+export EB_TEST_WEB_PORT=3000
 cd apps/web
 npx playwright install chromium
 npm test
@@ -134,7 +143,7 @@ The identity and owner tests use demo suffixes 86–96 by default. The applicant
 
 With a compatible installed Chromium, skip the browser installation and set `CHROMIUM_PATH` to its executable. The GitHub Actions workflow runs these checks on a fresh database. Playwright uses six items per page and expects twelve live fixtures. Their deadlines are relative to first migration. After they expire, use a new Compose project name with `docker compose -p eb-fresh -f infra/compose.yml up -d --wait` and an unused `EB_DB_PORT` to get fresh fixtures without deleting old data.
 
-Stop the web and API processes with Ctrl+C. Run `docker compose -f infra/compose.yml stop` to keep the local database. Flyway migrates forward on startup. The default profile omits the sample script and local inbox. The frontend preview can restart on wake. Restart PostgreSQL and the API with the same local secrets if needed. Keep separate databases for sample and non-sample profiles. Back up existing data before upgrades. If a migration fails, stop startup, inspect Flyway history, and restore the backup to an isolated database before retrying. Never edit an applied migration.
+For manual startup, stop the web and API processes with Ctrl+C and run `docker compose -f infra/compose.yml stop` to keep the local database. Flyway migrates forward on startup. The default profile omits the sample script and local inbox. The frontend preview can restart on wake. Restart PostgreSQL and the API with the same local secrets if needed. Keep separate databases for sample and non-sample profiles. Back up existing data before upgrades. If a migration fails, stop startup, inspect Flyway history, and restore the backup to an isolated database before retrying. Never edit an applied migration.
 
 ## Foundation documents
 

@@ -1,5 +1,7 @@
 # EB engineering design
 
+**Session 7.3.** Bash entry points call the existing Node runtime to manage the local Spring JAR, Vite and Compose database. A private Unix socket in the checkout coordinates shutdown. Only the launcher owns its child processes. It stops PostgreSQL only if it started the service. Vite receives the API origin. Database credentials and the identity key stay out of the frontend environment. The local launcher's readiness check requests the locality catalogue directly and through Vite.
+
 **Session 7.2.** Area counts and paging share one SQL filter definition over the public discovery view. A grouped left join retains enabled areas with zero matches. The service validates the requested set against this catalogue and sums selected counts. Counts are recalculated per request and can change as listings expire. This adds a grouped read per page and avoids an HTTP request for each locality. No device coordinates or spatial service are involved.
 
 **Session 7.1.** Discovery uses PostgreSQL’s simple parser and three relevance groups. The read-only service fetches a bounded ordered key page, then loads the same public projection as detail in one batch under repeatable read. The signed cursor binds the rank group, timestamp, UUID, filters and order. A page can continue if its last listing disappears. The sample corpus supports regression tests only. Validate relevance with pilot users before adopting language-specific analysis or distance sorting.

@@ -22,25 +22,35 @@ jobs:
         run: node --test infra/local-config.test.mjs
       - name: Check migrations, integration tests and server package
         run: bash infra/verify-api.sh
-      - name: Start PostgreSQL for browser tests
-        run: |
-          export EB_DB_PASSWORD="$(openssl rand -hex 24)"
-          export EB_IDENTITY_KEY="$(openssl rand -base64 32)"
-          echo "::add-mask::$EB_IDENTITY_KEY"
-          echo "EB_IDENTITY_KEY=$EB_IDENTITY_KEY" >> "$GITHUB_ENV"
-          echo "::add-mask::$EB_DB_PASSWORD"
-          echo "EB_DB_PASSWORD=$EB_DB_PASSWORD" >> "$GITHUB_ENV"
-          docker compose -f infra/compose.yml up -d --wait
       - name: Type check and build client
         working-directory: apps/web
         run: |
           npm ci
           npm run build
           npx playwright install --with-deps chromium
-      - name: Exercise HTTP contracts and browser journeys
+      - name: Check the launcher, HTTP contracts and browser journeys
         run: |
-          SPRING_PROFILES_ACTIVE=local java -jar apps/api/target/eb-api-0.1.0-SNAPSHOT.jar &
-          api_pid=$!
-          trap 'kill "$api_pid" || true' EXIT
-          curl --retry 30 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8090/api/v1/localities
+          bash infra/setup-local.sh --fresh
+          settings=$(sha256sum .env.local)
+          bash infra/setup-local.sh
+          test "$settings" = "$(sha256sum .env.local)"
+          export EB_TEST_WEB_PORT=$(sed -n 's/^EB_WEB_PORT=//p' .env.local)
+          project=$(sed -n 's/^EB_LOCAL_PROJECT=//p' .env.local)
+          web="http://127.0.0.1:$EB_TEST_WEB_PORT"
+          bash infra/start-local.sh &
+          launcher=$!
+          trap 'if kill -0 "$launcher" 2>/dev/null; then bash infra/stop-local.sh; fi' EXIT
+          for attempt in {1..120}; do
+            kill -0 "$launcher" || exit 1
+            if curl -fs "$web/api/v1/localities" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$web/api/v1/localities" >/dev/null
+          if bash infra/start-local.sh; then exit 1; fi
           npm --prefix apps/web test
+          bash infra/stop-local.sh
+          wait "$launcher"
+          trap - EXIT
+          test ! -S .eb-local.sock
+          test -z "$(docker ps -q --filter "label=com.docker.compose.project=$project")"
+          docker volume inspect "${project}_eb-data" >/dev/null
