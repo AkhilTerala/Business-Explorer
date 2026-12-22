@@ -1,5 +1,7 @@
 # EB HTTP API design
 
+**Session 8.2.** If a deadline passes before publication can capture the approved terms, POST /admin/opportunities/{id}/decision returns 409 `DEADLINE_PASSED`. The pending listing keeps its previous version and can be returned for correction. A concurrent suspension that wins the business lock prevents publication with 409 `VERIFICATION_REQUIRED`. Read the latest receipt using GET /applications/{id} after an interrupted decision or a 412 conflict. A read never repeats a decision.
+
 **Session 8.1.** API responses including authorization errors use `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`. The Content Security Policy denies resource loads, forms, base URLs and framing, and sandboxes direct navigation to responses. Evidence stays an attachment. Request and response bodies are unchanged.
 
 **Session 7.2.** [OpenAPI 1.14.0](openapi.yaml) extends GET /opportunities. Repeat `localityId` for a union of up to 12 distinct enabled UUIDs. Omission searches all enabled localities. Duplicate, unknown or disabled IDs return 422. Order is immaterial to the cursor. Each page includes `total` for the selected areas and `localityCounts` with a `localityId` and `count` for each enabled area, including zero. Counts ignore pagination. Per-area counts retain all filters except the area selection. Match IDs to GET /localities for labels.

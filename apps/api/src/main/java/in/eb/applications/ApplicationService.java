@@ -4,6 +4,7 @@ import in.eb.*;
 import static in.eb.applications.Application.*;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -57,7 +58,8 @@ class ApplicationService {
                 w -> applications.list(actor,listing,filter,w), a -> new Cursor.Position(a.submittedAt(),a.id()));
     }
 
-    @Transactional(readOnly=true)
+    // A receipt combines multiple reads. Keep its status, history and permissions at one point in time.
+    @Transactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)
     Detail detail(UUID actor, UUID id) {
         var access = applications.find(actor,id);
         boolean granted = contacts.latest(access.item()).granted();

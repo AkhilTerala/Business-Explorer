@@ -749,6 +749,10 @@ paths:
   /admin/opportunities/{id}/decision:
     post:
       operationId: decideListing
+      description: |
+        Publication checks the deadline again when recording the approved terms.
+        A deadline conflict (409 DEADLINE_PASSED) leaves the review pending.
+        An unverified or suspended business cannot publish (409 VERIFICATION_REQUIRED).
       security: [{ sessionCookie: [] }]
       parameters:
         - $ref: '#/components/parameters/id'

@@ -111,4 +111,63 @@ class ApplicationTest extends AccountHttpTest {
         assertTrue(call(user,"GET","applications/"+id(existing),null,null).body().contains("Crust & Co."));
         assertEquals(404,call(null,"GET",listing,null,null).statusCode());
     }
+
+    @Test
+    void submissionWaitingOnALockedListingRechecksItsDeadline(
+            @org.springframework.beans.factory.annotation.Autowired org.springframework.transaction.support.TransactionTemplate tx)
+            throws Exception {
+        var user = login("45");
+        var listing = ROOT + "5";
+        var id = UUID.fromString(listing.substring("opportunities/".length()));
+        assertEquals(200,call(null,"GET",listing,null,null).statusCode());
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            var result = tx.execute(transaction -> {
+                jdbc.queryForObject("SELECT id FROM opportunity WHERE id=? FOR UPDATE",UUID.class,id);
+                var submitting = pool.submit(() -> call(user,"POST",listing+"/applications",Map.of(),null));
+                // Wait for the real HTTP transaction to queue behind our row lock.
+                long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(20);
+                while (!jdbc.queryForObject("""
+                        SELECT EXISTS (SELECT 1 FROM pg_locks WHERE NOT granted
+                            AND pg_backend_pid() = ANY(pg_blocking_pids(pid)))
+                        """,Boolean.class)) {
+                    assertFalse(submitting.isDone(),"Submission did not wait for the listing lock");
+                    assertTrue(System.nanoTime()<deadline,"No application transaction queued");
+                    java.util.concurrent.locks.LockSupport.parkNanos(10_000_000);
+                }
+                jdbc.update("UPDATE opportunity SET expires_at=statement_timestamp() WHERE id=?",id);
+                return submitting;
+            });
+            var response = result.get();
+            assertEquals(409,response.statusCode(),response.body());
+            assertEquals("OPPORTUNITY_UNAVAILABLE",json.readTree(response.body()).get("code").asString());
+        }
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM application WHERE opportunity_id=?",Integer.class,id));
+    }
+
+    @Test
+    void failedAuditRollsBackTheReceiptHistoryAndAlertBeforeRetry() throws Exception {
+        var applicant = login("46");
+        var path = ROOT+"6/applications";
+        // Reject the last write in the disposable schema, after the notification has been queued.
+        jdbc.execute("""
+            ALTER TABLE audit_event ADD CONSTRAINT block_test_submission
+            CHECK (action <> 'APPLICATION_SUBMITTED') NOT VALID
+            """);
+        try {
+            var failed = call(applicant,"POST",path,Map.of(),null);
+            assertEquals(500,failed.statusCode(),failed.body());
+            assertFalse(failed.body().contains("block_test_submission"));
+        } finally {
+            jdbc.execute("ALTER TABLE audit_event DROP CONSTRAINT block_test_submission");
+        }
+        assertEquals(0,json.readTree(call(applicant,"GET","me/applications",null,null).body()).get("items").size());
+        var retried = call(applicant,"POST",path,Map.of(),null);
+        assertEquals(201,retried.statusCode(),retried.body());
+        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM application_status_event WHERE application_id=?::uuid",
+                Integer.class,id(retried)));
+        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM notification WHERE application_id=?::uuid",
+                Integer.class,id(retried)));
+        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM audit_event WHERE subject_id=?::uuid",
+                Integer.class,id(retried)));
+    }
 }

@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 8.1 · 22 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 8.2 · 22 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -68,6 +68,8 @@ Rebuild and restart the API using the same two secrets after pulling each checkp
 If a database mode check fails, verify your Spring profile, database URL and Docker project. Restore the matching settings or use a separate empty database. Keep the original volume and migration history intact. The [local setup](#run-locally) commands still work with an existing demo database.
 
 **Browser protections.** The production build limits resources and connections to the same origin. Vite and Spring send privacy and framing headers. The [deployment notes](docs/architecture.md) explain which headers the static host must supply. Remote hosting, TLS configuration and real providers still require separate verification.
+
+**8.2 · Concurrent decisions and deadlines.** A moderator who reaches the deadline while publishing gets a conflict. The listing remains pending for correction. Opening an application receipt shows the status, history, sharing permission and outcome from one database snapshot. The application and listing tests use temporary PostgreSQL schemas to check simultaneous decisions, delayed submissions and failed writes. No migration or configuration change is needed.
 
 ### Run locally
 

@@ -1,5 +1,9 @@
 # EB engineering design
 
+**Session 8.2 · Concurrent changes (Q02).** Publication and suspension both lock the business first. If suspension wins, the reviewer must wait for verification. If publication wins, suspension immediately hides the listing while retaining the decision. Publication captures approved terms by joining the review to the live public view. Losing eligibility at that statement rolls back the status change and leaves the review open. Submission also checks the live view after waiting for locks. An audit failure rolls back the application, event and notification together.
+
+A read-only application receipt uses PostgreSQL repeatable read to keep its version, status history, contact flags and outcome consistent across queries. Phone disclosure still checks permission in a separate locking transaction. The receipt conveys no enduring right to read a phone number.
+
 **Session 8.1 · Browser privacy (Q01).** The React build includes a Content Security Policy before loading assets. Only same-origin scripts, styles, fonts, images and requests are allowed. Inline scripts and plugins are blocked. The development server keeps React refresh available. Both Vite modes send frame, referrer, MIME and permissions headers. API responses use a separate sandbox policy because Spring serves data and private downloads.
 
 For a deployment, serve the built files and `/api` over HTTPS on the same origin. The static host must send the headers in [the Vite configuration](../apps/web/vite.config.ts), including `Content-Security-Policy: frame-ancestors 'none'`. A meta tag cannot enforce framing rules. Preserve Spring's headers on API responses. Confirm these headers at the public edge before a pilot. Vite preview only exercises the build locally.

@@ -184,17 +184,24 @@ class ListingRepository {
                 UPDATE opportunity SET status='PUBLISHED',published_at=statement_timestamp(),updated_at=clock_timestamp(),
                     version=version+1 WHERE id=? AND expires_at>statement_timestamp()
                 """,item.id()) != 1) throw new ApiProblem(409, "DEADLINE_PASSED");
+            // The deadline can pass after the status update. Never record a decision
+            // without a live, allowlisted snapshot. The conflict rolls back both writes.
+            int count = db.update("""
+                UPDATE listing_review r SET decision='PUBLISH',reason=?,decided_at=clock_timestamp(),
+                    reviewer_id=?,public_terms=to_jsonb(p)-'search_document'
+                FROM public_listing p
+                WHERE p.id=r.opportunity_id AND r.opportunity_id=? AND r.submitted_version=? AND r.decision IS NULL
+                """,reason,actor,item.id(),item.version());
+            if (count != 1) throw new ApiProblem(409, "DEADLINE_PASSED");
         } else {
             db.update("UPDATE opportunity SET status='DRAFT',updated_at=now(),version=version+1 WHERE id=?",item.id());
             db.update("UPDATE franchise_detail SET authorization_file_id=NULL WHERE opportunity_id=?",item.id());
+            int count = db.update("""
+                UPDATE listing_review SET decision='RETURN',reason=?,decided_at=clock_timestamp(),reviewer_id=?
+                WHERE opportunity_id=? AND submitted_version=? AND decision IS NULL
+                """,reason,actor,item.id(),item.version());
+            if (count != 1) throw new ApiProblem(409, "LISTING_LOCKED");
         }
-        // Capture only the already allowlisted public projection. A failed read rolls back publication.
-        int count = db.update("""
-            UPDATE listing_review SET decision=?,reason=?,decided_at=clock_timestamp(),reviewer_id=?,
-                public_terms=CASE WHEN ? THEN (SELECT to_jsonb(p)-'search_document' FROM public_listing p WHERE p.id=?) END
-            WHERE opportunity_id=? AND submitted_version=? AND decision IS NULL
-            """, publish ? "PUBLISH" : "RETURN",reason,actor,publish,item.id(),item.id(),item.version());
-        if (count != 1) throw new ApiProblem(409, "LISTING_LOCKED");
     }
 
     void requireInspection(UUID actor, UUID listing) {

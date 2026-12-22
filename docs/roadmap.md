@@ -11,7 +11,7 @@ The founder’s session sequence brings guest discovery across all three types a
 5. **Applications and candidate tracking** covers F07–F10 and the participant side of F12. 5.1 adds private saves. 5.2 adds application receipts, candidate queues, decisions, withdrawals and in-app updates. 5.3 adds revocable phone sharing. 5.4 adds independent outcome confirmation. Administrative reporting follows in Session 6.
 6. Administration covers moderation queues, reports, enforcement and metrics. 6.1 connects the independent review queues and the monthly outcome dashboard. 6.2 adds private reporting, adjudication, closure and business suspension. 6.3 adds staff decision history and versioned account suspension and restoration.
 7. **Search and location** adds public-field prefix matching and optional relevance order in 7.1. 7.2 adds multi-locality discovery and matching counts. 7.3 adds persistent local settings and one-command startup and shutdown. Evaluate ranking and spatial needs with pilot participants once available.
-8. Release checks cover security, resilience, accessibility and deployment readiness. 8.1 separates demo and non-demo databases before migrations and tests browser policies on the API and built client. Each preceding session still requires tests.
+8. Release checks cover security, resilience, accessibility and deployment readiness. 8.1 separates demo and non-demo databases before migrations and tests browser policies on the API and built client. 8.2 covers concurrent decisions, expiry during a write and atomic rollback. Each preceding session still requires tests.
 
 Monetization remains contingent on validating the core marketplace.
 

@@ -177,10 +177,85 @@ class ListingTest extends AccountHttpTest {
         return admin;
     }
 
-    private HttpResponse<String> publishJob(Browser owner, Browser admin, String business) throws Exception {
+    private HttpResponse<String> pendingJob(Browser owner, String business) throws Exception {
         var draft=call(owner,"POST","businesses/"+business+"/opportunities",draft("JOB",JOB),null);
         var pending=call(owner,"POST","opportunities/"+id(draft)+"/submit",null,tag(draft));
-        var result=call(admin,"POST",ADMIN+"/"+id(draft)+"/decision",PUBLISH,tag(pending));
+        assertEquals(200,pending.statusCode(),pending.body());
+        return pending;
+    }
+
+    @Test
+    void suspensionAndPublicationSerializeWithoutLeavingPublicSupply() throws Exception {
+        var owner=login("31");
+        var admin=moderator("32");
+        var business=verified(owner);
+        var pending=pendingJob(owner,business);
+        var listing=id(pending);
+        var path="admin/businesses/"+business;
+        var details=call(admin,"GET",path,null,null);
+        boolean published;
+        try (var pool=java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+            var decision=pool.submit(() -> call(admin,"POST",ADMIN+"/"+listing+"/decision",PUBLISH,tag(pending)));
+            var suspension=pool.submit(() -> call(admin,"POST",path+"/suspend",Map.of("reason","Review required"),tag(details)));
+            assertEquals(200,suspension.get().statusCode(),suspension.get().body());
+            var result=decision.get();
+            published=result.statusCode()==200;
+            if (!published) {
+                assertEquals(409,result.statusCode(),result.body());
+                assertEquals("VERIFICATION_REQUIRED",json.readTree(result.body()).get("code").asString());
+            }
+        }
+        assertEquals(404,call(null,"GET","opportunities/"+listing,null,null).statusCode());
+        assertEquals(published ? "PUBLISHED" : "PENDING",jdbc.queryForObject(
+                "SELECT status FROM opportunity WHERE id=?::uuid",String.class,listing));
+        assertEquals(published ? 1 : 0,jdbc.queryForObject(
+                "SELECT count(*) FROM listing_review WHERE opportunity_id=?::uuid AND public_terms IS NOT NULL",Integer.class,listing));
+        assertEquals(published ? 1 : 0,jdbc.queryForObject(
+                "SELECT count(*) FROM audit_event WHERE subject_id=?::uuid AND action='LISTING_REVIEWED'",Integer.class,listing));
+        assertEquals(1,jdbc.queryForObject(
+                "SELECT count(*) FROM audit_event WHERE subject_id=?::uuid AND action='BUSINESS_SUSPENDED'",Integer.class,business));
+    }
+
+    @Test
+    void deadlineBetweenPublishingAndCapturingTermsRollsBackTheEntireDecision() throws Exception {
+        var owner=login("33");
+        var admin=moderator("34");
+        var pending=pendingJob(owner,verified(owner));
+        String listing=id(pending), path=ADMIN+"/"+listing+"/decision";
+        // Move the deadline exactly to the first statement boundary in this disposable schema.
+        jdbc.execute("""
+            CREATE FUNCTION at_deadline() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN
+                NEW.published_at := statement_timestamp() - interval '1 second';
+                NEW.expires_at := statement_timestamp();
+                RETURN NEW;
+            END $$
+            """);
+        jdbc.execute("""
+            CREATE TRIGGER publication_deadline BEFORE UPDATE ON opportunity
+            FOR EACH ROW WHEN (NEW.status='PUBLISHED' AND NEW.id='%s') EXECUTE FUNCTION at_deadline()
+            """.formatted(UUID.fromString(listing)));
+        try {
+            var result=call(admin,"POST",path,PUBLISH,tag(pending));
+            assertEquals(409,result.statusCode(),result.body());
+            assertEquals("DEADLINE_PASSED",json.readTree(result.body()).get("code").asString());
+        } finally {
+            jdbc.execute("DROP TRIGGER publication_deadline ON opportunity");
+        }
+        var current=call(admin,"GET",ADMIN+"/"+listing,null,null);
+        assertEquals(tag(pending),tag(current));
+        assertEquals("PENDING",json.readTree(current.body()).get("status").asString());
+        assertEquals(1,jdbc.queryForObject("""
+            SELECT count(*) FROM listing_review WHERE opportunity_id=?::uuid AND decision IS NULL AND public_terms IS NULL
+            """,Integer.class,listing));
+        assertEquals(0,jdbc.queryForObject(
+                "SELECT count(*) FROM audit_event WHERE subject_id=?::uuid AND action='LISTING_REVIEWED'",Integer.class,listing));
+        assertEquals(200,call(admin,"POST",path,RETURN,tag(current)).statusCode());
+    }
+
+    private HttpResponse<String> publishJob(Browser owner, Browser admin, String business) throws Exception {
+        var pending=pendingJob(owner,business);
+        var result=call(admin,"POST",ADMIN+"/"+id(pending)+"/decision",PUBLISH,tag(pending));
         assertEquals(200,result.statusCode(),result.body());
         return result;
     }
