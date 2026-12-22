@@ -1,5 +1,9 @@
 # Mobile experience plan
 
+**Session 8.4 · Keyboard navigation and reflow (Q04).** The first Tab reveals a localized skip link. Opening a new route moves focus to the main region. Searching or changing locality preserves the active control. The results heading announces the total. In the filter dialog, a missing pay period or reversed amount range moves focus to the field with its error description. Escape and applying filters return to the trigger. The two amounts stack when text grows or space is tight.
+
+Playwright checks English and Telugu discovery, filters and listing details at 320 CSS pixels with the root font size doubled. It checks focus, clipping and selected touch targets. Axe runs the automated WCAG 2.2 A and AA checks on those states. Keep the manual screen-reader, fluent Telugu and low-cost Android checks below open until tested with people and devices.
+
 **Session 8.3 · First visit.** The initial page loads discovery, language and session controls. The first visit to a listing or business loads detail actions, while sign-in and private screens load their own route group. That saves initial bytes at the cost of a download on first navigation. The header stays available. If the new code cannot load, show a localized alert and let the visitor reload the same URL. Never repeat a form submission.
 
 With the locked dependencies, the entry script changed from 414,992 to 301,801 bytes (124,156 to 96,079 with Node 24 default gzip). These figures exclude fonts, styles and later route downloads. Q04 still needs on-device testing.

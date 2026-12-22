@@ -4,7 +4,7 @@ import type { Language, Locality, Money } from '../api/client'
 const en = {
   saved: 'Saved opportunities', save: 'Save opportunity', unsave: 'Remove from saved', loginSave: 'Sign in to save',
   noSaved: 'No saved opportunities yet. Open a listing to save it here.', gone: 'This opportunity is no longer available.',
-  samples: 'Sample listings', language: 'Language', city: 'Hyderabad',
+  skip: 'Skip to main content', samples: 'Sample listings', language: 'Language', city: 'Hyderabad',
   heading: 'Find opportunities', nearby: 'near you', subtitle: 'Explore local jobs, partnerships and franchises in Hyderabad.',
   search: 'Search', placeholder: 'Role, skill or business', location: 'Locality', allAreas: 'All localities',
   types: 'Opportunity type', all: 'All opportunities', JOB: 'Jobs', PARTNERSHIP: 'Partnerships', FRANCHISE: 'Franchises',
@@ -34,7 +34,7 @@ const en = {
 const te: typeof en = {
   saved: 'సేవ్ చేసిన అవకాశాలు', save: 'అవకాశాన్ని సేవ్ చేయండి', unsave: 'సేవ్ చేసిన వాటి నుంచి తీసేయండి', loginSave: 'సేవ్ చేయడానికి లాగిన్ అవ్వండి',
   noSaved: 'ఇంకా ఏ అవకాశాన్ని సేవ్ చేయలేదు. సేవ్ చేయడానికి ప్రకటనను తెరవండి.', gone: 'ఈ అవకాశం ఇప్పుడు అందుబాటులో లేదు.',
-  samples: 'నమూనా ప్రకటనలు', language: 'భాష', city: 'హైదరాబాద్',
+  skip: 'ప్రధాన విషయానికి వెళ్లండి', samples: 'నమూనా ప్రకటనలు', language: 'భాష', city: 'హైదరాబాద్',
   heading: 'అవకాశాలు వెతకండి', nearby: 'మీ దగ్గరే', subtitle: 'హైదరాబాద్‌లో ఉద్యోగాలు, భాగస్వామ్యాలు, ఫ్రాంచైజీలు చూడండి.',
   search: 'వెతకండి', placeholder: 'పని, నైపుణ్యం లేదా వ్యాపారం', location: 'ప్రాంతం', allAreas: 'అన్ని ప్రాంతాలు',
   types: 'అవకాశం రకం', all: 'అన్ని అవకాశాలు', JOB: 'ఉద్యోగాలు', PARTNERSHIP: 'భాగస్వామ్యాలు', FRANCHISE: 'ఫ్రాంచైజీలు',

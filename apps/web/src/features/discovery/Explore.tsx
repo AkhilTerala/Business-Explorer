@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowDownWideNarrow, BriefcaseBusiness, ChevronDown, FlaskConical, Handshake, LayoutGrid, MapPin, Search, SearchX, Store } from 'lucide-react'
 import { useRead, type Locality, type Page, type SearchPage } from '../../api/client'
@@ -54,6 +54,11 @@ export function Explore() {
   const result = useSearchPage(query)
   const areas = params.getAll('localityId')
   const active = params.get('type') || 'all'
+  const keywords = params.get('q') ?? ''
+  const searchBox = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (searchBox.current) searchBox.current.value = keywords
+  }, [keywords])
   function search(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
@@ -73,13 +78,13 @@ export function Explore() {
       <div className="wrap">
         <h1>{t.heading} <em>{t.nearby}.</em></h1>
         <p>{t.subtitle}</p>
-        <form className="search" role="search" key={baseParams(params).toString()} onSubmit={search}>
+        <form className="search" role="search" onSubmit={search}>
           <label><Search size={21}/><input type="search" name="q" maxLength={100} aria-label={t.placeholder}
-            placeholder={t.placeholder} defaultValue={params.get('q') ?? ''}/></label>
+            placeholder={t.placeholder} ref={searchBox} defaultValue={keywords}/></label>
           <label className="place"><MapPin size={20}/>
             <select name="localityId" onChange={e => e.currentTarget.form?.requestSubmit()}
-              key={places.data?.items.length} disabled={!places.data} aria-label={t.location}
-              defaultValue={areas.length > 1 ? 'multiple' : areas[0] ?? ''}>
+              disabled={!places.data} aria-label={t.location}
+              value={areas.length > 1 ? 'multiple' : areas[0] ?? ''}>
               <option value="">{t.allAreas}</option>
               {areas.length > 1 && <option value="multiple" disabled>{areas.length} {t.areas}</option>}
               {places.data?.items.map(l => <option key={l.id} value={l.id}>{area(l)}</option>)}
@@ -100,12 +105,12 @@ export function Explore() {
             setParams(next)
           }}><Icon size={18}/>{t[type]}</button>)}
         </div>
-        <Filters key={query}/>
+        <Filters/>
       </div>
       {places.data && <AreaChoices places={places.data.items} counts={result.data?.localityCounts}/>}
       {result.data && <ActiveFilters/>}
       <div className="results">
-        <h2 aria-live="polite">{query ? t.results : t.latest}{result.data && <span className="total"> ({result.data.total})</span>}</h2>
+        <h2 aria-live="polite" aria-atomic="true">{query ? t.results : t.latest}{result.data && <span className="total"> ({result.data.total})</span>}</h2>
         {query && <Link to="/">{t.reset}</Link>}
         <span className="sample"><FlaskConical size={14}/>{t.samples}</span>
         {params.get('q')?.trim() ? <label className="sort">
@@ -121,7 +126,7 @@ export function Explore() {
           </select>
         </label> : <span className="sort"><ArrowDownWideNarrow size={17}/>{t.newest}</span>}
       </div>
-      <div className="grid" aria-live="polite">
+      <div className="grid">
         {result.data ? <Cards key={query} query={query} data={result.data}/> : <ReadState {...result}/>}
       </div>
     </section>

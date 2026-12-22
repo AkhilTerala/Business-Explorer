@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { ChevronDown, Globe2, MapPin, UserRound } from 'lucide-react'
 import type { Language } from '../api/client'
@@ -42,8 +42,9 @@ function Header({ change }: { change: (language: Language) => void }) {
   const { pathname, search } = useLocation()
   const accountPage = ['/profile','/sign-in'].includes(pathname)
   return <header>
+    <a className="skip" href="#main">{t.skip}</a>
     <div className="wrap bar">
-      <Link to="/" className="brand" aria-label="EB · Explore Business">
+      <Link to="/" className="brand" lang="en" aria-label="EB · Explore Business">
         <img src="/eb.svg" width="49" height="42" alt=""/>
         Explore Business
       </Link>
@@ -51,7 +52,7 @@ function Header({ change }: { change: (language: Language) => void }) {
       <label className="lang">
         <Globe2 size={18}/><span>{lang === 'en' ? 'English' : 'తెలుగు'}</span><ChevronDown size={15}/>
         <select aria-label={t.language} value={lang} onChange={e => change(e.target.value as Language)}>
-          <option value="en">English</option><option value="te">తెలుగు</option>
+          <option value="en" lang="en">English</option><option value="te" lang="te">తెలుగు</option>
         </select>
       </label>
       {!accountPage && <Link className="accountButton" state={{ from: pathname + search }}
@@ -65,12 +66,21 @@ function Header({ change }: { change: (language: Language) => void }) {
 export default function App() {
   const [lang, change] = useState<Language>(() => localStorage.getItem('eb.lang') === 'te' ? 'te' : 'en')
   const { pathname } = useLocation()
+  const previousPath = useRef(pathname)
+  const main = useRef<HTMLElement>(null)
   useEffect(() => { localStorage.setItem('eb.lang', lang); document.documentElement.lang = lang }, [lang])
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  useEffect(() => {
+    // Leave focus alone on the initial visit and when only search filters change.
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname
+      main.current?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    }
+  }, [pathname])
   return <Locale.Provider value={lang}>
     <SessionProvider change={change}>
       <Header change={change}/>
-      <main>
+      <main id="main" ref={main} tabIndex={-1}>
         <Suspense fallback={<LoadingPage/>}>
           <Routes>
             <Route path="/" element={<Explore/>}/>
