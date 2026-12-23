@@ -114,19 +114,39 @@ function ProfileForm({ initial, places, session, user, reload }: {
   const [saved, setSaved] = useState(false)
   const [stale, setStale] = useState(false)
   const [error, setError] = useState('')
+  type Field = 'displayName' | 'skills' | 'interests' | 'budget'
+  const [invalid, setInvalid] = useState<Field>()
   const p = record.value
+
+  function fieldProps(name: Field, hint?: string) {
+    return {
+      name,
+      'aria-invalid': invalid === name || undefined,
+      'aria-describedby': invalid === name ? 'profile-error' : hint,
+    }
+  }
 
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (saving) return
+    const fields = e.currentTarget.elements
+    function rejectField(name: Field) {
+      setInvalid(name)
+      const input = fields.namedItem(name)
+      if (input instanceof HTMLInputElement) input.focus()
+    }
     const form = new FormData(e.currentTarget)
     const text = (key: string) => String(form.get(key) ?? '').trim()
     const tags = (key: string) => text(key).split(',').map(s => s.trim()).filter(Boolean)
     const displayName = text('displayName')
     const language = text('language') as Language
     const skills = tags('skills'), interests = tags('interests')
-    if (!displayName) return setError(c.missing)
-    if ([skills, interests].some(list => list.length > 20 || list.some(word => word.length > 50))) return setError(c.tooMany)
+    if (!displayName) return rejectField('displayName')
+    const tooMany = (list: string[]) => list.length > 20 || list.some(word => word.length > 50)
+    if (tooMany(skills)) return rejectField('skills')
+    if (tooMany(interests)) return rejectField('interests')
+    const amount = fields.namedItem('budget')
+    if (amount instanceof HTMLInputElement && !amount.validity.valid) return rejectField('budget')
     const budget = text('budget')
     const patch = {
       displayName, language, skills, interests, localityId: text('localityId') || null, experience: text('experience'),
@@ -148,17 +168,28 @@ function ProfileForm({ initial, places, session, user, reload }: {
     } finally { setSaving(false) }
   }
 
-  return <form className="profileForm" onSubmit={save} onChange={() => { setSaved(false); if (!stale) setError('') }}>
+  function issue(field: Field) {
+    if (invalid !== field) return null
+    const description = field === 'displayName' ? c.missing : field === 'budget' ? c.invalidBudget : c.tooMany
+    return <p id="profile-error" role="alert">{description}</p>
+  }
+
+  return <form className="profileForm" noValidate onSubmit={save} onChange={() => {
+    setSaved(false)
+    setInvalid(undefined)
+    if (!stale) setError('')
+  }}>
     <h1>{user.displayName ? c.profile : c.finish}</h1>
     <fieldset disabled={saving} key={record.etag}>
       <legend>{c.about}</legend>
       <label className="field">{c.name}
-        <input name="displayName" autoComplete="off" defaultValue={p.displayName ?? ''} required maxLength={80}/>
+        <input {...fieldProps('displayName')} autoComplete="off" defaultValue={p.displayName ?? ''} required maxLength={80}/>
       </label>
+      {issue('displayName')}
       <div className="pair">
         <label className="field">{c.language}
           <select name="language" defaultValue={p.displayName ? p.language : lang}>
-            <option value="en">English</option><option value="te">తెలుగు</option>
+            <option value="en" lang="en">English</option><option value="te" lang="te">తెలుగు</option>
           </select>
         </label>
         <label className="field">{c.locality}
@@ -171,21 +202,24 @@ function ProfileForm({ initial, places, session, user, reload }: {
       <h2>{c.prefs}</h2>
       <div className="pair">
         <label className="field">{c.skills}
-          <input name="skills" aria-describedby="tag-help" placeholder={c.skillsHint} defaultValue={p.skills.join(', ')}/>
+          <input {...fieldProps('skills', 'tag-help')} placeholder={c.skillsHint} defaultValue={p.skills.join(', ')}/>
         </label>
         <label className="field">{c.interests}
-          <input name="interests" aria-describedby="tag-help" placeholder={c.interestsHint} defaultValue={p.interests.join(', ')}/>
+          <input {...fieldProps('interests', 'tag-help')} placeholder={c.interestsHint} defaultValue={p.interests.join(', ')}/>
         </label>
       </div>
+      {issue('skills')}
+      {issue('interests')}
       <small id="tag-help">{c.tags}</small>
       <label className="field">{c.experience}
         <textarea name="experience" maxLength={500} rows={3} placeholder={c.expHint} defaultValue={p.experience ?? ''}/>
       </label>
       <label className="field">{c.budget}
-        <input type="number" name="budget" min="0" step="0.01" max="90071992547409" inputMode="decimal"
-          placeholder={c.optional} aria-describedby="budget-help"
+        <input type="number" {...fieldProps('budget', 'budget-help')} min="0" step="0.01" max="90071992547409" inputMode="decimal"
+          placeholder={c.optional}
           defaultValue={p.investmentBudgetPaise === null ? '' : p.investmentBudgetPaise / 100}/>
       </label>
+      {issue('budget')}
       <small id="budget-help">{c.budgetHint}</small>
     </fieldset>
     {error && <p role="alert">{error}</p>}

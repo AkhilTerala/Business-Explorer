@@ -19,11 +19,11 @@ export async function checkReflow(page: Page) {
     if (document.documentElement.scrollWidth > innerWidth) problems.push('viewport')
     for (const el of document.querySelectorAll<HTMLElement>('dialog[open], .panel, .card, button, a, input, select, textarea, summary')) {
       const rect = el.getBoundingClientRect()
-      if (!rect.width || !rect.height) continue
+      if (!rect.width && !rect.height) continue
       const outside = rect.left < -1 || rect.right > innerWidth + 1
       // Editable controls can scroll their own values horizontally.
       const truncated = !el.matches('input, select, textarea') && el.scrollWidth > el.clientWidth + 1
-      if (outside || truncated) problems.push(el.tagName + '.' + el.className)
+      if (!rect.width || !rect.height || outside || truncated) problems.push(el.tagName + '.' + el.className)
     }
     return problems
   })

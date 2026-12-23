@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, FlaskConical, Inbox, Smartphone } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { AccountError, accountRequest, type Challenge, type Session } from '../../api/identity'
@@ -50,14 +50,22 @@ function LoginForm({ session }: { session: Session }) {
   const [code, setCode] = useState('')
   const [demo, setDemo] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<{ field: 'invalid' | 'wrong' } | { reason: unknown }>()
+  const fieldError = error && 'field' in error
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (error && 'field' in error) input.current?.focus()
+  }, [error])
+  useEffect(() => {
+    if (demo) input.current?.focus()
+  }, [demo])
   const [restart, setRestart] = useState(false)
   const phone = local ? '+120255501' + number : number
 
   async function perform(action: 'send' | 'inbox' | 'verify') {
     if (busy) return
     setBusy(true)
-    setError('')
+    setError(undefined)
     try {
       if (action === 'send') {
         const receipt = await accountRequest<Challenge>('auth/otp/challenges', 'POST', session, { phone })
@@ -72,7 +80,7 @@ function LoginForm({ session }: { session: Session }) {
         accept(result.value)
       }
     } catch (err) {
-      setError(message(err))
+      setError(err instanceof AccountError && err.code === 'INVALID_CODE' ? { field: 'wrong' } : { reason: err })
       setRestart(err instanceof AccountError && [401, 403].includes(err.status))
     } finally { setBusy(false) }
   }
@@ -80,23 +88,30 @@ function LoginForm({ session }: { session: Session }) {
   function submit(e: FormEvent) {
     e.preventDefault()
     if (challenge ? !/^\d{6}$/.test(code) : local ? !/^\d{2}$/.test(number) : !/^\+[1-9]\d{7,14}$/.test(number)) {
-      setError(c.invalid)
+      setError({ field: 'invalid' })
       return
     }
     void perform(challenge ? 'verify' : 'send')
   }
 
-  return <form onSubmit={submit} aria-busy={busy}>
+  const fieldProps = {
+    ref: input,
+    'aria-invalid': fieldError || undefined,
+    'aria-describedby': fieldError ? 'signin-error' : undefined,
+  }
+  return <form noValidate onSubmit={submit} aria-busy={busy} onChange={() => {
+    if (fieldError) setError(undefined)
+  }}>
     <span className="logo authMark"><Smartphone/></span>
     <h1>{challenge ? c.check : c.welcome}</h1>
     <p>{challenge ? c.sent + ' ' + phone + '. ' + c.expires : c.intro}</p>
     {!challenge ? <>
       {local && <div className="demo"><b><FlaskConical size={17}/>{c.local}</b>{c.demo}</div>}
-      <label className="field">{c.phone}
+      <label className="field">{local ? c.suffix : c.phone}
         <span className="phoneInput">
-          {local && <span>+1 202 555 01</span>}
-          <input type="tel" inputMode={local ? 'numeric' : 'tel'} autoComplete={local ? 'off' : 'tel'}
-            aria-label={local ? c.suffix : c.phone} placeholder={local ? '00' : '+91…'}
+          {local && <span aria-hidden="true">+1 202 555 01</span>}
+          <input {...fieldProps} type="tel" inputMode={local ? 'numeric' : 'tel'} autoComplete={local ? 'off' : 'tel'}
+            placeholder={local ? '00' : '+91…'}
             value={number} maxLength={local ? 2 : 16} required
             onChange={e => setNumber(e.target.value.trim())}/>
         </span>
@@ -107,16 +122,16 @@ function LoginForm({ session }: { session: Session }) {
           : <button className="textButton" type="button" disabled={busy} onClick={() => perform('inbox')}><Inbox size={17}/>{c.open}</button>}
       </div>}
       <label className="field">{c.code}
-        <input className="code" key={challenge.challengeId} inputMode="numeric" autoComplete="one-time-code" autoFocus
+        <input {...fieldProps} className="code" key={challenge.challengeId} inputMode="numeric" autoComplete="one-time-code" autoFocus
           required maxLength={6} value={code} onChange={e => setCode(e.target.value.trim())}/>
       </label>
     </>}
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert" id="signin-error">{'field' in error ? c[error.field] : message(error.reason)}</p>}
     {restart ? <button type="button" className="primary" onClick={refresh}>{t.retry}</button>
       : <button className="primary" disabled={busy}>{busy ? t.loading : challenge ? c.verify : c.send}<ArrowRight size={18}/></button>}
     {challenge && <div className="row">
       <button className="textButton" type="button" disabled={busy} onClick={() => {
-        setChallenge(undefined); setError(''); setRestart(false); setCode(''); setDemo('')
+        setChallenge(undefined); setError(undefined); setRestart(false); setCode(''); setDemo('')
       }}>{c.edit}</button>
       <button className="textButton" type="button" disabled={busy} onClick={() => perform('send')}>{c.resend}</button>
     </div>}

@@ -21,10 +21,11 @@
   min-height: 46px; margin-top: 6px; resize: vertical;
 }
 .account .field :is(input, textarea)::placeholder { color: #62736d }
-.account .field .code { letter-spacing: .35em; font-weight: 650; font-size: 1.25rem }
-.phoneInput { display: flex; align-items: center; padding-block: 0; gap: 10px; font-variant-numeric: tabular-nums }
-.phoneInput span { color: var(--muted); white-space: nowrap; border-right: 1px solid var(--border); padding-right: 10px }
-.account .field .phoneInput input { margin: 0; padding: 0; border: 0; outline: none }
+.account .field .code { letter-spacing: .14em; font-weight: 650; font-size: 1.25rem }
+.phoneInput { display: flex; flex-wrap: wrap; align-items: center; padding-block: 0; gap: 10px; font-variant-numeric: tabular-nums }
+.phoneInput span { color: var(--muted); max-width: 100% }
+.account .field .phoneInput input { flex: 1 1 4ch; margin: 0; padding: 0; border: 0; outline: none }
+.phoneInput:has([aria-invalid=true]), .account .field [aria-invalid=true] { border-color: #a22717 }
 .phoneInput:focus-within { outline: 3px solid #2067ae; outline-offset: 3px }
 .login .primary { width: 100%; margin-top: 24px }
 .account .row { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 15px }
@@ -79,7 +80,7 @@
 }
 @container (max-width: 17rem) {
   .account .field, .account .row { overflow-wrap: anywhere }
-  .phoneInput { flex-wrap: wrap }
-  .phoneInput span { border: none; white-space: normal }
+  .account .field .code, .demo output { letter-spacing: .08em; font-size: 1rem }
+  .profileGrid .privacy, .account .demo, .profileGrid .outline { max-width: 100% }
   .account .primary { padding-inline: 8px }
 }

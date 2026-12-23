@@ -24,6 +24,7 @@ const en = {
   budgetHint: 'Leave blank to skip this preference. A zero budget means no upfront investment.',
   save: 'Save profile', saved: 'Profile saved', finish: 'Set up your profile', explore: 'Explore opportunities',
   prefs: 'Skills and preferences', SEEKER: 'Opportunity seeker', OWNER: 'Business owner', ADMIN: 'Administrator',
+  invalidBudget: 'Use zero or a positive amount with up to two decimal places, or leave this blank.',
   missing: 'Enter a display name.', signoutFailed: 'Sign-out could not be confirmed. Try again.',
 }
 const te: typeof en = {
@@ -48,6 +49,7 @@ const te: typeof en = {
   budgetHint: 'పరిమితి లేకపోతే ఖాళీగా ఉంచండి. ముందస్తు పెట్టుబడి లేకపోతే సున్నా నమోదు చేయండి.',
   save: 'సేవ్ చేయండి', saved: 'ప్రొఫైల్ సేవ్ అయింది', finish: 'ప్రొఫైల్ పూర్తి చేయండి', explore: 'అవకాశాలు చూడండి',
   prefs: 'నైపుణ్యాలు, ప్రాధాన్యతలు', SEEKER: 'అవకాశాలు వెతికేవారు', OWNER: 'వ్యాపార యజమాని', ADMIN: 'నిర్వాహకుడు',
+  invalidBudget: 'సున్నా లేదా అంతకంటే ఎక్కువ మొత్తాన్ని రెండు దశాంశ స్థానాలకు మించకుండా నమోదు చేయండి లేదా ఖాళీగా ఉంచండి.',
   missing: 'పేరు నమోదు చేయండి.', signoutFailed: 'సైన్ అవుట్ నిర్ధారణ కాలేదు. మళ్లీ ప్రయత్నించండి.',
 }
 
