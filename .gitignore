@@ -10,3 +10,5 @@ playwright-report/
 *.log
 !/.env.example
 /.eb-local.sock
+
+/backups/

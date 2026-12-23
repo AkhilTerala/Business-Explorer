@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 8.4 · 23 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 8.5 · 23 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -124,6 +124,20 @@ bash infra/stop-local.sh
 ```
 
 Shutdown leaves the database volume and configuration in place. A database already running before launch stays running. A second start cannot take over the first launcher. If a crash leaves a stale `.eb-local.sock`, first confirm the launcher and its services have exited, then move the stale socket aside. If a port becomes busy, stop the conflicting service or change the API or web port in `.env.local`. Keep the database port consistent with Docker’s published port.
+
+#### Back up and check recovery
+
+With the local database running, use Node 24 and Docker from the repository root. Choose a new directory for every backup. The default ignored backup directory is suitable for a local drill. Keep a secure copy outside this computer for recovery from machine loss.
+
+```bash
+mkdir -p backups
+node infra/recovery.mjs backup backups/first-drill
+node infra/recovery.mjs check backups/first-drill
+```
+
+The check creates and removes an isolated PostgreSQL container. It reports restored table counts, evidence integrity, backup age and elapsed seconds. It leaves the running database untouched. A repeated backup to the same directory fails. A failed dump has no completion manifest. The archive contains private data and is unencrypted. Preserve the original identity key separately. Only check trusted archives. See [recovery design and remaining pilot requirements](docs/architecture.md#session-85--local-backup-and-recovery).
+
+Run the recovery regression tests against the running local setup with `node --test infra/recovery.test.mjs`. CI runs the same tests after creating fictional evidence through the browser journeys.
 
 #### Manual startup without the launcher
 
