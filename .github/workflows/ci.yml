@@ -22,6 +22,8 @@ jobs:
         run: node --test infra/local-config.test.mjs
       - name: Check migrations, integration tests and server package
         run: bash infra/verify-api.sh
+      - name: Recover the application from a disposable backup
+        run: node infra/recovery-app.mjs
       - name: Smoke test the isolated pilot workload
         run: bash infra/benchmark.sh 3
       - name: Type check and build client

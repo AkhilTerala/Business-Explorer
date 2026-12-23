@@ -52,13 +52,15 @@ export async function backup(container, destination) {
     finished: new Date().toISOString(), bytes: statSync(join(destination, 'database.dump')).size, sha256,
   }, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
 }
-export async function temporaryDatabase(action) {
+export async function temporaryDatabase(action, { connect = false } = {}) {
   const name = 'eb-recovery-' + randomBytes(8).toString('hex')
   let created = false
+  const password = randomBytes(24).toString('hex')
   try {
-    docker(['run', '--detach', '--name', name, '--network', 'none', '--tmpfs', '/var/lib/postgresql/data',
-      '-e', 'POSTGRES_HOST_AUTH_METHOD=trust', '-e', 'POSTGRES_USER=eb', '-e', 'POSTGRES_DB=eb',
-      '-e', 'POSTGRES_INITDB_ARGS=--encoding=UTF8 --locale=C.UTF-8', image])
+    docker(['run', '--detach', '--name', name,
+      ...(connect ? ['--publish', '127.0.0.1::5432', '-e', 'POSTGRES_PASSWORD'] : ['--network', 'none', '-e', 'POSTGRES_HOST_AUTH_METHOD=trust']),
+      '--tmpfs', '/var/lib/postgresql/data', '-e', 'POSTGRES_USER=eb', '-e', 'POSTGRES_DB=eb',
+      '-e', 'POSTGRES_INITDB_ARGS=--encoding=UTF8 --locale=C.UTF-8', image], undefined, { ...process.env, POSTGRES_PASSWORD: password })
     created = true
     for (let i = 0; i < 60; i++) {
       let ready = false
@@ -66,7 +68,11 @@ export async function temporaryDatabase(action) {
         docker(['exec', name, 'pg_isready', '-q', '-h', '127.0.0.1', '-U', 'eb', '-d', 'eb'])
         ready = true
       } catch { /* The entrypoint starts a socket-only initialization server first. */ }
-      if (ready) return await action(name)
+      if (ready) {
+        const address = connect ? docker(['port', name, '5432/tcp']) : undefined
+        if (connect && !/^127\.0\.0\.1:[0-9]+$/.test(address)) throw new Error('Expected a loopback database port.')
+        return await action(name, connect ? { url: 'jdbc:postgresql://' + address + '/eb', password } : undefined)
+      }
       await delay(1000)
     }
     throw new Error('Temporary PostgreSQL did not become ready.')
@@ -82,14 +88,14 @@ export function verifyEvidence(container) {
       OR (f.status = 'PURGED' AND o.content IS NOT NULL)`)
   if (invalid !== '0') throw new Error('Restored evidence has missing, altered or unexpectedly retained content.')
 }
-export async function restoreCheck(directory) {
+export async function restoreCheck(directory, { onRestored, connect = false } = {}) {
   const began = Date.now()
   const manifest = JSON.parse(readFileSync(join(directory, 'manifest.json'), 'utf8'))
   const archive = join(directory, 'database.dump')
   if (manifest.format !== 1 || manifest.adapter !== 'local-postgres' || manifest.postgresMajor !== 17 ||
       !Number.isFinite(Date.parse(manifest.started)) || manifest.bytes !== statSync(archive).size ||
       manifest.sha256 !== await digest(archive)) throw new Error('Backup manifest or archive integrity check failed.')
-  return temporaryDatabase(async container => {
+  return temporaryDatabase(async (container, connection) => {
     await transfer(['exec', '-i', container, 'pg_restore', '-U', 'eb', '-d', 'eb',
       '--exit-on-error', '--single-transaction', '--no-owner', '--no-acl'], archive, false)
     verifyEvidence(container)
@@ -99,10 +105,11 @@ export async function restoreCheck(directory) {
       const quoted = '"' + table.replaceAll('"', '""') + '"'
       rows[table] = Number(sql(container, 'SELECT count(*) FROM public.' + quoted))
     }
-    return { checkedAt: new Date().toISOString(), restoreSeconds: (Date.now() - began) / 1000,
+    const application = onRestored ? await onRestored(connection) : undefined
+    return { application, checkedAt: new Date().toISOString(), restoreSeconds: (Date.now() - began) / 1000,
       backupAgeSeconds: Math.max(0, (began - Date.parse(manifest.started)) / 1000),
       evidenceVerified: true, rows }
-  })
+  }, { connect })
 }
 export function sourceContainer() {
   const config = readConfig()

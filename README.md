@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 8.5 · 23 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 8.6 · 23 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -138,6 +138,18 @@ node infra/recovery.mjs check backups/first-drill
 The check creates and removes an isolated PostgreSQL container. It reports restored table counts, evidence integrity, backup age and elapsed seconds. It leaves the running database untouched. A repeated backup to the same directory fails. A failed dump has no completion manifest. The archive contains private data and is unencrypted. Preserve the original identity key separately. Only check trusted archives. See [recovery design and remaining pilot requirements](docs/architecture.md#session-85--local-backup-and-recovery).
 
 Run the recovery regression tests against the running local setup with `node --test infra/recovery.test.mjs`. CI runs the same tests after creating fictional evidence through the browser journeys.
+
+#### Exercise application recovery
+
+After packaging the API with `bash infra/verify-api.sh`, run the following with Java 21, Node 24 and Docker.
+
+```bash
+node infra/recovery-app.mjs
+```
+
+The drill creates fictional data through the API, backs it up, removes the temporary source database, and starts the packaged API against a restored copy with the same temporary identity key. It verifies discovery, sign-in to the original account, profile and saved listings, business review state, authorized evidence retrieval, denial to a non-reviewer, and a new profile update. The final JSON reports each check and the elapsed restoration and application check time.
+
+Both databases use new temporary storage and randomly assigned loopback ports. The drill ignores local credentials and does not use your development database. It removes its APIs, databases and temporary backup on completion or failure. A forced process kill or host crash can leave resources named `eb-recovery-*` for inspection and cleanup. This is a synthetic application recovery rehearsal. Production key retrieval, external providers, off-device backups and traffic cutover still need deployment testing.
 
 #### Manual startup without the launcher
 
