@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 8.6 · 23 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 8.7 · 23 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -150,6 +150,18 @@ node infra/recovery-app.mjs
 The drill creates fictional data through the API, backs it up, removes the temporary source database, and starts the packaged API against a restored copy with the same temporary identity key. It verifies discovery, sign-in to the original account, profile and saved listings, business review state, authorized evidence retrieval, denial to a non-reviewer, and a new profile update. The final JSON reports each check and the elapsed restoration and application check time.
 
 Both databases use new temporary storage and randomly assigned loopback ports. The drill ignores local credentials and does not use your development database. It removes its APIs, databases and temporary backup on completion or failure. A forced process kill or host crash can leave resources named `eb-recovery-*` for inspection and cleanup. This is a synthetic application recovery rehearsal. Production key retrieval, external providers, off-device backups and traffic cutover still need deployment testing.
+
+#### Check service availability
+
+With EB running, give the checker the origin printed by the launcher. Substitute its actual port if different.
+
+```bash
+node infra/check-service.mjs http://127.0.0.1:3000
+```
+
+The command checks API liveness, database readiness and public discovery. It prints JSON timings and outcomes, exits with failure when any check fails, and performs no writes. An empty marketplace is valid. Redirects, HTML fallback pages and timed-out requests fail. Each request has a ten-second deadline. Response bodies and credentials are omitted from the report.
+
+The public health endpoints return only UP or DOWN with HTTP 200 or 503 and disable caching. Readiness checks database connectivity. Liveness stays independent of the database. The application recovery drill also stops its restored database and verifies that monitoring detects the outage while the API remains live. External scheduling, alert delivery and monthly availability measurement remain deployment work.
 
 #### Manual startup without the launcher
 

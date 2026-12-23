@@ -19,7 +19,7 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - name: Check local configuration
-        run: node --test infra/local-config.test.mjs
+        run: node --test infra/local-config.test.mjs infra/check-service.test.mjs
       - name: Check migrations, integration tests and server package
         run: bash infra/verify-api.sh
       - name: Recover the application from a disposable backup
@@ -54,6 +54,7 @@ jobs:
           # Simulate a clean build removing the original JAR while the launcher is running.
           mv apps/api/target/eb-api-*.jar "$RUNNER_TEMP/eb-built-api.jar"
           curl -fsS "$web/api/v1/opportunities/30000000-0000-4000-8000-000000000001" >/dev/null
+          node infra/check-service.mjs "$web"
           npm --prefix apps/web test
           node --test infra/recovery.test.mjs
           bash infra/stop-local.sh

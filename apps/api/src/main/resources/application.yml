@@ -7,6 +7,9 @@ spring:
       max-request-size: 4KB
       file-size-threshold: 4KB
   datasource:
+    hikari:
+      connection-timeout: 3000
+      validation-timeout: 2000
     url: ${EB_DB_URL:jdbc:postgresql://localhost:${EB_DB_PORT:5432}/eb}
     username: ${EB_DB_USER:eb}
     password: ${EB_DB_PASSWORD}

@@ -105,7 +105,7 @@ export async function restoreCheck(directory, { onRestored, connect = false } = 
       const quoted = '"' + table.replaceAll('"', '""') + '"'
       rows[table] = Number(sql(container, 'SELECT count(*) FROM public.' + quoted))
     }
-    const application = onRestored ? await onRestored(connection) : undefined
+    const application = onRestored ? await onRestored(connection, container) : undefined
     return { application, checkedAt: new Date().toISOString(), restoreSeconds: (Date.now() - began) / 1000,
       backupAgeSeconds: Math.max(0, (began - Date.parse(manifest.started)) / 1000),
       evidenceVerified: true, rows }

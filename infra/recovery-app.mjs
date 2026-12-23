@@ -1,11 +1,12 @@
 // Exercise real HTTP flows only against databases created by this drill.
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { spawn, execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { mkdtempSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
+import { checkService } from './check-service.mjs'
 import { backup, restoreCheck, temporaryDatabase } from './recovery.mjs'
 
 const jar = resolve('apps/api/target/eb-api-0.1.0-SNAPSHOT.jar')
@@ -143,7 +144,16 @@ async function main() {
     // The source API, container and data have gone before restoration starts.
     console.log('Source removed. Restoring the backup and checking the recovered API.')
     const report = await restoreCheck(directory, { connect: true,
-      onRestored: connection => withApplication(connection, api => checkRecovered(api, expected)) })
+      onRestored: (connection, container) => withApplication(connection, async api => {
+        const checks = await checkRecovered(api, expected)
+        const origin = new URL(api).origin
+        assert.equal((await checkService(origin)).ok, true)
+        // Stop only this drill's restored database. The API must stay live while readiness fails.
+        execFileSync('docker', ['stop', '--time', '2', container], { stdio: 'ignore' })
+        const outage = await checkService(origin)
+        assert.deepEqual(outage.checks.map(check => check.ok), [true, false, false])
+        return { ...checks, serviceChecks: true, databaseOutageDetected: true }
+      }) })
     console.log(JSON.stringify(report, null, 2))
   } finally {
     rmSync(root, { recursive: true, force: true })

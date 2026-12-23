@@ -1,10 +1,40 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.14.0
+  version: 1.15.0
 servers:
   - url: /api/v1
 paths:
+  /health/live:
+    get:
+      operationId: checkLiveness
+      security: []
+      responses:
+        '200':
+          description: Application process is live. No database dependency.
+          content:
+            application/json:
+              schema: { type: object, required: [status], additionalProperties: false, properties: { status: { type: string, const: UP } } }
+        '503':
+          description: Application liveness is broken.
+          content:
+            application/json:
+              schema: { type: object, required: [status], additionalProperties: false, properties: { status: { type: string, const: DOWN } } }
+  /health/ready:
+    get:
+      operationId: checkReadiness
+      security: []
+      responses:
+        '200':
+          description: Application accepts traffic and can validate a database connection.
+          content:
+            application/json:
+              schema: { type: object, required: [status], additionalProperties: false, properties: { status: { type: string, const: UP } } }
+        '503':
+          description: Application refuses traffic or database connectivity is unavailable.
+          content:
+            application/json:
+              schema: { type: object, required: [status], additionalProperties: false, properties: { status: { type: string, const: DOWN } } }
   /admin/accounts:
     get:
       operationId: listAccounts

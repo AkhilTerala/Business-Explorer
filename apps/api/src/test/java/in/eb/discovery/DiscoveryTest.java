@@ -54,6 +54,33 @@ class DiscoveryTest {
     }
 
     @Test
+    void healthIsPublicMinimalAndRespectsApplicationReadiness(
+            @Autowired org.springframework.context.ApplicationContext context) throws Exception {
+        for (String path : new String[]{"live", "ready"}) {
+            var response = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/health/" + path))
+                    .header("Cookie", "EB_LOCAL=" + "a".repeat(43)).build(), HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, response.statusCode());
+            assertEquals("{\"status\":\"UP\"}", response.body());
+            assertEquals("no-store", response.headers().firstValue("Cache-Control").orElseThrow());
+            assertTrue(response.headers().allValues("Set-Cookie").isEmpty());
+        }
+        try {
+            org.springframework.boot.availability.AvailabilityChangeEvent.publish(context,
+                    org.springframework.boot.availability.ReadinessState.REFUSING_TRAFFIC);
+            var response = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/health/ready"))
+                    .build(), HttpResponse.BodyHandlers.ofString());
+            assertEquals(503, response.statusCode());
+            assertEquals("{\"status\":\"DOWN\"}", response.body());
+        } finally {
+            org.springframework.boot.availability.AvailabilityChangeEvent.publish(context,
+                    org.springframework.boot.availability.ReadinessState.ACCEPTING_TRAFFIC);
+        }
+        var denied = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/health/ready"))
+                .POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(403, denied.statusCode());
+    }
+
+    @Test
     void localDiscoveryAndProfiles() throws Exception {
         var area = get("/localities", 200).get("items").get(0);
         assertTrue(area.has("nameTe"));

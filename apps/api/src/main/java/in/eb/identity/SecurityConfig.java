@@ -44,6 +44,7 @@ class SecurityConfig {
                     }
                 }))
             .authorizeHttpRequests(auth -> {
+                auth.requestMatchers(HttpMethod.GET, "/api/v1/health/live", "/api/v1/health/ready").permitAll();
                 if (environment.matchesProfiles("local")) {
                     auth.requestMatchers(HttpMethod.POST, "/api/v1/local/inbox").anonymous();
                 }
@@ -109,6 +110,13 @@ class SecurityConfig {
         @Override
         protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
                 throws ServletException, IOException {
+            // Probes must remain usable with a stale cookie during a database outage.
+            if ("GET".equals(request.getMethod()) &&
+                    ("/api/v1/health/live".equals(request.getRequestURI()) ||
+                     "/api/v1/health/ready".equals(request.getRequestURI()))) {
+                chain.doFilter(request, response);
+                return;
+            }
             var session = store.resolve(request);
             request.setAttribute(SessionStore.ATTRIBUTE, session);
             response.setHeader("Cache-Control", "no-store");

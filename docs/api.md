@@ -205,3 +205,9 @@ For the first contract test, create a business and private synthetic evidence, a
 * One accepted application yields zero confirmed outcomes after one party responds and exactly one after the other confirms. Repeated requests keep that total stable.
 
 Before implementation, freeze enum spellings, limits and examples alongside the versioned schema in an OpenAPI document. Exercise them against the Spring contracts and TypeScript client in CI when the vertical slice exists. Production OTP, evidence retention, review criteria and privacy notices depend on founder and specialist review.
+
+## Session 8.7 · Service health
+
+GET /api/v1/health/live and GET /api/v1/health/ready are public, uncached probes. Their complete JSON body is a status field with UP on HTTP 200 or DOWN on HTTP 503. Health failures use this probe response instead of the normal problem document. No database address, credentials, stack trace or component details are returned. Only GET is public. Probes bypass session resolution so a stale cookie cannot make liveness depend on PostgreSQL.
+
+Liveness follows Spring application availability. Readiness also requires accepting traffic and a successful database connection validation. Hikari connection acquisition is capped at three seconds and connection validation uses two seconds. The shorter acquisition timeout also makes ordinary requests fail sooner when the pool cannot supply a connection. Readiness does not establish external-provider health or successful marketplace writes. The synthetic service checker exercises a public discovery read separately.
