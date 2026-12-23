@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { checkAccess, checkReflow } from './accessibility'
 import { signIn } from './signIn'
 import { validate } from './openapi'
 
@@ -23,6 +24,18 @@ test('reviewer filters the dashboard, handles a report, checks the audit and man
   await expect(page.getByRole('heading', { name: 'అడ్మిన్ డాష్‌బోర్డ్' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  await expect(page.locator('.supply dd').first()).toBeVisible()
+  await checkReflow(page)
+  await checkAccess(page)
+  for (const grid of ['.staffLinks', '.opsStats.supply']) {
+    expect(await page.locator(grid).evaluate(el =>
+      Array.from(el.children).every(item => item.getBoundingClientRect().width >= el.clientWidth - 1)
+    )).toBe(true)
+  }
+  await page.evaluate(() => { document.documentElement.style.removeProperty('font-size') })
+  await page.setViewportSize({ width: 375, height: 820 })
   await page.getByLabel('భాష').selectOption('en')
   const reporter = await browser.newPage()
   try {

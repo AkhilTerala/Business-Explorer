@@ -39,14 +39,38 @@ export function BusinessForm({ existing, cancel, reload }: {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>()
   const p = existing?.value.profile
+  type Field = keyof typeof b.required
+  const [invalid, setInvalid] = useState<Field>()
+
+  function fieldProps(name: Field, hint?: string) {
+    return {
+      name, required: true,
+      'aria-invalid': invalid === name || undefined,
+      'aria-describedby': invalid === name ? ('business-error ' + (hint ?? '')).trim() : hint,
+      onChange: () => { if (invalid === name) setInvalid(undefined) },
+    }
+  }
+
+  function fieldError(name: Field) {
+    return invalid === name && <p role="alert" id="business-error">{b.required[name]}</p>
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
     const form = new FormData(event.currentTarget)
     const data = Object.fromEntries(Array.from(form.entries(), ([key, value]) => [key, String(value).trim()]))
-    setBusy(true)
     setError(undefined)
+    for (const name of ['name', 'category', 'localityId', 'description'] as const) {
+      if (!data[name]) {
+        setInvalid(name)
+        const field = event.currentTarget.elements.namedItem(name)
+        if (field instanceof HTMLElement) field.focus()
+        return
+      }
+    }
+    setInvalid(undefined)
+    setBusy(true)
     try {
       if (existing) {
         await accountRequest('businesses/' + existing.value.id + '/management', 'PATCH', session, data, existing.etag)
@@ -62,29 +86,37 @@ export function BusinessForm({ existing, cancel, reload }: {
     }
   }
 
-  return <form className="panel businessForm" onSubmit={save}>
+  return <form className="panel businessForm" noValidate onSubmit={save}>
     {existing?.value.status === 'VERIFIED' ? <Status item={existing.value}/> :
       <span className="badge JOB"><LockKeyhole size={14}/>{b.private}</span>}
     <h1>{existing ? b.edit : b.add}</h1>
     {session.deliveryMode === 'LOCAL' && <p className="note">{b.sample}</p>}
     <h2>{b.fields}</h2>
     <label className="field">{b.name}
-      <input required name="name" defaultValue={p?.name} maxLength={100} pattern=".*\S.*"/>
+      <input {...fieldProps('name')} defaultValue={p?.name} maxLength={100}/>
     </label>
+    {fieldError('name')}
     <div className="formPair">
-      <label className="field">{b.category}
-        <input required name="category" defaultValue={p?.category} placeholder={b.example} maxLength={60} pattern=".*\S.*"/>
-      </label>
-      <label className="field">{b.place}
-        <select required name="localityId" defaultValue={p?.localityId ?? ''}>
-          <option value="" disabled>{b.select}</option>
-          {places.map(place => <option key={place.id} value={place.id}>{area(place)}</option>)}
-        </select>
-      </label>
+      <div>
+        <label className="field">{b.category}
+          <input {...fieldProps('category')} defaultValue={p?.category} placeholder={b.example} maxLength={60}/>
+        </label>
+        {fieldError('category')}
+      </div>
+      <div>
+        <label className="field">{b.place}
+          <select {...fieldProps('localityId')} defaultValue={p?.localityId ?? ''}>
+            <option value="" disabled>{b.select}</option>
+            {places.map(place => <option key={place.id} value={place.id}>{area(place)}</option>)}
+          </select>
+        </label>
+        {fieldError('localityId')}
+      </div>
     </div>
     <label className="field">{b.description}
-      <textarea name="description" defaultValue={p?.description} rows={4} required maxLength={600} aria-describedby="descHint"/>
+      <textarea {...fieldProps('description', 'descHint')} defaultValue={p?.description} rows={4} maxLength={600}/>
     </label>
+    {fieldError('description')}
     <small id="descHint">{b.descHint}</small>
     {existing?.value.status === 'VERIFIED' && <div className="demo">{b.warning}</div>}
     {!!error && <Failure error={error} reload={reload ?? (() => navigate('/owner'))}/>}

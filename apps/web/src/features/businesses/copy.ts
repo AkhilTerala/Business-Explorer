@@ -8,6 +8,10 @@ const en = {
   name: 'Business name', category: 'Business category', place: 'Locality', select: 'Select a locality',
   description: 'What does your business do?', example: 'For example, neighbourhood bakery',
   descHint: 'Describe your products or services in one paragraph. Leave out contact details and links.',
+  required: {
+    name: 'Enter your business name.', category: 'Enter a business category.',
+    localityId: 'Select a locality.', description: 'Describe what your business does.',
+  },
   create: 'Create profile', save: 'Save changes', cancel: 'Cancel', saved: 'Changes saved',
   pending: 'In review', draft: 'Ready to submit', verified: 'Verified sample', suspended: 'Suspended',
   rejected: 'Changes requested', approved: 'Approved', public: 'View public profile', reload: 'Refresh status',
@@ -36,6 +40,10 @@ const te: typeof en = {
   name: 'వ్యాపారం పేరు', category: 'వ్యాపార రకం', place: 'ప్రాంతం', select: 'ప్రాంతం ఎంచుకోండి',
   description: 'మీ వ్యాపారం ఏం చేస్తుంది?', example: 'ఉదాహరణకు, స్థానిక బేకరీ',
   descHint: 'ఉత్పత్తులు లేదా సేవలను ఒక పేరాలో వివరించండి. ఫోన్ నంబర్లు, లింకులు ఇవ్వవద్దు.',
+  required: {
+    name: 'మీ వ్యాపారం పేరు నమోదు చేయండి.', category: 'వ్యాపార రకం నమోదు చేయండి.',
+    localityId: 'ప్రాంతం ఎంచుకోండి.', description: 'మీ వ్యాపారం గురించి వివరించండి.',
+  },
   create: 'ప్రొఫైల్ సృష్టించండి', save: 'మార్పులు సేవ్ చేయండి', cancel: 'రద్దు', saved: 'మార్పులు సేవ్ అయ్యాయి',
   pending: 'సమీక్షలో ఉంది', draft: 'పంపడానికి సిద్ధం', verified: 'ధృవీకరించిన నమూనా', suspended: 'నిలిపివేశారు',
   rejected: 'మార్పులు అవసరం', approved: 'ఆమోదించారు', public: 'పబ్లిక్ ప్రొఫైల్ చూడండి', reload: 'స్థితి మళ్లీ చూడండి',

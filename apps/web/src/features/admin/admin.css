@@ -29,12 +29,14 @@
 .operations > button { justify-self: start }
 @media (max-width: 720px) {
   .opsGrid { grid-template-columns: minmax(0,1fr) }
-  .opsFilters, .opsStats.trust, .opsStats.supply { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .opsFilters, .opsStats, .opsStats.trust, .opsStats.supply {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 45%)), 1fr))
+  }
   .opsFilters label:first-child { grid-column: 1 / -1 }
 }
 @media (max-width: 460px) {
   .opsFilters { grid-template-columns: minmax(0,1fr) }
-  .staffLinks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .staffLinks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)) }
   .staffLinks .outline { text-align: center; padding: 8px; font-size: .89rem }
 }
 .caseGrid { margin-top: 20px }

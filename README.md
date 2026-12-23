@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 8.4 · 22 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 8.4 · 23 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -87,7 +87,7 @@ The first command tests and packages the API. The second is a short check. The l
 
 For a comparable hosted run, open **Actions → Pilot performance check → Run workflow** on GitHub. The workflow runs on demand. It reports hardware, individual routes, combined read and write latencies, request counts, throughput and errors. Check `withinBudget` on the full run. A successful process means the workload completed without request errors. See the [measurement notes](docs/architecture.md) for scope and limits.
 
-**8.4 · Mobile accessibility.** Press Tab on Explore, follow the skip link, search and open Filters with the keyboard. For a job, enter pay without a period. The form focuses the missing period and describes the problem there. Correct it, apply the filters and press Tab to continue. Try switching to Telugu and doubling the browser text size. The [mobile experience notes](docs/experience.md) cover automated checks and remaining device tests.
+**8.4 · Mobile accessibility.** Press Tab on Explore, follow the skip link, search and open Filters with the keyboard. For a job, enter pay without a period. The form focuses the missing period and describes the problem there. Correct it, apply the filters and press Tab to continue. Try switching to Telugu and doubling the browser text size. On Register a business, leave one field blank and submit. The form should focus that field and keep your other entries when you change language. The [mobile experience notes](docs/experience.md) cover automated checks and remaining device tests.
 
 ### Run locally
 
