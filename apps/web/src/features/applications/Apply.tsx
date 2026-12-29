@@ -39,6 +39,7 @@ function Review({ item, data, reload }: { item: Listing; data: Versioned<Preview
   const [open, setOpen] = useState(state?.intent === 'apply')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>()
+  const [checkingRequired, setCheckingRequired] = useState(false)
   const { candidate, owner, existingId } = data.value
   if (owner) return <><p>{c.own}</p><Link className="outline" to={'/owner/listings/' + item.id + '/applicants'}>{c.queue}</Link></>
   if (existingId) return <Link className="primary apply" to={'/applications/' + existingId}>{c.track}</Link>
@@ -50,14 +51,14 @@ function Review({ item, data, reload }: { item: Listing; data: Versioned<Preview
       const result = await accountRequest<Application>(path + '/applications','POST',session,{},data.etag)
       navigate('/applications/' + result.value.id, { state: { sent: true } })
     } catch (err) {
-      if (!(err instanceof AccountError) || err.status >= 500 || err.code === 'APPLICATION_EXISTS') {
+      if (!(err instanceof AccountError) || err.status === 408 || err.status >= 500 || err.code === 'APPLICATION_EXISTS') {
         // A timeout may follow a successful commit. Look up the receipt before allowing another attempt.
         const check = await accountRequest<Preview>(path + '/application-preview').catch(() => null)
         if (check?.value.existingId) {
           navigate('/applications/' + check.value.existingId)
           return
         }
-        setError(c.pending)
+        setCheckingRequired(true)
       } else setError(err)
     } finally { setBusy(false) }
   }
@@ -69,8 +70,8 @@ function Review({ item, data, reload }: { item: Listing; data: Versioned<Preview
     <Link to="/profile" state={{ from: pathname + search }}>{c.edit}</Link>
     <p className="note">{item.type === 'JOB' ? t.safety : t.intro}</p>
     {error instanceof AccountError && error.code === 'OPPORTUNITY_UNAVAILABLE' ? <p role="alert">{c.lost}</p>
-      : typeof error === 'string' || (error instanceof AccountError && error.status === 412) ?
-        <div role="alert">{typeof error === 'string' ? error : c.changed}
+      : checkingRequired || (error instanceof AccountError && error.status === 412) ?
+        <div role="alert">{checkingRequired ? c.pending : c.changed}
           <button className="outline" onClick={reload}>{c.check}</button></div>
       : error ? <Failure error={error} reload={reload}/> : <>
         <button className="primary apply" disabled={busy} onClick={submit}>{busy ? t.loading : c.confirm}</button>
