@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 8.8 · 23 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Session 8.8 · 29 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
