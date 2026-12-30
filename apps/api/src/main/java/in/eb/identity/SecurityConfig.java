@@ -77,9 +77,9 @@ class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/me/applications", "/api/v1/opportunities/*/application-preview").hasRole("SEEKER")
                 .requestMatchers(HttpMethod.POST, "/api/v1/opportunities/*/applications").hasRole("SEEKER")
                 .requestMatchers(HttpMethod.GET, "/api/v1/applications/*", "/api/v1/opportunities/*/applications",
-                        "/api/v1/me/notifications").authenticated()
+                        "/api/v1/me/notifications", "/api/v1/me/notifications/summary").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/applications/*/status-changes").authenticated()
-                .requestMatchers(HttpMethod.PUT, "/api/v1/me/notifications/*/read").authenticated()
+                .requestMatchers(HttpMethod.PUT, "/api/v1/me/notifications/*/read", "/api/v1/me/notifications/read").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/applications/*/contact").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/applications/*/contact-consent").hasRole("SEEKER")
                 .requestMatchers(HttpMethod.PUT, "/api/v1/applications/*/contact-consent").hasRole("SEEKER")

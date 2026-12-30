@@ -1,3 +1,4 @@
+import { useNotifications } from './Notifications'
 import { ReportButton } from '../admin/Reports'
 import { Outcome } from './Outcome'
 import { Contact } from './Contact'
@@ -173,18 +174,62 @@ function ReceiptBody({ data, reload, recover, notice }: ReceiptActions & {
 export function Updates() {
   const { c: identity } = useCopy()
   const c = useApplications()
+  const { t } = useLabels()
+  const { session } = useSession()
+  const { unread, failed, refresh } = useNotifications()
+  const [params, setParams] = useSearchParams()
+  const unreadOnly = params.get('unread') === '1'
+  const [revision, setRevision] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+  const [marked, setMarked] = useState(false)
+  function reload() {
+    setRevision(n => n + 1)
+    setError(false)
+    setMarked(false)
+    void refresh()
+  }
+  async function markAll() {
+    if (!session || busy) return
+    setBusy(true)
+    setError(false)
+    setMarked(false)
+    try {
+      await accountRequest('me/notifications/read', 'PUT', session)
+      setMarked(true)
+      setRevision(n => n + 1)
+      await refresh()
+    } catch { setError(true); void refresh() } finally { setBusy(false) }
+  }
   return <div className="account businessSpace tracking">
     <Back to="/profile" label={identity.profile}/>
     <section className="panel">
       <h1>{c.updates}</h1>
-      <Collection<Update> path="me/notifications" empty={c.noUpdates}>{item =>
-        <Notice key={item.id} item={item}/>}
+      <p className="updateCount">{failed ? c.countUnavailable : unread === undefined ? t.loading : unread + ' ' + c.unreadLabel}</p>
+      <div className="updateTools">
+        <label className="field">{c.updateFilter}
+          <select value={unreadOnly ? 'unread' : 'all'} disabled={busy}
+            onChange={event => { setParams(event.target.value === 'unread' ? { unread: '1' } : {}); setMarked(false) }}>
+            <option value="all">{c.allUpdates}</option><option value="unread">{c.unreadOnly}</option>
+          </select>
+        </label>
+        <button className="outline" disabled={busy} onClick={reload}><RefreshCw size={16}/>{c.refresh}</button>
+        <button className="outline" disabled={busy || !unread} onClick={markAll}>{busy ? t.loading : c.markAll}</button>
+      </div>
+      {error && <p role="alert">{c.readFailed}</p>}
+      {marked && <p role="status">{c.allRead}</p>}
+      <Collection<Update> key={String(unreadOnly) + revision}
+        path={'me/notifications' + (unreadOnly ? '?unread=true' : '')} empty={unreadOnly ? c.noUnread : c.noUpdates}>
+        {item => <Notice key={item.id} item={item} onRead={() => {
+          void refresh()
+          if (unreadOnly) setRevision(n => n + 1)
+        }}/>}
       </Collection>
     </section>
   </div>
 }
 
-function Notice({ item }: { item: Update }) {
+function Notice({ item, onRead }: { item: Update; onRead: () => void }) {
   const c = useApplications()
   const { session } = useSession()
   const { t } = useLabels()
@@ -198,9 +243,10 @@ function Notice({ item }: { item: Update }) {
     try {
       await accountRequest('me/notifications/' + item.id + '/read','PUT',session)
       mark(true)
+      onRead()
     } catch { setFailed(true) } finally { setBusy(false) }
   }
-  return <div className="historyItem">
+  return <div className="historyItem" data-unread={!read}>
     <Link to={'/applications/' + item.applicationId}>{item.title} · {c[item.status]}</Link>
     <div className="row"><Stamp time={item.createdAt}/>
       {!read && <><span className="badge JOB">{c.unread}</span>

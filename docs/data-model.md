@@ -1,5 +1,7 @@
 # PostgreSQL schema proposal
 
+**Notification inbox.** [V16](../apps/api/src/main/resources/db/migration/V16__unread_notifications.sql) adds an unread-only index on recipient, creation time and ID. Existing rows and read timestamps are retained. The index supports the unread count and unread-only feed.
+
 **Session 7.1.** [V15](../apps/api/src/main/resources/db/migration/V15__discovery_search.sql) builds an AND query from quoted, normalized lexemes. The discovery_listing view extends public_listing with title and metadata vectors computed on read. Business or locality changes do not require a backfill. Review snapshots and saved listing references stay unchanged.
 
 **Session 6.3.** V14 adds the last access change time on account and a restricted reason_code on audit_event. One transaction locks the non-staff account, checks its version, changes standing, revokes sessions on suspension and appends a decision. Status and timeline indexes cover the two ordered feeds. A request ID joins a report resolution to its enforcement event.

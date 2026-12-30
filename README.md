@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Session 8.8 · 29 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Product build · Notification inbox · 29 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -46,6 +46,8 @@ In a separate browser sign in as **97** and open **My businesses → Copper Cup 
 **5.4 · Confirmed outcomes.** For a fictional accepted application, choose the statement confirming a start or arrangement and select **Confirm outcome**. The first participant sees a pending confirmation. Confirm independently in the other window and refresh the first. Both participants see a single dated outcome. Try this after closing a listing you created. Keep all examples fictional.
 
 Rebuild and restart the API using the same two secrets after pulling each checkpoint. Flyway adds V8 through V11 on startup.
+
+**Notification inbox.** Signed-in users can open application updates from the bell in the header. Its badge shows the unread count, capped visually at 99+. Use All updates or Unread only, mark an individual update as read, or select Mark all as read. The count refreshes after changes, on navigation and reconnection, and once a minute while the tab is visible. Both languages are supported. Flyway applies V16 automatically on API startup.
 
 ## Session 6 · Administration
 

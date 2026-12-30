@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.15.0
+  version: 1.16.0
 servers:
   - url: /api/v1
 paths:
@@ -956,12 +956,38 @@ paths:
       parameters:
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/cursor'
+        - { name: unread, in: query, schema: { type: boolean, default: false }, description: Only unread updates when true. Cursors are scoped to this filter. }
       responses:
         '200':
           description: ApplicationUpdatePage
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ApplicationUpdatePage' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/notifications/summary:
+    get:
+      operationId: notificationSummary
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Unread updates currently accessible to this account.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationSummary' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/notifications/read:
+    put:
+      operationId: readAllNotifications
+      description: Mark all currently accessible unread updates as read. Repeating the request is safe. A concurrent new update may remain unread.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/csrf'
+      responses:
+        '200':
+          description: Current unread count after marking updates as read.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationSummary' }
         default: { $ref: '#/components/responses/Problem' }
   /me/notifications/{id}/read:
     put:
@@ -1149,6 +1175,12 @@ components:
                     field: { type: string }
                     code: { type: string }
   schemas:
+    NotificationSummary:
+      type: object
+      additionalProperties: false
+      required: [unread]
+      properties:
+        unread: { type: integer, minimum: 0 }
     AccountEntry:
       type: object
       required: [id, status, createdAt, owner, version]

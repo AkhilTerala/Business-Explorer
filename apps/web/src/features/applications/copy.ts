@@ -1,6 +1,11 @@
 import { useLabels } from '../../locales/labels'
 
 const en = {
+  notifications: 'Notifications', allUpdates: 'All updates',
+  unreadLabel: 'unread', unreadOnly: 'Unread only', updateFilter: 'Show updates', markAll: 'Mark all as read',
+  allRead: 'Updates marked as read.', noUnread: 'You’re all caught up. No unread updates.',
+  countUnavailable: 'The unread count is unavailable. Refresh to check again.',
+  readFailed: 'We couldn’t confirm the change. Refresh to check the latest updates.',
   detailsListing: 'Manage opportunity', mine: 'My applications', updates: 'Application updates', queue: 'View applicants', inbox: 'Applicants',
   apply: 'Apply for job', express: 'Express interest', guest: 'Sign in to apply', guestInterest: 'Sign in to express interest',
   track: 'Track application', review: 'Review before sending', confirm: 'Confirm and send', cancel: 'Cancel',
@@ -20,6 +25,11 @@ const en = {
   details: 'Application details', identity: 'Applicant',
 }
 const te: typeof en = {
+  notifications: 'నోటిఫికేషన్లు', allUpdates: 'సమాచారం అంతా',
+  unreadLabel: 'చదవనివి', unreadOnly: 'చదవనివి మాత్రమే', updateFilter: 'సమాచారం చూపించండి', markAll: 'అన్నీ చదివినట్లు గుర్తించండి',
+  allRead: 'సమాచారాన్ని చదివినట్లు గుర్తించాము.', noUnread: 'చదవని సమాచారం లేదు.',
+  countUnavailable: 'చదవని సమాచారం సంఖ్య అందుబాటులో లేదు. మళ్లీ తనిఖీ చేయండి.',
+  readFailed: 'మార్పును నిర్ధారించలేకపోయాము. తాజా సమాచారాన్ని మళ్లీ చూడండి.',
   detailsListing: 'అవకాశాన్ని నిర్వహించండి', mine: 'నా దరఖాస్తులు', updates: 'దరఖాస్తు సమాచారం', queue: 'దరఖాస్తుదారులను చూడండి', inbox: 'దరఖాస్తుదారులు',
   apply: 'ఉద్యోగానికి దరఖాస్తు చేయండి', express: 'ఆసక్తి తెలియజేయండి', guest: 'దరఖాస్తు చేయడానికి లాగిన్ అవ్వండి',
   guestInterest: 'ఆసక్తి తెలియజేయడానికి లాగిన్ అవ్వండి', track: 'దరఖాస్తు స్థితి', review: 'పంపే ముందు సరిచూడండి',

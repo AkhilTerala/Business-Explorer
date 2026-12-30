@@ -1,0 +1,17 @@
+.notificationBell {
+  position: relative; flex-shrink: 0; justify-content: center; min-width: 44px; min-height: 44px;
+  border: 1px solid var(--border); border-radius: 12px; background: white; color: var(--green);
+}
+.notificationBell[aria-current=page] { background: var(--mint); border-color: #a3d6c2 }
+.notificationBell span {
+  position: absolute; top: -5px; right: -6px; background: var(--green); color: white;
+  border: 2px solid white; border-radius: 14px; padding: 1px 5px; font-size: .7rem; line-height: 1.3;
+  min-width: 20px; text-align: center; font-variant-numeric: tabular-nums;
+}
+.updateTools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0 }
+.updateTools .field { flex: 1 1 170px }
+.updateTools .outline { margin: 0 }
+.updateCount { color: var(--muted); margin-top: 8px }
+.historyItem[data-unread=true] { border-left: 3px solid var(--green); padding-left: 14px; background: #f4fbf7 }
+@media (max-width: 650px) { .bar:has(.notificationBell) { gap: 12px; flex-wrap: wrap; padding-block: 12px } }
+@media (max-width: 399px) { .bar:has(.notificationBell) .brand { font-size: 0; gap: 0 } }

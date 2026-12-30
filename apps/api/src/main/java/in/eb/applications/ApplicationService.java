@@ -80,8 +80,8 @@ class ApplicationService {
     }
 
     @Transactional(readOnly=true)
-    Pages.Page<Update> updates(UUID actor, int limit, String cursor) {
-        return pages.read(limit,cursor,"updates/" + actor,w -> updates.list(actor,w),
+    Pages.Page<Update> updates(UUID actor, int limit, String cursor, boolean unread) {
+        return pages.read(limit,cursor,"updates/" + actor + (unread ? "/unread" : ""),w -> updates.list(actor,w,unread),
                 u -> new Cursor.Position(u.createdAt(),u.id()));
     }
 
@@ -92,6 +92,14 @@ class ApplicationService {
             audit.record(actor,"OUTCOME_ATTESTED","APPLICATION",id,null,null);
         }
         return outcomes.state(access);
+    }
+
+    @Transactional(readOnly=true)
+    long unreadUpdates(UUID actor) { return updates.unread(actor); }
+
+    long readAllUpdates(UUID actor) {
+        updates.readAll(actor);
+        return updates.unread(actor);
     }
 
     Update markRead(UUID actor, UUID id) { return updates.read(actor,id); }

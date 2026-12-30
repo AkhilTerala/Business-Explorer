@@ -1,3 +1,4 @@
+import { NotificationProvider, NotificationBell } from '../features/applications/Notifications'
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { ChevronDown, Globe2, MapPin, UserRound } from 'lucide-react'
@@ -55,6 +56,7 @@ function Header({ change }: { change: (language: Language) => void }) {
           <option value="en" lang="en">English</option><option value="te" lang="te">తెలుగు</option>
         </select>
       </label>
+      <NotificationBell/>
       {!accountPage && <Link className="accountButton" state={{ from: pathname + search }}
         to={session?.user ? '/profile' : '/sign-in'}>
         <UserRound size={17}/>{session?.user ? c.profile : c.signIn}
@@ -79,6 +81,7 @@ export default function App() {
   }, [pathname])
   return <Locale.Provider value={lang}>
     <SessionProvider change={change}>
+      <NotificationProvider>
       <Header change={change}/>
       <main id="main" ref={main} tabIndex={-1}>
         <Suspense fallback={<LoadingPage/>}>
@@ -90,6 +93,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </main>
+      </NotificationProvider>
     </SessionProvider>
   </Locale.Provider>
 }

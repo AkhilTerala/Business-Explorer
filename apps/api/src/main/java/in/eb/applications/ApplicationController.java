@@ -72,8 +72,20 @@ class ApplicationController {
 
     @GetMapping("/me/notifications")
     Page<Update> updates(@AuthenticationPrincipal User user, @RequestParam(defaultValue="20") int limit,
-            @RequestParam(required=false) String cursor) {
-        return service.updates(user.id(),limit,cursor);
+            @RequestParam(required=false) String cursor, @RequestParam(defaultValue="false") boolean unread) {
+        return service.updates(user.id(),limit,cursor,unread);
+    }
+
+    record UpdateSummary(long unread) {}
+
+    @GetMapping("/me/notifications/summary")
+    UpdateSummary updateSummary(@AuthenticationPrincipal User user) {
+        return new UpdateSummary(service.unreadUpdates(user.id()));
+    }
+
+    @PutMapping("/me/notifications/read")
+    UpdateSummary readAllUpdates(@AuthenticationPrincipal User user) {
+        return new UpdateSummary(service.readAllUpdates(user.id()));
     }
 
     @PutMapping("/me/notifications/{id}/read")
