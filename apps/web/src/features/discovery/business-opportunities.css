@@ -1,0 +1,17 @@
+.businessOpportunities { padding-block: 30px 48px }
+.businessOpportunitiesTitle { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px }
+.businessCategoryNav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px }
+.businessCategoryNav a { max-width: 100%; border-radius: 40px; text-align: center }
+.businessCount { flex-shrink: 0; padding: 1px 7px; border-radius: 12px; background: var(--mint); font-variant-numeric: tabular-nums }
+.businessCategory + .businessCategory { margin-top: 30px; padding-top: 30px; border-top: 1px solid var(--border) }
+.businessCategory h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; scroll-margin-top: 24px }
+.businessCategoryIcon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px }
+.businessCategoryHint { color: var(--muted); margin-block: 10px 20px; max-width: 68ch }
+.businessCategory .grid { padding-bottom: 0 }
+.businessCategoryEmpty { border: 1px dashed var(--border); background: white; border-radius: 14px; padding: 20px }
+.businessCategoryEmpty p { color: var(--muted); margin-bottom: 8px }
+.businessCategoryEmpty a { min-height: 44px }
+@media (max-width: 600px) {
+  .businessCategoryNav a { flex: 1 1 12rem }
+  .businessCategoryEmpty { padding: 16px }
+}

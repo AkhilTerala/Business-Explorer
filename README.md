@@ -1,12 +1,16 @@
 # EB — Explore Business
 
-**Product build · Notification inbox · 29 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Product build · Business opportunity sections · 30 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
 ## Session 1 · Opportunity Discovery
 
 Public browsing is implemented with fictional Hyderabad listings. Find a job, working partnership or franchise, compare terms, open its detail and follow the business to its other listings. Try **cafe**, **shift**, or **సహాయకుడు**. Verification is simulated. Reporting is available in Session 6. Real verification remains future work.
+
+**Business opportunity sections.** Open a listing and select **View business profile**. Jobs, partnerships and franchises have separate counts, newest-first lists and independent **Load more** controls. Category links jump to each section. A category with no active listings offers a link to explore that category across businesses. Open a listing from a section and select **Back to business** to return to that section. The original Explore filters remain available through **Back to explore**. Section lists reload on return, starting with their first page.
+
+This update uses the existing public discovery API and requires no database migration. Rebuild the frontend with `npm --prefix apps/web run build`. New automated coverage and runtime verification for this update are deferred while product building takes priority.
 
 ## Session 2 · Authentication and user management
 

@@ -18,20 +18,20 @@ export function ReadState({ error, retry }: { error?: number; retry: () => void 
   </div>
 }
 
-function useSearchPage(query: string, cursor?: string) {
+export function useSearchPage(query: string, cursor?: string) {
   const params = new URLSearchParams(query)
   params.set('limit', '6')
   if (cursor) params.set('cursor', cursor)
   return useRead<SearchPage>('/opportunities?' + params)
 }
 
-export function Feed({ query, cursor, profile = false }: { query: string; cursor?: string; profile?: boolean }) {
+export function Feed({ query, cursor, profile = false, returnTo }: { query: string; cursor?: string; profile?: boolean; returnTo?: string }) {
   const result = useSearchPage(query, cursor)
   if (!result.data) return <ReadState {...result}/>
-  return <Cards query={query} data={result.data} profile={profile}/>
+  return <Cards query={query} data={result.data} profile={profile} returnTo={returnTo}/>
 }
 
-function Cards({ query, data, profile }: { query: string; data: SearchPage; profile?: boolean }) {
+export function Cards({ query, data, profile, returnTo }: { query: string; data: SearchPage; profile?: boolean; returnTo?: string }) {
   const { t } = useLabels()
   const [more, showMore] = useState(false)
   const { items, nextCursor } = data
@@ -40,8 +40,8 @@ function Cards({ query, data, profile }: { query: string; data: SearchPage; prof
     {!profile && <><p>{t.emptyHint}</p><Link to="/">{t.reset}</Link></>}
   </div>
   return <>
-    {items.map(item => <ListingCard item={item} key={item.id}/>)}
-    {nextCursor && (more ? <Feed query={query} cursor={nextCursor} profile={profile}/>
+    {items.map(item => <ListingCard item={item} key={item.id} returnTo={returnTo}/>)}
+    {nextCursor && (more ? <Feed query={query} cursor={nextCursor} profile={profile} returnTo={returnTo}/>
       : <button className="outline more" onClick={() => showMore(true)}>{t.more}<ChevronDown size={17}/></button>)}
   </>
 }

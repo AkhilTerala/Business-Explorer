@@ -6,11 +6,15 @@ import { Badge, BrandIcon, Terms } from '../../components/ListingCard'
 import { useLabels } from '../../locales/labels'
 import { Apply } from '../applications/Apply'
 import { SaveAction } from './Saved'
-import { Feed, ReadState } from './Explore'
+import { ReadState } from './Explore'
+import { BusinessOpportunities } from './BusinessOpportunities'
 
-function Back() {
-  const { search } = useLocation()
+function Back({ businessId }: { businessId?: string }) {
+  const { search, state } = useLocation()
   const { t } = useLabels()
+  const target: unknown = state?.businessReturn
+  if (businessId && typeof target === 'string' && target.split(/[?#]/, 1)[0] === '/businesses/' + businessId)
+    return <Link className="back" to={target}><ArrowLeft size={18}/>{t.backBusiness}</Link>
   return <Link className="back" to={'/' + search}><ArrowLeft size={18}/>{t.back}</Link>
 }
 
@@ -30,7 +34,7 @@ export function Detail() {
   if (!item) return <div className="wrap"><Back/><ReadState {...result}/></div>
   const { business, contentLanguage } = item
   return <div className="wrap">
-    <Back/>
+    <Back businessId={business.id}/>
     <div className="detail">
       <article className="panel">
         <div className="row"><Badge type={item.type}/>{item.type === 'JOB' && t[item.details.employmentType]}</div>
@@ -74,7 +78,7 @@ export function Detail() {
 
 export function BusinessPage() {
   const { id } = useParams()
-  const { t, area } = useLabels()
+  const { area } = useLabels()
   const result = useRead<Profile>('/businesses/' + encodeURIComponent(id!))
   const profile = result.data
   if (!profile) return <div className="wrap"><Back/><ReadState {...result}/></div>
@@ -87,7 +91,6 @@ export function BusinessPage() {
       <p>{description}</p><Trust business={business}/>
       <ReportButton business id={business.id} title={business.name}/>
     </section>
-    <h2 className="results">{t.listings}</h2>
-    <div className="grid"><Feed profile key={business.id} query={'businessId=' + business.id}/></div>
+    <BusinessOpportunities key={business.id} businessId={business.id}/>
   </div>
 }
