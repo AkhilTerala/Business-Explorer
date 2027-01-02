@@ -1,0 +1,17 @@
+.savedIntro { color: var(--muted); margin-top: -10px; margin-bottom: 20px; max-width: 65ch }
+.savedFilters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 18px; background: white; border: 1px solid var(--border); border-radius: 16px }
+.savedFilters label { flex: 1 1 12rem; display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 650 }
+.savedFilters select { border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; min-height: 44px; width: 100%; font-weight: 450 }
+.savedFilters select:disabled { color: var(--muted); background: #f1f5f3; cursor: not-allowed }
+.savedFilters > button { max-width: 100% }
+.savedHint { color: var(--muted); margin-top: 12px; font-size: .95rem }
+.savedTotal { margin-block: 22px 18px; color: var(--muted) }
+.savedTotal b { color: var(--ink); font-variant-numeric: tabular-nums }
+.savedDate { color: var(--muted); font-size: .85rem; text-align: center }
+.savedUnavailable { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 190px; color: var(--muted) }
+.savedPages { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 10px }
+.savedEmpty a { display: flex; width: fit-content; justify-content: center }
+@media (max-width: 600px) {
+  .savedFilters { padding: 14px }
+  .savedFilters > button { flex: 1 1 10rem }
+}

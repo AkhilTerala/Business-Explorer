@@ -4,6 +4,11 @@ import type { Language, Locality, Money } from '../api/client'
 const en = {
   saved: 'Saved opportunities', save: 'Save opportunity', unsave: 'Remove from saved', loginSave: 'Sign in to save',
   noSaved: 'No saved opportunities yet. Open a listing to save it here.', gone: 'This opportunity is no longer available.',
+  backSaved: 'Back to saved opportunities', savedIntro: 'Keep track of opportunities you want to revisit. Availability is checked when you load this page.',
+  savedAvailability: 'Availability', allSaved: 'All saved', availableSaved: 'Available', unavailableSaved: 'Unavailable',
+  refreshSaved: 'Refresh saved', savedMatches: 'Matching saved opportunities', savedOn: 'Saved on', savedRemoved: 'Opportunity removed from saved.',
+  noSavedMatches: 'No saved opportunities match these filters.', savedPageEmpty: 'No saved opportunities remain on this page. Return to the first page or clear the filters.',
+  hiddenSavedHint: 'Unavailable listings have no category details. Choose All saved or Available to filter by type.', savedPages: 'Saved opportunity pages',
   skip: 'Skip to main content', samples: 'Sample listings', language: 'Language', city: 'Hyderabad',
   heading: 'Find opportunities', nearby: 'near you', subtitle: 'Explore local jobs, partnerships and franchises in Hyderabad.',
   search: 'Search', placeholder: 'Role, skill or business', location: 'Locality', allAreas: 'All localities',
@@ -41,6 +46,11 @@ const en = {
 const te: typeof en = {
   saved: 'సేవ్ చేసిన అవకాశాలు', save: 'అవకాశాన్ని సేవ్ చేయండి', unsave: 'సేవ్ చేసిన వాటి నుంచి తీసేయండి', loginSave: 'సేవ్ చేయడానికి లాగిన్ అవ్వండి',
   noSaved: 'ఇంకా ఏ అవకాశాన్ని సేవ్ చేయలేదు. సేవ్ చేయడానికి ప్రకటనను తెరవండి.', gone: 'ఈ అవకాశం ఇప్పుడు అందుబాటులో లేదు.',
+  backSaved: 'సేవ్ చేసిన అవకాశాలకు తిరిగి వెళ్లండి', savedIntro: 'మళ్లీ చూడాలనుకున్న అవకాశాలను ఇక్కడ ఉంచండి. పేజీ లోడ్ అయినప్పుడు అందుబాటును తనిఖీ చేస్తాం.',
+  savedAvailability: 'అందుబాటు', allSaved: 'సేవ్ చేసినవన్నీ', availableSaved: 'అందుబాటులో ఉన్నాయి', unavailableSaved: 'అందుబాటులో లేవు',
+  refreshSaved: 'సేవ్ చేసినవి మళ్లీ లోడ్ చేయండి', savedMatches: 'సరిపోలిన సేవ్ చేసిన అవకాశాలు', savedOn: 'సేవ్ చేసిన తేదీ', savedRemoved: 'సేవ్ చేసిన వాటి నుంచి అవకాశం తొలగించాం.',
+  noSavedMatches: 'ఈ ఫిల్టర్లకు సరిపడే సేవ్ చేసిన అవకాశాలు లేవు.', savedPageEmpty: 'ఈ పేజీలో సేవ్ చేసిన అవకాశాలు లేవు. మొదటి పేజీకి వెళ్లండి లేదా ఫిల్టర్లు తొలగించండి.',
+  hiddenSavedHint: 'అందుబాటులో లేని ప్రకటనల రకం వివరాలు కనిపించవు. రకం ఎంచుకోవడానికి సేవ్ చేసినవన్నీ లేదా అందుబాటులో ఉన్నవి ఎంచుకోండి.', savedPages: 'సేవ్ చేసిన అవకాశాల పేజీలు',
   skip: 'ప్రధాన విషయానికి వెళ్లండి', samples: 'నమూనా ప్రకటనలు', language: 'భాష', city: 'హైదరాబాద్',
   heading: 'అవకాశాలు వెతకండి', nearby: 'మీ దగ్గరే', subtitle: 'హైదరాబాద్‌లో ఉద్యోగాలు, భాగస్వామ్యాలు, ఫ్రాంచైజీలు చూడండి.',
   search: 'వెతకండి', placeholder: 'పని, నైపుణ్యం లేదా వ్యాపారం', location: 'ప్రాంతం', allAreas: 'అన్ని ప్రాంతాలు',

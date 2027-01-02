@@ -1,6 +1,8 @@
 package in.eb.discovery;
 
 import in.eb.Pages.Window;
+import in.eb.ListingTypes.Type;
+import in.eb.discovery.SavedService.Availability;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -30,13 +32,31 @@ class SavedRepository {
         db.update("DELETE FROM saved_opportunity WHERE account_id=? AND opportunity_id=?", actor, id);
     }
 
-    List<Reference> list(UUID actor, UUID listing, Window w) {
-        return db.query("""
-            SELECT opportunity_id,saved_at FROM saved_opportunity
-            WHERE account_id=? AND (?::uuid IS NULL OR opportunity_id=?)
-              AND (?::timestamptz IS NULL OR (saved_at,opportunity_id)<(?,?))
-            ORDER BY saved_at DESC,opportunity_id DESC LIMIT ?
+    private static final String MATCHES = """
+            FROM saved_opportunity s LEFT JOIN public_listing p ON p.id=s.opportunity_id
+            WHERE s.account_id=? AND (?::uuid IS NULL OR s.opportunity_id=?)
+              AND (?::boolean IS NULL OR (p.id IS NOT NULL)=?)
+              AND (?::text IS NULL OR p.type=?)
+            """;
+
+    private Boolean visible(Availability availability) {
+        return availability == Availability.ALL ? null : availability == Availability.AVAILABLE;
+    }
+
+    List<Reference> list(UUID actor, UUID listing, Availability availability, Type type, Window w) {
+        var kind = type == null ? null : type.name();
+        var visible = visible(availability);
+        return db.query("SELECT s.opportunity_id,s.saved_at " + MATCHES + """
+              AND (?::timestamptz IS NULL OR (s.saved_at,s.opportunity_id)<(?,?))
+            ORDER BY s.saved_at DESC,s.opportunity_id DESC LIMIT ?
             """, (r,n) -> new Reference(r.getObject(1,UUID.class), r.getTimestamp(2).toInstant()),
-            actor, listing, listing, w.time(), w.time(), w.id(), w.size());
+            actor, listing, listing, visible, visible, kind, kind, w.time(), w.time(), w.id(), w.size());
+    }
+
+    long count(UUID actor, UUID listing, Availability availability, Type type) {
+        var kind = type == null ? null : type.name();
+        var visible = visible(availability);
+        return db.queryForObject("SELECT count(*) " + MATCHES, Long.class,
+                actor, listing, listing, visible, visible, kind, kind);
     }
 }

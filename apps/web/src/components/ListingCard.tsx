@@ -34,7 +34,7 @@ export function Terms({ item }: { item: Listing }) {
   </div>
 }
 
-export function ListingCard({ item, returnTo }: { item: Listing; returnTo?: string }) {
+export function ListingCard({ item, returnTo, detailSearch }: { item: Listing; returnTo?: string; detailSearch?: string }) {
   const { t, area, age } = useLabels()
   const { search } = useLocation()
   return <article className="card" data-sample={item.business.sample}>
@@ -48,7 +48,7 @@ export function ListingCard({ item, returnTo }: { item: Listing; returnTo?: stri
     <Terms item={item}/>
     <div className="cardFoot">
       <span><Clock3 size={15}/>{item.type === 'JOB' ? t[item.details.employmentType] + ' · ' : ''}{age(item.publishedAt)}</span>
-      <Link to={'/opportunities/' + item.id + search} state={returnTo ? { businessReturn: returnTo } : undefined}
+      <Link to={'/opportunities/' + item.id + (detailSearch ?? search)} state={returnTo ? { listingReturn: returnTo } : undefined}
         aria-label={t.details + ' · ' + item.title}>{t.details}<ArrowRight size={16}/></Link>
     </div>
   </article>

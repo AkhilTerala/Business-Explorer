@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.17.0
+  version: 1.18.0
 servers:
   - url: /api/v1
 paths:
@@ -250,14 +250,19 @@ paths:
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/cursor'
         - { name: opportunityId, in: query, schema: { type: string, format: uuid } }
+        - { name: availability, in: query, schema: { type: string, enum: [ALL, AVAILABLE, UNAVAILABLE], default: ALL } }
+        - name: type
+          in: query
+          description: Filters visible listings only. Unavailable entries have no public category and cannot match.
+          schema: { type: string, enum: [JOB, PARTNERSHIP, FRANCHISE] }
       responses:
         '200':
-          description: Newest saves first. An unavailable listing is null.
+          description: Newest saves first with a total across matching pages. An unavailable listing is null.
           content:
             application/json:
               schema:
                 type: object
-                required: [items, nextCursor]
+                required: [items, nextCursor, total]
                 properties:
                   items:
                     type: array
@@ -273,6 +278,7 @@ paths:
                             - $ref: '#/components/schemas/Listing'
                             - { type: 'null' }
                   nextCursor: { type: [string, 'null'] }
+                  total: { type: integer, minimum: 0, description: Count matching opportunityId and availability and type without the cursor }
         default: { $ref: '#/components/responses/Problem' }
   /me/saved-opportunities/{id}:
     parameters:

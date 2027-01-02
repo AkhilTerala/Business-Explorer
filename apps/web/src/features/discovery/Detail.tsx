@@ -12,7 +12,9 @@ import { BusinessOpportunities } from './BusinessOpportunities'
 function Back({ businessId }: { businessId?: string }) {
   const { search, state } = useLocation()
   const { t } = useLabels()
-  const target: unknown = state?.businessReturn
+  const target: unknown = state?.listingReturn ?? state?.businessReturn
+  if (typeof target === 'string' && target.split(/[?#]/, 1)[0] === '/saved')
+    return <Link className="back" to={target}><ArrowLeft size={18}/>{t.backSaved}</Link>
   if (businessId && typeof target === 'string' && target.split(/[?#]/, 1)[0] === '/businesses/' + businessId)
     return <Link className="back" to={target}><ArrowLeft size={18}/>{t.backBusiness}</Link>
   return <Link className="back" to={'/' + search}><ArrowLeft size={18}/>{t.back}</Link>

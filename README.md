@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Product build · Owner opportunity workspace · 2 January 2027** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Product build · Saved opportunity library · 2 January 2027** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -42,6 +42,8 @@ For each checkpoint, pull from main and rebuild and restart the API with the sam
 ## Session 5 · Applications and candidate tracking
 
 **5.1 · Saved opportunities.** Open a listing under Explore and select **Sign in to save**. Use a synthetic identity. Confirm **Save opportunity** after returning to the listing. Reopen **My profile → Saved opportunities** after signing out and back in. An unavailable item can still be removed. Saving does not submit an application.
+
+**Saved opportunity library.** On Saved opportunities, filter by availability and category, see the total across all matching pages, and use Refresh saved to reload the first page. Selecting Unavailable clears and disables category because hidden listings have no public category details. Open a saved listing and select Back to saved opportunities to restore the filters and page. Saved filters stay out of the public detail URL. Cards include the saved date, and removal refreshes the first page with filters intact after the server confirms success. Empty collections link to Explore. Rebuild both frontend and API for this update; no database migration is needed. Build checks accompany the change, while new automated coverage and runtime verification remain deferred.
 
 **5.2 · Applications, applicants and updates.** In a new session use a fictional seeker such as **22**, enter a sample name and skills in My profile and open Café Shift Supervisor. Choose **Apply for job** and review the details before confirming. Partnership and franchise listings use **Express interest**. Return through **My profile → My applications**. The shared demo owner can read the displayed name and skills. Use fictional details only.
 

@@ -1,6 +1,6 @@
 package in.eb.discovery;
 
-import in.eb.Pages.Page;
+import in.eb.ListingTypes.Type;
 import in.eb.identity.SessionStore.User;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -14,10 +14,12 @@ class SavedController {
     SavedController(SavedService service) { this.service = service; }
 
     @GetMapping
-    Page<SavedService.Saved> list(@AuthenticationPrincipal User actor,
+    SavedService.SavedPage list(@AuthenticationPrincipal User actor,
             @RequestParam(required=false) UUID opportunityId, @RequestParam(defaultValue="20") int limit,
+            @RequestParam(defaultValue="ALL") SavedService.Availability availability,
+            @RequestParam(required=false) Type type,
             @RequestParam(required=false) String cursor) {
-        return service.list(actor.id(), opportunityId, limit, cursor);
+        return service.list(actor.id(), opportunityId, availability, type, limit, cursor);
     }
 
     @PutMapping("/{id}")
