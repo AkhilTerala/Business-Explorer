@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.18.0
+  version: 1.19.0
 servers:
   - url: /api/v1
 paths:
@@ -892,10 +892,16 @@ paths:
         default: { $ref: '#/components/responses/Problem' }
     get:
       operationId: applicants
+      description: Current owners can search saved applicant names and skills within this listing.
       security: [{ sessionCookie: [] }]
       parameters:
         - $ref: '#/components/parameters/id'
         - { name: status, in: query, schema: { $ref: '#/components/schemas/ApplicationStatus' } }
+        - { name: type, in: query, schema: { type: string, enum: [JOB, PARTNERSHIP, FRANCHISE] } }
+        - name: q
+          in: query
+          description: Case-insensitive literal substring of shared name and skills. Surrounding whitespace is ignored and control characters are rejected.
+          schema: { type: string, maxLength: 100, pattern: '^[^\u0000-\u001F\u007F-\u009F]*$' }
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/cursor'
       responses:
@@ -908,9 +914,15 @@ paths:
   /me/applications:
     get:
       operationId: myApplications
+      description: Search the opportunity title and business name captured with each application.
       security: [{ sessionCookie: [] }]
       parameters:
         - { name: status, in: query, schema: { $ref: '#/components/schemas/ApplicationStatus' } }
+        - { name: type, in: query, schema: { type: string, enum: [JOB, PARTNERSHIP, FRANCHISE] } }
+        - name: q
+          in: query
+          description: Case-insensitive literal substring of the captured opportunity title and business name. Surrounding whitespace is ignored and control characters are rejected.
+          schema: { type: string, maxLength: 100, pattern: '^[^\u0000-\u001F\u007F-\u009F]*$' }
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/cursor'
       responses:
@@ -1416,10 +1428,22 @@ components:
     ApplicationPage:
       type: object
       additionalProperties: false
-      required: [items, nextCursor]
+      required: [items, nextCursor, total, statusCounts]
       properties:
         items: { type: array, items: { $ref: '#/components/schemas/Application' } }
         nextCursor: { type: [string, 'null'] }
+        total: { type: integer, minimum: 0, description: Count matching status and category and search across all pages }
+        statusCounts:
+          type: object
+          description: Counts within the authorized account or listing retaining category and search but ignoring status and pagination.
+          additionalProperties: false
+          required: [SUBMITTED, SHORTLISTED, ACCEPTED, REJECTED, WITHDRAWN]
+          properties:
+            SUBMITTED: { type: integer, minimum: 0 }
+            SHORTLISTED: { type: integer, minimum: 0 }
+            ACCEPTED: { type: integer, minimum: 0 }
+            REJECTED: { type: integer, minimum: 0 }
+            WITHDRAWN: { type: integer, minimum: 0 }
     ApplicationEvent:
       type: object
       additionalProperties: false

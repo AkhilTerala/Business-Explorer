@@ -7,9 +7,12 @@ import static in.eb.applications.Application.*;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -19,12 +22,14 @@ class ApplicationRepository {
 
     ApplicationRepository(JdbcTemplate db) { this.db = db; }
 
-    private static final String SUMMARY = """
-        SELECT a.*,o.business_id,r.public_terms->>'title' title,r.public_terms->>'business_name' business_name,
-               r.public_terms->>'type' type,b.status='VERIFIED' verified
+    private static final String FROM = """
         FROM application a JOIN opportunity o ON o.id=a.opportunity_id
         JOIN business b ON b.id=o.business_id JOIN listing_review r ON r.id=a.approved_review_id
         """;
+    private static final String SUMMARY = """
+        SELECT a.*,o.business_id,r.public_terms->>'title' title,r.public_terms->>'business_name' business_name,
+               r.public_terms->>'type' type,b.status='VERIFIED' verified
+        """ + FROM;
     private static final String OWNER = """
         EXISTS (SELECT 1 FROM business_owner m WHERE m.business_id=o.business_id AND m.account_id=? AND m.ended_at IS NULL)
         """;
@@ -73,12 +78,36 @@ class ApplicationRepository {
             ORDER BY a.submitted_at DESC,a.id DESC LIMIT ?
             """;
 
-    List<Application> list(UUID actor, UUID listing, Status status, Window w) {
+    private static String matching(boolean owner) {
+        String fields = owner ? "a.display_name,array_to_string(a.skills,' ')"
+                : "r.public_terms->>'title',r.public_terms->>'business_name'";
+        return " AND (?::text IS NULL OR r.public_terms->>'type'=?) AND concat_ws(' '," + fields + ") ILIKE ? ESCAPE '!' ";
+    }
+
+    private static String pattern(String query) {
+        return "%" + query.replace("!","!!").replace("%","!%").replace("_","!_") + "%";
+    }
+
+    List<Application> list(UUID actor, UUID listing, Status status, Type type, String query, Window w) {
         String filter = status == null ? null : status.name();
-        if (listing == null) return db.query(SUMMARY + " WHERE a.seeker_id=? " + FILTER,
-                ApplicationRepository::summary,actor,filter,filter,w.time(),w.time(),w.id(),w.size());
-        return db.query(SUMMARY + " WHERE o.id=? AND " + OWNER + FILTER, ApplicationRepository::summary,
-                listing,actor,filter,filter,w.time(),w.time(),w.id(),w.size());
+        String kind = type == null ? null : type.name();
+        if (listing == null) return db.query(SUMMARY + " WHERE a.seeker_id=? " + matching(false) + FILTER,
+                ApplicationRepository::summary,actor,kind,kind,pattern(query),filter,filter,w.time(),w.time(),w.id(),w.size());
+        return db.query(SUMMARY + " WHERE o.id=? AND " + OWNER + matching(true) + FILTER, ApplicationRepository::summary,
+                listing,actor,kind,kind,pattern(query),filter,filter,w.time(),w.time(),w.id(),w.size());
+    }
+
+    Map<Status, Long> counts(UUID actor, UUID listing, Type type, String query) {
+        var counts = new EnumMap<Status, Long>(Status.class);
+        for (var status : Status.values()) counts.put(status,0L);
+        String kind = type == null ? null : type.name();
+        RowCallbackHandler read = row -> counts.put(Status.valueOf(row.getString("status")),row.getLong("total"));
+        String select = "SELECT a.status,count(*) AS total " + FROM;
+        if (listing == null) db.query(select + " WHERE a.seeker_id=? " + matching(false) + " GROUP BY a.status",
+                read,actor,kind,kind,pattern(query));
+        else db.query(select + " WHERE o.id=? AND " + OWNER + matching(true) + " GROUP BY a.status",
+                read,listing,actor,kind,kind,pattern(query));
+        return counts;
     }
 
     Participant find(UUID actor, UUID id) {

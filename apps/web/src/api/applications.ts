@@ -1,7 +1,8 @@
-import type { Listing } from './client'
+import type { Listing, Page } from './client'
 
 export const states = ['SUBMITTED','SHORTLISTED','ACCEPTED','REJECTED','WITHDRAWN'] as const
 export type Status = typeof states[number]
+export type ApplicationPage = Page<Application> & { total: number; statusCounts: Record<Status, number> }
 export type Candidate = { displayName: string | null; skills: string[] }
 export type Preview = { candidate: Candidate; owner: boolean; existingId: string | null }
 export type Application = {

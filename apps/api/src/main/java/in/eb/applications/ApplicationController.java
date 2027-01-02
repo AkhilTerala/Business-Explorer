@@ -1,6 +1,7 @@
 package in.eb.applications;
 
 import in.eb.Pages.Page;
+import in.eb.ListingTypes.Type;
 import static in.eb.applications.Application.*;
 import in.eb.identity.SessionStore.User;
 import jakarta.validation.Valid;
@@ -35,16 +36,18 @@ class ApplicationController {
     }
 
     @GetMapping("/me/applications")
-    Page<Application> mine(@AuthenticationPrincipal User user, @RequestParam(required=false) Status status,
+    TrackingPage mine(@AuthenticationPrincipal User user, @RequestParam(required=false) Status status,
+            @RequestParam(required=false) Type type, @RequestParam(defaultValue="") String q,
             @RequestParam(defaultValue="20") int limit, @RequestParam(required=false) String cursor) {
-        return service.list(user.id(),null,status,limit,cursor);
+        return service.list(user.id(),null,status,type,q,limit,cursor);
     }
 
     @GetMapping("/opportunities/{id}/applications")
-    Page<Application> queue(@AuthenticationPrincipal User user, @PathVariable UUID id,
+    TrackingPage queue(@AuthenticationPrincipal User user, @PathVariable UUID id,
             @RequestParam(required=false) Status status, @RequestParam(defaultValue="20") int limit,
+            @RequestParam(required=false) Type type, @RequestParam(defaultValue="") String q,
             @RequestParam(required=false) String cursor) {
-        return service.list(user.id(),id,status,limit,cursor);
+        return service.list(user.id(),id,status,type,q,limit,cursor);
     }
 
     @GetMapping("/applications/{id}")

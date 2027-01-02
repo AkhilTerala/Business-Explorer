@@ -24,3 +24,21 @@
 .agree { cursor: pointer; min-height: 44px; font-weight: 650 }
 .agree input { flex: none; width: 20px; height: 20px; accent-color: var(--green) }
 .contact strong { display: block; font-variant-numeric: tabular-nums }
+.applicationSearch { margin-block: 20px 16px }
+.applicationSearch label { display: block; font-weight: 650; margin-bottom: 6px }
+.applicationSearch > div { display: flex; flex-wrap: wrap; gap: 10px }
+.applicationSearch input { flex: 1 1 15rem; width: 100%; min-height: 48px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: white }
+.applicationFilters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-block: 16px }
+.applicationFilters .field { flex: 1 1 12rem; max-width: none; margin: 0 }
+.applicationFilters > button { max-width: 100% }
+.applicationCounts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap: 10px; margin-bottom: 18px }
+.applicationCounts button { flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: white }
+.applicationCounts button:hover { border-color: var(--green) }
+.applicationCounts button[aria-pressed=true] { background: var(--mint); border-color: var(--green) }
+.applicationCounts b { font-size: 1.35rem; font-variant-numeric: tabular-nums }
+.tracking .applicationCountsHint { font-size: .9rem }
+.applicationPages { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px }
+.applicationExplore { display: flex; justify-content: center; width: fit-content }
+@media (max-width: 600px) {
+  .applicationSearch button, .applicationFilters > button { flex: 1 1 10rem }
+}

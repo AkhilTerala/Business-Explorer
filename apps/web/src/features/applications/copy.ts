@@ -17,6 +17,11 @@ const en = {
   pending: 'We couldn’t confirm submission. Check your application before trying again.', check: 'Check submission',
   lost: 'This listing is no longer accepting applications.', changed: 'Your profile changed. Review it again before sending.',
   filter: 'Application status', all: 'All statuses', empty: 'No applications to show.', noUpdates: 'No updates yet.',
+  searchApplications: 'Search applications', searchApplicants: 'Search applicants',
+  applicationSearchHint: 'Opportunity title or business', applicantSearchHint: 'Shared name or skill',
+  statusCountsHint: 'Counts cover every matching page before the status filter. Select a count to filter.',
+  matchingApplications: 'Matching applications', noMatchingApplications: 'No applications match these filters.',
+  applicationPageEmpty: 'No applications remain on this page. Return to the first page or clear the filters.', applicationPages: 'Application pages',
   SUBMITTED: 'Submitted', SHORTLISTED: 'Shortlisted', ACCEPTED: 'Accepted', REJECTED: 'Rejected', WITHDRAWN: 'Withdrawn',
   shortlist: 'Shortlist', accept: 'Accept', reject: 'Reject', withdraw: 'Withdraw application',
   decide: 'Confirm decision', final: 'This decision is final. A second application cannot be sent.',
@@ -25,6 +30,11 @@ const en = {
   details: 'Application details', identity: 'Applicant',
 }
 const te: typeof en = {
+  searchApplications: 'దరఖాస్తులు వెతకండి', searchApplicants: 'దరఖాస్తుదారులను వెతకండి',
+  applicationSearchHint: 'అవకాశం శీర్షిక లేదా వ్యాపారం', applicantSearchHint: 'షేర్ చేసిన పేరు లేదా నైపుణ్యం',
+  statusCountsHint: 'స్థితి ఫిల్టర్‌కు ముందు అన్ని పేజీల సరిపోలిన దరఖాస్తుల సంఖ్యలు. ఫిల్టర్ చేయడానికి సంఖ్యను ఎంచుకోండి.',
+  matchingApplications: 'సరిపోలిన దరఖాస్తులు', noMatchingApplications: 'ఈ ఫిల్టర్లకు సరిపడే దరఖాస్తులు లేవు.',
+  applicationPageEmpty: 'ఈ పేజీలో దరఖాస్తులు లేవు. మొదటి పేజీకి వెళ్లండి లేదా ఫిల్టర్లు తొలగించండి.', applicationPages: 'దరఖాస్తుల పేజీలు',
   notifications: 'నోటిఫికేషన్లు', allUpdates: 'సమాచారం అంతా',
   unreadLabel: 'చదవనివి', unreadOnly: 'చదవనివి మాత్రమే', updateFilter: 'సమాచారం చూపించండి', markAll: 'అన్నీ చదివినట్లు గుర్తించండి',
   allRead: 'సమాచారాన్ని చదివినట్లు గుర్తించాము.', noUnread: 'చదవని సమాచారం లేదు.',

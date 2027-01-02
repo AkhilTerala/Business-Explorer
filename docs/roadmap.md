@@ -19,6 +19,8 @@ The owner opportunity workspace adds server-side status/category filters, status
 
 The saved opportunity library adds server-side category/availability filters, a matching total, saved dates and navigation back from listing details to F07. Unavailable entries remain private and removable. Frontend and API builds accompany the change; dedicated library coverage and runtime checks remain deferred.
 
+The application tracking workspace extends F08–F09 with private participant search, seeker category filtering, status counts, refresh and receipt navigation that preserves filters and pagination. Frontend and API builds accompany the change; dedicated workspace coverage and runtime checks remain deferred.
+
 Monetization remains contingent on validating the core marketplace.
 
 Draft 0.1. Each engineering phase ends with a demonstrable user journey and evidence for its exit criteria. The 90-day figures in the PRD describe a business experiment. Engineering dates depend on staffing, validation and review.

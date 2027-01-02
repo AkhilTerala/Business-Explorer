@@ -51,11 +51,18 @@ class ApplicationService {
         return applications.find(actor,id).item();
     }
 
-    @Transactional(readOnly=true)
-    Pages.Page<Application> list(UUID actor, UUID listing, Status filter, int limit, String cursor) {
+    @Transactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)
+    TrackingPage list(UUID actor, UUID listing, Status filter, ListingTypes.Type type, String q, int limit, String cursor) {
+        if (q.length() > 100 || q.codePoints().anyMatch(Character::isISOControl)) throw ApiProblem.invalid("q");
+        var query = q.strip();
         if (listing != null && !applications.owns(actor,listing)) throw new ApiProblem(404,"UNAVAILABLE");
-        return pages.read(limit,cursor,"applications/" + actor + "/" + listing + "/" + filter,
-                w -> applications.list(actor,listing,filter,w), a -> new Cursor.Position(a.submittedAt(),a.id()));
+        var scope = "applications/" + actor + "/" + listing + "/" + filter;
+        if (type != null || !query.isEmpty()) scope += "/" + type + "/" + query;
+        var page = pages.read(limit,cursor,scope,
+                w -> applications.list(actor,listing,filter,type,query,w), a -> new Cursor.Position(a.submittedAt(),a.id()));
+        var counts = applications.counts(actor,listing,type,query);
+        long total = filter == null ? counts.values().stream().mapToLong(Long::longValue).sum() : counts.get(filter);
+        return new TrackingPage(page.items(),page.nextCursor(),total,counts);
     }
 
     // A receipt combines multiple reads. Keep its status, history and permissions at one point in time.

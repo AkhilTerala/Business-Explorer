@@ -4,9 +4,9 @@ import { Outcome } from './Outcome'
 import { Contact } from './Contact'
 import { useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Bell, ChevronRight, Clock3, RefreshCw } from 'lucide-react'
+import { ArrowLeft, Bell, Clock3, RefreshCw } from 'lucide-react'
 import { AccountError, accountRequest, type Versioned } from '../../api/identity'
-import { states, type Application, type Detail, type Status, type Update } from '../../api/applications'
+import { states, type Detail, type Status, type Update } from '../../api/applications'
 import type { Managed } from '../../api/management'
 import { useLabels } from '../../locales/labels'
 import { useSession } from '../identity/SessionContext'
@@ -14,6 +14,7 @@ import { Collection, Failure, Resource } from '../businesses/Workspace'
 import { useCopy } from '../identity/copy'
 import { useApplications } from './copy'
 import { Applicant } from './Apply'
+import { ApplicationEntries, ApplicationStage as Stage } from './ApplicationEntries'
 import './tracking.css'
 
 function Back({ to, label }: { to: string; label: string }) {
@@ -27,11 +28,6 @@ function Stamp({ time }: { time: string }) {
   })}</time>
 }
 
-function Stage({ status }: { status: Status }) {
-  const c = useApplications()
-  return <span className={'badge standing ' + status}>{c[status]}</span>
-}
-
 export function Pipeline() {
   const c = useApplications()
   const { c: identity } = useCopy()
@@ -41,39 +37,14 @@ export function Pipeline() {
     <section className="panel directory">
       {id ? <Resource<Managed> path={'opportunities/' + id + '/management'}>{({ value }) => <>
         <h1>{c.inbox}</h1><h2>{value.title}</h2><p>{value.businessName}</p>
-        <Entries listing={id}/>
+        <ApplicationEntries listing={id}/>
       </>}</Resource> : <>
         <h1>{c.mine}</h1>
         <Link to="/updates"><Bell size={17}/>{c.updates}</Link>
-        <Entries/>
+        <ApplicationEntries/>
       </>}
     </section>
   </div>
-}
-
-function Entries({ listing }: { listing?: string }) {
-  const c = useApplications()
-  const { date } = useLabels()
-  const [params, set] = useSearchParams()
-  const status = states.find(s => s === params.get('status')) || ''
-  const path = (listing ? 'opportunities/' + listing : 'me') + '/applications' + (status ? '?status=' + status : '')
-  return <>
-    <label className="field">{c.filter}
-      <select value={status} onChange={e => set(e.target.value ? { status: e.target.value } : {})}>
-        <option value="">{c.all}</option>
-        {states.map(s => <option key={s} value={s}>{c[s]}</option>)}
-      </select>
-    </label>
-    <Collection<Application> key={path} path={path} empty={c.empty}>{item =>
-      <Link key={item.id} className="businessRow" to={'/applications/' + item.id} state={{ filter: status }}>
-        <span className="rowTitle">
-          {listing ? item.candidate.displayName || c.identity + ' · ' + item.id.slice(0,6) : item.title}
-          <small>{listing ? item.candidate.skills.join(' · ') || c.none : item.businessName} · {date(item.submittedAt)}</small>
-        </span>
-        <Stage status={item.status}/><ChevronRight size={18}/>
-      </Link>}
-    </Collection>
-  </>
 }
 
 export type ReceiptActions = {
@@ -115,6 +86,9 @@ function ReceiptBody({ data, reload, recover, notice }: ReceiptActions & {
   const [busy, setBusy] = useState(false)
   const back = applicant ? '/applications' : '/owner/listings/' + item.opportunityId + '/applicants'
   const filter = states.find(s => s === state?.filter)
+  const target: unknown = state?.applicationReturn
+  const returnTo = typeof target === 'string' && target.split(/[?#]/,1)[0] === back
+    ? target : back + (filter ? '?status=' + filter : '')
   const open = status === 'SUBMITTED' || status === 'SHORTLISTED'
   const actions: Partial<Record<Status, string>> = {
     SHORTLISTED: c.shortlist, ACCEPTED: c.accept, REJECTED: c.reject, WITHDRAWN: c.withdraw,
@@ -140,7 +114,7 @@ function ReceiptBody({ data, reload, recover, notice }: ReceiptActions & {
   }
 
   return <div className="account businessSpace tracking">
-    <Back to={back + (filter ? '?status=' + filter : '')} label={applicant ? c.mine : c.inbox}/>
+    <Back to={returnTo} label={applicant ? c.mine : c.inbox}/>
     {notice && <p className="note" role="status">{notice}</p>}
     {!notice && state?.sent && applicant && status === 'SUBMITTED' &&
       <p className="received" role="status">{item.type === 'JOB' ? c.sent : c.received}</p>}

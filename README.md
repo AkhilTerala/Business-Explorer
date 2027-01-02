@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Product build · Saved opportunity library · 2 January 2027** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Product build · Application tracking workspace · 2 January 2027** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -40,6 +40,8 @@ The local database automatically gets the demo reviewer on startup, including wh
 For each checkpoint, pull from main and rebuild and restart the API with the same local secrets. Flyway applies V5, V6 and V7 in order. Avoid running older application versions against newer schemas.
 
 ## Session 5 · Applications and candidate tracking
+
+**Application tracking workspace.** Open **My profile → My applications** to search by opportunity title or business and filter by category and status. Owners open **Manage opportunity → View applicants** to search shared applicant names and skills within a listing. Select a status count to filter. Counts cover all matching pages and keep the committed search/category. Open a receipt and use My applications or Applicants to return to the same filters and page. Refresh status returns to the first page with filters intact. Rebuild both frontend and API for this update; no database migration is needed. Build checks accompany the change, while new automated coverage and runtime verification remain deferred.
 
 **5.1 · Saved opportunities.** Open a listing under Explore and select **Sign in to save**. Use a synthetic identity. Confirm **Save opportunity** after returning to the listing. Reopen **My profile → Saved opportunities** after signing out and back in. An unavailable item can still be removed. Saving does not submit an application.
 
