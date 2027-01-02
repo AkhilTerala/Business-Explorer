@@ -6,7 +6,7 @@ import { accountRequest, type Versioned } from '../../api/identity'
 import { useSession } from '../identity/SessionContext'
 import { useLabels } from '../../locales/labels'
 import { Collection, Failure, Place, Resource, Status, useWorkspace } from './Workspace'
-import { OwnerListings } from '../opportunities/Listings'
+import { OwnerListings } from '../opportunities/OwnerListings'
 import { useBusinessCopy } from './copy'
 
 export function Businesses() {

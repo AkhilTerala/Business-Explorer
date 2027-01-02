@@ -7,7 +7,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -19,10 +21,13 @@ class ListingRepository {
     private final JdbcTemplate db;
     ListingRepository(JdbcTemplate db) { this.db = db; }
 
+    private static final String STATUS =
+            "CASE WHEN o.status='PUBLISHED' AND o.expires_at<=statement_timestamp() THEN 'EXPIRED' ELSE o.status END";
+
     private static final String SELECT = """
         SELECT o.id,o.business_id,o.type,o.title,o.description,o.content_language,o.locality_id,
             o.expires_at,o.created_at,o.version,b.name,b.status AS standing,o.published_at,o.closed_at,o.closure_reason,
-            CASE WHEN o.status='PUBLISHED' AND o.expires_at<=statement_timestamp() THEN 'EXPIRED' ELSE o.status END AS status,
+            %s AS status,
             j.employment_kind,j.pay_period,j.work_hours,j.skills,p.role,p.ownership_terms,p.profit_terms,
             f.authorization_summary,f.authorization_file_id,lr.submitted_at,lr.reason,
             coalesce(j.pay_min_paise,p.capital_min_paise,f.investment_min_paise) lo,
@@ -33,7 +38,7 @@ class ListingRepository {
         LEFT JOIN franchise_detail f ON f.opportunity_id=o.id
         LEFT JOIN LATERAL (SELECT submitted_at,reason FROM listing_review WHERE opportunity_id=o.id
             ORDER BY submitted_version DESC LIMIT 1) lr ON true
-        """;
+        """.formatted(STATUS);
 
     private static Details terms(ResultSet r, Type type) throws SQLException {
         Long lo = r.getObject("lo", Long.class);
@@ -73,11 +78,27 @@ class ListingRepository {
                 .stream().findFirst().orElseThrow(() -> new ApiProblem(404,"UNAVAILABLE"));
     }
 
-    List<ManagedListing> list(UUID business, Window w) {
+    List<ManagedListing> list(UUID business, OwnerListingPage.Status status, Type type, Window w) {
+        var kind = type == null ? null : type.name();
+        var state = status == null ? null : status.name();
         return db.query(SELECT + """
-            WHERE o.business_id=? AND (?::timestamptz IS NULL OR (o.created_at,o.id)<(?,?))
+            WHERE o.business_id=? AND (?::text IS NULL OR o.type=?)
+              AND (?::text IS NULL OR %s=?)
+              AND (?::timestamptz IS NULL OR (o.created_at,o.id)<(?,?))
             ORDER BY o.created_at DESC,o.id DESC LIMIT ?
-            """, MAP, business, w.time(), w.time(), w.id(), w.size());
+            """.formatted(STATUS), MAP, business, kind, kind, state, state, w.time(), w.time(), w.id(), w.size());
+    }
+
+    Map<OwnerListingPage.Status, Long> counts(UUID business, Type type) {
+        var counts = new EnumMap<OwnerListingPage.Status, Long>(OwnerListingPage.Status.class);
+        for (var status : OwnerListingPage.Status.values()) counts.put(status, 0L);
+        var kind = type == null ? null : type.name();
+        db.query("SELECT " + STATUS + " AS status,count(*) AS total FROM opportunity o "
+                + "WHERE o.business_id=? AND (?::text IS NULL OR o.type=?) GROUP BY 1",
+                (org.springframework.jdbc.core.RowCallbackHandler) row ->
+                        counts.put(OwnerListingPage.Status.valueOf(row.getString("status")), row.getLong("total")),
+                business, kind, kind);
+        return counts;
     }
 
     void insert(UUID id, UUID business, UUID actor, DraftFields.Draft d) {

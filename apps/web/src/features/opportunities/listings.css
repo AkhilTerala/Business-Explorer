@@ -16,3 +16,14 @@
 .businessSpace .closure { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 20px }
 .closure .primary { background: #9c3829 }
 .closure .outline { color: #923f1e }
+.ownerListingFilters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin-block: 16px }
+.ownerListingFilters .field { flex: 1 1 12rem; max-width: none; margin: 0 }
+.ownerListingFilters > button { flex-shrink: 0; max-width: 100% }
+.ownerListingCounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 10px }
+.ownerListingCounts button { flex-direction: column; align-items: flex-start; justify-content: space-between; text-align: left; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: white }
+.ownerListingCounts button:hover { border-color: var(--green) }
+.ownerListingCounts button[aria-pressed=true] { background: var(--mint); border-color: var(--green); color: var(--ink) }
+.ownerListingCounts b { font-size: 1.35rem; font-variant-numeric: tabular-nums }
+.ownerListings .ownerCountsHint { font-size: .9rem; margin-bottom: 12px }
+.ownerListings .ownerListingTotal { margin-block: 20px 0 }
+.ownerListingPages { display: flex; flex-wrap: wrap; gap: 12px; padding-block: 16px }

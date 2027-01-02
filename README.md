@@ -1,6 +1,6 @@
 # EB — Explore Business
 
-**Product build · Business opportunity sections · 30 December 2026** · The broader foundation draft of 18 November 2026 remains under founder review.
+**Product build · Owner opportunity workspace · 2 January 2027** · The broader foundation draft of 18 November 2026 remains under founder review.
 
 EB is a hyperlocal marketplace for finding work, joining a business as a working partner and discovering franchises. A single verified business can publish several kinds of opportunity. The proposed pilot starts by proving that local introductions result in people starting work or entering a business arrangement.
 
@@ -28,6 +28,8 @@ Select **Sign in**, choose two digits, then **Get code** and **Open test inbox**
 The local database automatically gets the demo reviewer on startup, including when upgrading a Session 2 demo that already used 98. Anyone with access to this local app can sign in to that test account. Never expose the local profile publicly or share this database with a production deployment. Review history, evidence, and decisions here are synthetic.
 
 ## Session 4 · Opportunity management
+
+**Owner opportunity workspace.** Under **My profile → My businesses**, open a business and scroll to **Manage opportunities**. Filter by status and category, or select a status count. Counts cover every listing in the selected category. Filters apply across all pages, including expired listings before scheduled cleanup. Open a listing and use **Manage opportunities** to return with the filters and page preserved. **Refresh listings** reloads counts and returns to the first page with filters intact. Empty and failed reads provide recovery controls. This update needs both frontend and API rebuilds, with no database migration. Frontend compilation and API packaging passed; new automated coverage and runtime verification remain deferred.
 
 **4.1 · Drafts.** In **My profile → My businesses**, open a fictional business and choose **New opportunity**. Pick a job, partnership or franchise. Enter a title and description, check the locality, language and closing date, then save. The private preview shows missing terms. Edit, save and reload to check that changes persist. A business can prepare drafts before verification. Business and category cannot change after creation. Public search excludes drafts.
 

@@ -1,7 +1,10 @@
-import type { Language, Employment, Listing, Money, Period } from './client'
+import type { Language, Employment, Listing, Money, Page, Period } from './client'
 import type { ManagedBusiness } from './businesses'
 
 export type Category = Listing['type']
+export const listingStatuses = ['DRAFT', 'PENDING', 'PUBLISHED', 'CLOSED', 'EXPIRED'] as const
+export type ListingStatus = typeof listingStatuses[number]
+export type OwnerListingPage = Page<Managed> & { total: number; statusCounts: Record<ListingStatus, number> }
 export type Managed = {
   id: string
   businessId: string
@@ -18,7 +21,7 @@ export type Managed = {
   closureReason: string | null
   createdAt: string
   expiresAt: string
-  status: 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'CLOSED' | 'EXPIRED'
+  status: ListingStatus
   version: number
 } & (
   | { type: 'JOB'; details: { employmentType: Employment | null; pay: Money | null; payPeriod: Period | null;

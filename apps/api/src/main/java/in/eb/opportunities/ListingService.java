@@ -28,10 +28,16 @@ public class ListingService {
         this.validator = validator;
     }
 
-    Pages.Page<ManagedListing> list(UUID actor, UUID business, int limit, String cursor) {
+    OwnerListingPage list(UUID actor, UUID business, OwnerListingPage.Status status, ListingTypes.Type type,
+                          int limit, String cursor) {
         businesses.read(business, actor);
-        return pages.read(limit, cursor, "listings/" + actor + "/" + business,
-                w -> listings.list(business, w), l -> new Cursor.Position(l.createdAt(), l.id()));
+        var scope = "listings/" + actor + "/" + business;
+        if (status != null || type != null) scope += "/" + status + "/" + type;
+        var page = pages.read(limit, cursor, scope,
+                w -> listings.list(business, status, type, w), l -> new Cursor.Position(l.createdAt(), l.id()));
+        var counts = listings.counts(business, type);
+        long total = status == null ? counts.values().stream().mapToLong(Long::longValue).sum() : counts.get(status);
+        return new OwnerListingPage(page.items(), page.nextCursor(), total, counts);
     }
 
     ManagedListing read(UUID actor, UUID id) {

@@ -1,6 +1,7 @@
 package in.eb.opportunities;
 
 import in.eb.Pages.Page;
+import in.eb.ListingTypes.Type;
 import in.eb.identity.SessionStore.User;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -17,9 +18,11 @@ class ListingController {
     ListingController(ListingService service) { this.service = service; }
 
     @GetMapping("/businesses/{id}/opportunities")
-    Page<ManagedListing> list(@AuthenticationPrincipal User actor, @PathVariable UUID id,
+    OwnerListingPage list(@AuthenticationPrincipal User actor, @PathVariable UUID id,
+            @RequestParam(required = false) OwnerListingPage.Status status,
+            @RequestParam(required = false) Type type,
             @RequestParam(defaultValue = "20") int limit, @RequestParam(required = false) String cursor) {
-        return service.list(actor.id(), id, limit, cursor);
+        return service.list(actor.id(), id, status, type, limit, cursor);
     }
 
     @PostMapping("/businesses/{id}/opportunities")

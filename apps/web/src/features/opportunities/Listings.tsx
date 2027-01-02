@@ -2,12 +2,11 @@ import { useApplications } from '../applications/copy'
 import { Closure } from './Closure'
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { ChevronRight, Pencil, Plus } from 'lucide-react'
+import { ChevronRight, Pencil } from 'lucide-react'
 import { amount, type Managed } from '../../api/management'
-import type { ManagedBusiness } from '../../api/businesses'
 import { useLabels } from '../../locales/labels'
 import { Badge } from '../../components/ListingCard'
-import { Collection, Resource, useWorkspace } from '../businesses/Workspace'
+import { Resource, useWorkspace } from '../businesses/Workspace'
 import { useListingCopy } from './copy'
 import { Submission } from './Submission'
 import { Editor } from './Editor'
@@ -21,18 +20,6 @@ export function ListingRow({ item, to }: { item: Managed; to: string }) {
     <span className="rowTitle">{item.title}<small>{item.businessName} · {t.closes} {date(item.expiresAt)}</small></span>
     <span className={'badge standing ' + item.status}>{c[item.status]}</span><ChevronRight size={19}/>
   </Link>
-}
-
-export function OwnerListings({ business }: { business: ManagedBusiness }) {
-  const c = useListingCopy()
-  return <section className="panel directory">
-    <div className="row"><h2>{c.listings}</h2>
-      {business.status !== 'SUSPENDED' && <Link to={'/owner/' + business.id + '/new'} className="primary">
-        <Plus size={17}/>{c.create}</Link>}</div>
-    <Collection<Managed> path={'businesses/' + business.id + '/opportunities'} empty={c.empty}>{item =>
-      <ListingRow key={item.id} item={item} to={'/owner/listings/' + item.id}/>}
-    </Collection>
-  </section>
 }
 
 export function Preview({ item }: { item: Managed }) {
@@ -69,7 +56,7 @@ export function ManageListing() {
   const applications = useApplications()
   const { id } = useParams()
   const c = useListingCopy()
-  const { state } = useLocation()
+  const { state, search } = useLocation()
   const [editing, setEditing] = useState(false)
   const [saved, setSaved] = useState<boolean>(!!state?.saved)
   return <Resource<Managed> path={'opportunities/' + id + '/management'}>{(data, reload) => {
@@ -87,7 +74,7 @@ export function ManageListing() {
         <Submission data={data} reload={reload}/>
         {item.publishedAt && <Link className="outline" to={'/owner/listings/' + item.id + '/applicants'}>{applications.queue}</Link>}
         <Closure data={data} reload={reload}/>
-        <div className="row"><Link to={'/owner/' + item.businessId}>{c.listings}</Link></div>
+        <div className="row"><Link to={'/owner/' + item.businessId + search}>{c.listings}</Link></div>
       </section>
     </div>
   }}</Resource>

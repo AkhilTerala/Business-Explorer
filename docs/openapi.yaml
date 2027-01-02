@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: EB marketplace
-  version: 1.16.0
+  version: 1.17.0
 servers:
   - url: /api/v1
 paths:
@@ -717,10 +717,12 @@ paths:
       operationId: ownerListings
       security: [{ sessionCookie: [] }]
       parameters:
+        - { name: status, in: query, schema: { type: string, enum: [DRAFT, PENDING, PUBLISHED, CLOSED, EXPIRED] } }
+        - { name: type, in: query, schema: { type: string, enum: [JOB, PARTNERSHIP, FRANCHISE] } }
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/cursor'
       responses:
-        '200': { $ref: '#/components/responses/ManagedListings' }
+        '200': { $ref: '#/components/responses/OwnerListings' }
         default: { $ref: '#/components/responses/Problem' }
   /opportunities/{id}/management:
     parameters:
@@ -1105,6 +1107,29 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ManagedListing' }
+    OwnerListings:
+      description: Owner listings filtered by status and category, with counts across every matching page
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [items, nextCursor, total, statusCounts]
+            properties:
+              items: { type: array, items: { $ref: '#/components/schemas/ManagedListing' } }
+              nextCursor: { type: [string, 'null'] }
+              total: { type: integer, minimum: 0, description: 'Count matching both status and type, independent of pagination' }
+              statusCounts:
+                type: object
+                description: Counts for the selected type, ignoring status and pagination. Published listings past their deadline count as expired.
+                additionalProperties: false
+                required: [DRAFT, PENDING, PUBLISHED, CLOSED, EXPIRED]
+                properties:
+                  DRAFT: { type: integer, minimum: 0 }
+                  PENDING: { type: integer, minimum: 0 }
+                  PUBLISHED: { type: integer, minimum: 0 }
+                  CLOSED: { type: integer, minimum: 0 }
+                  EXPIRED: { type: integer, minimum: 0 }
     ManagedListings:
       description: Page of private listings
       content:

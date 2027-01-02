@@ -15,6 +15,8 @@ The founder’s session sequence brings guest discovery across all three types a
 
 **Product build continuation.** The notification inbox adds a header unread badge, unread filtering and bulk read actions to F12. Public business profiles now group jobs, partnerships and franchises with separate counts and pagination, category navigation and a return link from listing details. Compile checks accompany these builds. Dedicated notification and grouped-profile tests remain deferred at the founder's request.
 
+The owner opportunity workspace adds server-side status/category filters, status counts, refresh and filter-preserving navigation to opportunity management. Frontend and API builds accompany the change. Dedicated workspace coverage and runtime checks remain deferred.
+
 Monetization remains contingent on validating the core marketplace.
 
 Draft 0.1. Each engineering phase ends with a demonstrable user journey and evidence for its exit criteria. The 90-day figures in the PRD describe a business experiment. Engineering dates depend on staffing, validation and review.
